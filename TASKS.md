@@ -1,8 +1,8 @@
 # 任务
 - EL-001 已交付三案，首页选型已完成。PR #1 在 EL-002 验收时仍未合并。
 - EL-002 已由本人验收（2026-12-17）。B 随手练首页、A 目录、答后 C 实验，默认主题 ③ 星环夜航。手机真机体验另行记录。
-- EL-003 待本人确认首次正式技术选型。目标是三个入口可切换、返回、刷新恢复。保留独立原型。
-  1. 拟使用 react、react-dom，开发依赖 typescript、vite、@vitejs/plugin-react、@types/react、@types/react-dom、vitest。浏览器回归沿用 Python Playwright。暂不引入额外 UI、状态或路由库。
+- EL-003 已确认技术选型，应用外壳已于 2026-12-17 由本人验收。目标是三个入口可切换、返回、刷新恢复。保留独立原型。
+  1. 已使用 react、react-dom，开发依赖 typescript、vite、@vitejs/plugin-react、@types/react、@types/react-dom、vitest。浏览器回归沿用 Python Playwright。暂不引入额外 UI、状态或路由库。
   2. 建立应用外壳，按 URL 哈希切换三个入口，未知路径回到随手练。用原生 IndexedDB 验证本地偏好读写，失败时仍可使用页面并提示。
   3. 验收要求为类型检查、生产构建、路由与恢复测试通过，360–430px 和 1440px 无横向溢出，手机与桌面截图齐全。不引入正式题库，不部署。
 - EL-004 候选。单题纵向验证。判题、解释、再练、刷新恢复，验证重复提交。扩充题库另开任务。
