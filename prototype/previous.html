@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EmbeddedLab · 随手练</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#14283a;font:16px/1.6 system-ui,"Noto Sans CJK SC",sans-serif}
+header,nav,.row,.choice,.actions{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header,main,footer{width:min(1040px,92%);margin:auto}
+header{padding:22px 0;border-bottom:1px solid #d5dfe5}
+strong{font: bold 21px monospace;letter-spacing:-1px}
+strong i{color:#64f6ce;background:#102b3d;padding:6px;border-radius:9px;font-style:normal}
+button{font:inherit;font-weight:600;cursor:pointer;color:inherit;min-height:46px;min-width:44px;background:transparent;border:0;border-radius:11px;padding:9px 16px}
+button:focus-visible,a:focus-visible{outline:3px solid #d68016;outline-offset:2px}
+button:hover{background:#e4f4f0}
+nav{gap:4px}
+nav [aria-pressed=true]{background:#d1f3ea;color:#006552}
+main{margin:42px auto 0}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}
+section,aside{background:white;border:1px solid #dbe4e9;border-radius:20px;padding:28px;min-width:0}
+aside{padding:22px}
+.hero{background:#102b3d;color:white;position:relative;overflow:hidden}
+.quiz{padding:0;overflow:hidden}
+.quiz .hero{padding:28px 32px;border:0;border-radius:0}
+small,label{font:600 13px/1.6 monospace;letter-spacing:1px;color:#476173}
+.hero label,.hero small{color:#76e7cb}
+h1{font-size:clamp(23px,2.1vw,30px);line-height:1.45;margin:16px 0}
+h2{font-size:20px;margin:6px 0 16px}
+code,output{font:bold 20px/1.6 monospace;color:#00735e}
+code{color:#8cf9cc}
+.wave{width:106px;height:24px}
+.answers{padding:24px 32px}
+.choice,.item{display:flex;width:100%;text-align:left;border:1px solid #d8e2e7;margin:10px 0}
+.choice{font:600 19px monospace}
+.choice span{font-size:15px;background:#ecf2f6;border-radius:7px;padding:6px 10px}
+.choice em{margin-left:auto;font:600 14px system-ui}
+.on,.correct{background:#e3f9f1;border-color:#168669;color:#00654e}
+.wrong{background:#fff1e9;color:#9f3a12;border-color:#d57545}
+#feedback,.hint,footer{font-size:14px;color:#476173}
+#feedback{margin:16px 0}
+.actions{justify-content:space-between;flex-wrap:wrap}
+.go,.go:hover{background:#00725e;color:white}
+.go:hover{background:#005747}
+.hero .go{background:#75edc8;color:#102b3d}
+.item{padding:13px 8px;gap:12px;border-width:0 0 1px;border-radius:0;font-size:15px}
+.item b{font:14px monospace;color:#00725e}
+.hint{margin:22px 0 0}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:8px 0 18px}
+.bits>*{background:#e9eff3;text-align:center;font:600 18px/46px monospace;padding:0;border-radius:8px}
+.bits .lit{background:#106454;color:white}
+.bits button{border:2px solid #158770;line-height:42px}
+.bits button:hover{background:#a9edd8;color:#14283a}
+footer{text-align:center;margin:30px auto}
+a{color:#006552}
+[hidden]{display:none}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr}
+header{flex-direction:column;padding:16px 0 8px}
+nav{width:100%}
+nav button{flex:1;padding:6px 0;font-size:14px}
+main{margin-top:16px}
+section,aside,.answers,.quiz .hero{padding:18px}
+h1{font-size:22px}
+.actions button{padding:9px 10px;font-size:15px}
+.wave{width:74px}
+}
+@media(max-width:505px){
+.bits{grid-template-columns:repeat(4,1fr)}
+}
+.bits>*:before{content:attr(data-bit);font-size:11px;display:block;line-height:18px}
+.bits>*{line-height:28px}
+main:focus{outline:none}
+strong{line-height:40px}
+header,nav,.choice,.item{gap:0}
+.choice span,.item b{margin-right:14px}
+nav button+button{margin-left:4px}
+@media(max-width:850px){nav{margin-top:12px}}
+</style>
+<header><strong><i>&gt;_</i> EmbeddedLab</strong>
+<nav aria-label="主导航">
+<button onclick="show('B')">随手练</button>
+<button onclick="show('A')">学习路线</button>
+<button onclick="show('C')">位实验</button>
+</nav></header>
+<main id="app" tabindex="-1"></main>
+<footer>交互样例 · 不记录学习数据 · <a href="original.html">查看原版 A / B / C</a></footer>
+<script>
+const el=id=>document.getElementById(id), app=el('app')
+const topics=['读懂二进制','找到 bit 2','用掩码置位']
+const desc=['0x12 写成八位二进制是 0001 0010。每四位对应一个十六进制数字。','从右往左，最低位编号为 0。右数第三格就是 bit 2。','把 1 左移两位得到 0000 0100。按位或能把目标位置 1，其他位保持原值。']
+const hex=v=>'0x'+v.toString(16).toUpperCase().padStart(2,'0')
+let mask=4, chosen=-1
+function directory(active){
+ return `<aside><label>学习路线 / 01</label><h2>位操作入门</h2>
+ ${topics.map((t,i)=>`<button class="item ${active===i?'on':''}" onclick="show('A',${i})"><b>0${i+1}</b>${t}</button>`).join('')}
+ <p class="hint">从右向左数，最低位是 bit 0。</p></aside>`
+}
+function show(mode,n=0){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed','BAC'[i]===mode))
+ if(mode==='B'){
+  chosen=-1
+  app.innerHTML=`<div class="grid"><section class="quiz">
+  <div class="hero"><div class="row"><label>C 语言　/　位运算</label>
+  <svg class="wave" viewBox="0 0 106 24" aria-hidden="true"><path d="M0 20H14V4H32V20H52V4H62V20H84V4H106" stroke="#67e4bb" stroke-width="2.5" fill="none"/></svg></div>
+  <h1>将 0x12 的 bit 2 置 1，结果是多少？</h1>
+  <code>0x12 | (1u &lt;&lt; 2)</code></div>
+  <div class="answers"><label>单选练习</label>
+  ${['0x14','0x16','0x12'].map((s,i)=>`<button class="choice" aria-pressed="false" onclick="selectOption(${i})"><span>${'ABC'[i]}</span>${s}<em></em></button>`).join('')}
+  <div id="feedback" role="status">选择一项，再提交答案。</div>
+  <div class="actions"><button onclick="show('B')">重新练习</button>
+  <button id="submit" class="go" onclick="grade()">提交答案 →</button>
+  <button id="verify" class="go" hidden onclick="show('C')">动手验证 →</button></div></div></section>${directory()}</div>`
+ }
+ if(mode==='A'){
+  app.innerHTML=`<div class="grid"><section class="hero"><label>学习路线　/　0${n+1}</label><h1>${topics[n]}</h1>
+  <div class="bits" style="color:#112e38">${bits(18,false)}</div><p>${desc[n]}</p>
+  <button class="go" onclick="show('B')">做一道练习 →</button></section>${directory(n)}</div>`
+ }
+ if(mode==='C'){
+  mask=4
+  app.innerHTML=`<div class="grid"><section><label>位实验　/　8 BIT</label><h1>拨动掩码，观察按位或</h1>
+  <label>输入 X · 0x12</label><div class="bits">${bits(18,false)}</div>
+  <label>掩码 M · 点击切换</label><div class="bits" id="m">${bits(mask,true)}</div>
+  <label>输出 X | M</label><div class="bits" id="y"></div></section>
+  <aside><h2>实时结果</h2><output id="out"></output><p id="ex"></p>
+  <p>试着关掉 bit 2，再打开 bit 0。观察原来的 1 是否改变。</p>
+  <div class="actions"><button onclick="mask=4;draw()">复位</button><button class="go" onclick="show('B')">回到练习 →</button></div></aside></div>`
+  draw()
+ }
+ app.focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
+function selectOption(i){
+ chosen=i
+ document.querySelectorAll('.choice').forEach((b,k)=>{
+  b.classList.toggle('on',k===i)
+  b.setAttribute('aria-pressed',k===i)
+  b.querySelector('em').textContent=k===i?'已选':''
+ })
+ el('feedback').textContent='已选 '+ 'ABC'[i]+'，提交前可以改选。'
+}
+function grade(){
+ if(chosen<0){el('feedback').textContent='请先选择一个答案。';return}
+ document.querySelectorAll('.choice').forEach((b,k)=>{
+  b.disabled=true
+  b.className='choice'+(k===1?' correct':k===chosen?' wrong':'')
+  b.querySelector('em').textContent=k===1?'正确答案':k===chosen?'选错了':''
+ })
+ el('feedback').textContent=['0x14 清掉了原本为 1 的 bit 1。按位或会保留它。','答对了！原有的 1 都会保留。','0x12 的 bit 2 仍为 0，需要把它置 1。'][chosen]+' 1 左移两位得到 0x04，所以 0x12 | 0x04 = 0x16。'
+ el('submit').hidden=true
+ el('verify').hidden=false
+ el('verify').focus()
+}
+function bits(v,interactive){
+ return Array.from({length:8},(_,i)=>{
+  const k=7-i,a=v>>k&1,tag=interactive?'button':'span'
+  return `<${tag} data-bit="bit ${k}" class="${a?'lit':''}" ${interactive?`aria-label="bit ${k}" onclick="mask^=1<<${k};draw()"`:''}>${a}</${tag}>`
+ }).join('')
+}
+function draw(){
+ Array.from(el('m').children).forEach((b,i)=>{
+  const a=mask>>(7-i)&1
+  b.classList.toggle('lit',!!a)
+  b.setAttribute('aria-pressed',!!a)
+  b.textContent=a
+ })
+ el('y').innerHTML=bits(18|mask,false)
+ el('out').textContent='0x12 | '+hex(mask)+' = '+hex(18|mask)
+ el('ex').textContent='本次新增 '+((mask&~18).toString(2).split('1').length-1)+' 个 1。输入中已有的 1 会保留。'
+}
+show('B')
+</script></html>
