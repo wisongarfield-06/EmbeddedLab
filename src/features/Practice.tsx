@@ -1,3 +1,4 @@
+import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { questions, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
@@ -117,6 +118,7 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
         {!result && <button key="submit" disabled={status==='loading'} className="go"
             onClick={()=>selected?dispatch({type:'submit',time:Date.now()}):warn(true)}>提交答案 →</button>}
       </div>
+      <PrincipleLink id={q.id}/>
     </div>
   </>
 }

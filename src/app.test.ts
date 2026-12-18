@@ -15,3 +15,15 @@ it('restores valid preferences and defaults on missing or corrupted data',()=>{
   for(const value of [null,undefined,-1,0,5,1.5,'2',{}]) expect(validTheme(value)).toBe(3)
   expect(validTheme(4)).toBe(4)
 })
+
+import { bitLessons, combine } from './domain/bitLessons'
+import { questions } from './domain/practice'
+
+it('links each bit question to its own reloadable lesson',()=>{
+  expect(bitLessons.map(l=>l.q.id).sort()).toEqual(questions.filter(q=>q.group==='位运算').map(q=>q.id).sort())
+  for(const lesson of bitLessons) expect(parseRoute('#/'+lesson.path)).toBe(lesson.path)
+  expect(parseRoute('#/learn/bits/missing')).toBe('practice')
+})
+it('shows the low byte for set, mask, toggle and flag examples',()=>{
+  expect(bitLessons.map(l=>combine(l.input,l.mask,l.op))).toEqual([22,11,4,8])
+})

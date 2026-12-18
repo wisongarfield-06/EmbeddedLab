@@ -4,8 +4,12 @@
 
 ## 手机试用
 
-下载交付的 EmbeddedLab-EL-006.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
+下载交付的 EmbeddedLab-EL-007.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
 切换背景 → 学习路线 → 用掩码置位 → 刷新检查章节和背景 → 做一道练习 → 选 0x16 提交 → 动手验证 → 关闭 bit 2 应为 0x12 → 复位应为 0x16。
+
+## 知识页验收
+
+第一题选择 A 提交，从复习中的错题卡点「查看原理」。切换 bit 2 和 bit 1，比较置位与保持原值。刷新后回到对应练习，确认答案不变。重新练习选 B 不提交，再进知识页返回，核对草稿与历史次数。构建后运行 python scripts/check_lessons.py 验证 4 道位运算题。
 
 ## 复习验收
 
@@ -29,5 +33,5 @@
 
 ## 开发交接
 
-开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-006 已由本人验收，基于已验收 EL-005 的 d3fbb5d。合并由本人操作，不公开部署。
+开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-007 本人验收通过，基于已验收 EL-006 的 bf0a1fe。合并由本人操作，不公开部署。
 prototype/index.html 为 EL-002 独立原型。prototype/original.html 与 prototype/previous.html 保留旧版。原型测试使用 node scripts/logic.cjs 和 python scripts/check.py。

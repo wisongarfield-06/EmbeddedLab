@@ -208,3 +208,24 @@ nav .icon{height:17px;margin:0}
 .quiz .row small{margin-left:auto}
 }
 .review .missDetail{color:#91371d;font-size:14px;margin:-6px 0 0}
+
+/* Bit lessons */
+.principle,.bitPage a{display:block;color:#2052b8;font-size:15px;margin-top:10px;padding:12px 0;text-align:left}
+.topics{display:grid;gap:5px}
+.item+.topics{border-top:1px solid #e3e8f5;margin-top:12px;padding-top:18px}
+.topics button{display:flex;align-items:center;gap:12px;padding:7px 9px;text-align:left}
+.topics b{font:700 19px/32px var(--mono);width:32px;text-align:center;border-radius:10px;background:#e9efff;color:#325ace}
+.topics span{margin-left:auto}
+.topics [aria-current],.positions [aria-pressed=true]{background:#315cda;color:white}
+.trace{background:#f2f6ff;border-radius:18px;padding:14px 10px;margin:16px 0}
+.traceTitle,.calculation{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.positions{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
+.positions button{background:white;color:#25479e;padding:0;font:600 14px var(--mono);border-radius:12px}
+.trace .binary{padding:8px 0}
+.calculation{color:#25479e;font:600 16px var(--mono)}
+.calculation b{color:#096755;font:600 14px system-ui}
+.bitPage .go{width:100%}
+.bitPage code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+@media(max-width:550px),(min-width:851px) and (max-width:955px){
+.positions{grid-template-columns:repeat(4,1fr)}
+}

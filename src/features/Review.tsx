@@ -1,3 +1,4 @@
+import { PrincipleLink } from './BitLesson'
 import { useEffect,useState } from 'react'
 import { type Question,type Attempt,questionKey,questions } from '../domain/practice'
 import { summarize,starKey,masteryKey,attemptKey,roundOf } from '../domain/review'
@@ -98,6 +99,7 @@ export function Review({route}:{route:Route}){
               {mastered && <span className="pass">已掌握</span>}
               {due!==null && <small>{due<=now?'现在可复习':'下次复习 · '+date(due)}</small>}
             </div>
+            <PrincipleLink id={q.id}/>
             <div className="reviewActions">
               {lastMiss && <button disabled={mode==='saving'}
                 onClick={()=>setMark(masteryKey(q),mastered?'':lastMiss.id)}>{mastered?'移回错题本':'标记已掌握'}</button>}
