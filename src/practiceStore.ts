@@ -1,4 +1,4 @@
-import { advance, initial, questionKey, type Question, type Action, type Round } from './domain/practice'
+import { advance, initial, questionKey, type Question, type Attempt, type Action, type Round } from './domain/practice'
 
 type Status = 'loading' | 'saving' | 'saved' | 'memory' | 'conflict'
 function open():Promise<IDBDatabase> {
@@ -28,6 +28,23 @@ export function practiceStore(item:Question) {
   return stores.get(key)!
 }
 
+const temporary=new Map<string,Attempt>()
+export async function readAttempts() {
+  await Promise.all([...stores.values()].map(s=>s.settled()))
+  try {
+    const db=await (connection ??= open())
+    const records=await new Promise<Attempt[]>((resolve,reject)=>{
+      const tx=db.transaction('attempts')
+      const read=tx.objectStore('attempts').getAll()
+      tx.oncomplete=()=>resolve(read.result)
+      tx.onabort=()=>reject(tx.error)
+    })
+    const all=new Map(records.map(a=>[a.id,a]))
+    temporary.forEach((a,id)=>{if(!all.has(id)) all.set(id,a)})
+    return {records:[...all.values()],limited:temporary.size>0}
+  } catch {return {records:[...temporary.values()],limited:true}}
+}
+
 function createStore(item:Question) {
   const key=questionKey(item)
   let state:{round:Round,status:Status} = {round:initial,status:'loading'}
@@ -38,6 +55,7 @@ function createStore(item:Question) {
     return ()=>{listeners.delete(fn)}
   }
   function publish(round:Round,status:Status) {
+    if(status==='memory' && round.result) temporary.set(round.result.id,round.result)
     state = {round,status}
     listeners.forEach(fn=>fn())
   }
@@ -65,12 +83,11 @@ function createStore(item:Question) {
   }
 
   let db:IDBDatabase
-  let started = false
+  let ready:Promise<void> | undefined
   function loadRound() {
-    if(started) return
-    started = true
+    if(ready) return
     connection ??= open()
-    connection.then(async connection=>{
+    ready=connection.then(async connection=>{
       db=connection
       publish(await transact(db),'saved')
     }).catch(()=>publish(initial,'memory'))
@@ -99,5 +116,17 @@ function createStore(item:Question) {
       publish(state.round,'memory')
     })
   }
-  return {subscribe,snapshot,loadRound,dispatch}
+  async function reviewAgain(){
+    loadRound()
+    await ready
+    await queue
+    if(state.status!=='memory'){
+      try {publish(await transact(db),'saved')}
+      catch {publish(state.round,'memory')}
+    }
+    // An unfinished retry may already contain a draft.
+    if(state.round.result) dispatch({type:'retry'})
+    await queue
+  }
+  return {subscribe,snapshot,loadRound,dispatch,reviewAgain,settled:()=>queue}
 }

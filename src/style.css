@@ -175,3 +175,36 @@ nav button,.choice,.item,.actions,header{gap:0}
 .quiz .row small{font-size:12px}
 .quiz .row label{font-size:13px;padding:5px 8px}
 }
+.star{padding:0;min-width:44px;min-height:44px;color:#3356a5;background:#f0f5ff;font-size:24px}
+.star[aria-pressed=true]{color:#a55205;background:#fff1c8}
+.reviewTabs{display:grid;grid-template-columns:repeat(4,1fr);padding:5px;gap:4px;background:#e8edffed;border-radius:18px;margin-bottom:18px}
+.reviewTabs button{padding:6px;color:#45567a;font-size:15px}
+.reviewTabs b{font-size:13px}
+.reviewTabs button[aria-pressed=true]{background:white;color:#2156d4;box-shadow:0 2px 5px #12247920}
+.review h1{margin:0 0 12px}
+.review article{border-top:1px solid #e3e9f5;padding:15px 0;overflow-wrap:anywhere}
+.review article:last-child{padding-bottom:0}
+.review article h2{font-size:18px;margin:10px 0}
+.review article code{white-space:pre-wrap;font-size:15px}
+.review p{font-size:15px;line-height:1.7;color:#485977}
+.review .tags,.reviewActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.review .pass,.review .miss{font-size:13px;font-weight:600;border-radius:9px;padding:5px 9px;display:inline-block}
+.review .pass{color:#00634e;background:#d6f8ee}
+.review .miss{color:#9c391d;background:#ffebe6}
+.reviewActions button{flex:1;padding:8px;font-size:15px}
+.reviewActions button:not(.go),.review details button{background:#eef3ff;color:#224daa}
+.review summary{color:#254da5;font-size:15px;cursor:pointer;line-height:44px}
+.review .blank{text-align:center;padding:26px 0}
+.review aside h2{margin-top:9px}
+@media(max-width:1000px){nav button{padding:6px 10px}}
+@media(max-width:550px){
+nav button{font-size:14px;padding:4px 0;flex-direction:column;line-height:20px}
+nav .icon{height:17px;margin:0}
+.reviewTabs button{font-size:13px;padding:4px 0}
+.reviewTabs{gap:1px;margin-bottom:12px}
+.review section{padding:16px}
+.review article small{font-size:12px}
+.quiz .row{gap:4px;flex-wrap:wrap}
+.quiz .row small{margin-left:auto}
+}
+.review .missDetail{color:#91371d;font-size:14px;margin:-6px 0 0}

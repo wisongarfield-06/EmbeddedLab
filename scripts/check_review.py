@@ -1,0 +1,105 @@
+"""Set PREVIOUS_HTML to the EL-005 single file to test an in-place upgrade."""
+from pathlib import Path
+import os
+from playwright.sync_api import expect, sync_playwright
+
+file=Path(__file__).resolve().parents[1]/'dist/EmbeddedLab.html'
+old=os.getenv('PREVIOUS_HTML')
+capture=os.getenv('CAPTURE_DIR')
+url='http://localhost:4173/'
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.getenv('CHROME_PATH'))
+    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.set_default_timeout(4000)
+    if old:
+        page.route('**/*',lambda route:route.fulfill(path=old))
+        page.goto(url)
+    else:
+        page.goto(file.as_uri())
+    def click(name):
+        page.get_by_role('button',name=name,exact=True).click()
+        if name in ('收藏 1','历史 3','已掌握 1'):
+            expect(page.locator('.review h1')).to_have_text(name.split()[0])
+    def submit(i):
+        page.locator('.choice').nth(i).click()
+        page.locator('.go').click()
+        expect(page.locator('.save-state')).to_have_text('作答已保存')
+    def capture_page(name):
+        for w in (360,390,430,1440):
+            page.set_viewport_size({'width':w,'height':900})
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,w)
+            assert page.evaluate('Array.from(document.querySelectorAll("button")).filter(b=>b.getClientRects().length).every(b=>b.offsetWidth>=44 && b.offsetHeight>=44)'),(name,w)
+            if capture and w in (390,1440):
+                page.screenshot(path=Path(capture)/f'{name}-{w}.png',full_page=True)
+        page.set_viewport_size({'width':390,'height':844})
+    if not old:
+        click('复习')
+        expect(page.locator('.blank')).to_be_visible()
+        click('去随手练 →')
+    submit(0)
+    if old:
+        page.unroute('**/*')
+        page.route('**/*',lambda route:route.fulfill(path=file))
+        page.reload()
+        expect(page.locator('#feedback')).to_contain_text('bit 1')
+    click('收藏本题')
+    expect(page.get_by_role('button',name='取消收藏')).to_be_enabled()
+    page.get_by_label('选题',exact=True).select_option('c.flags')
+    submit(2)
+    click('复习')
+    expect(page.locator('article')).to_have_count(2)
+    expect(page.locator('.missDetail')).to_contain_text('漏选 A')
+    capture_page('review')
+    page.reload()
+    expect(page.locator('article')).to_have_count(2)
+    click('收藏 1')
+    expect(page.locator('article')).to_have_count(1)
+    click('重新练习 →')
+    expect(page.locator('.row label')).to_contain_text('第 2 次')
+    page.locator('.choice').nth(1).click()
+    expect(page.locator('.save-state')).to_have_text('草稿已保存')
+    click('复习')
+    click('收藏 1')
+    click('重新练习 →')
+    expect(page.locator('.choice').nth(1)).to_have_attribute('aria-pressed','true')
+    submit(1)
+    click('复习')
+    expect(page.get_by_text('下次复习 ·',exact=False)).to_be_visible()
+    click('历史 3')
+    expect(page.locator('article').first).to_contain_text('重练 1')
+    expect(page.locator('article').last).to_contain_text('首次作答')
+    expect(page.locator('article').last).to_contain_text('0x14')
+    page.locator('summary').first.click()
+    capture_page('history')
+    click('收藏 1')
+    click('标记已掌握')
+    click('已掌握 1')
+    page.reload()
+    expect(page.locator('article')).to_have_count(1)
+    click('移回错题本')
+    click('收藏 1')
+    click('标记已掌握')
+    click('取消收藏')
+    click('已掌握 1')
+    click('重新练习 →')
+    submit(2)
+    click('复习')
+    expect(page.locator('article')).to_have_count(2)
+    expect(page.locator('.reviewTabs')).to_contain_text('历史 4')
+    expect(page.locator('.reviewTabs')).to_contain_text('已掌握 0')
+    expect(page.locator('.reviewTabs')).to_contain_text('收藏 0')
+    assert not errors,errors
+    print('review, bookmarks, mastery, retry and history passed', 'upgrade' if old else 'portable')
+    page.close()
+    page=browser.new_page()
+    page.add_init_script("Object.defineProperty(window,'indexedDB',{get(){throw new Error('blocked')}})")
+    page.goto(file.as_uri())
+    page.locator('.choice').first.click()
+    page.locator('.go').click()
+    click('复习')
+    expect(page.locator('article')).to_have_count(1)
+    expect(page.locator('.review .notice')).to_be_visible()
+    print('memory fallback passed')
+    browser.close()

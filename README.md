@@ -4,8 +4,14 @@
 
 ## 手机试用
 
-下载交付的 EmbeddedLab-EL-005.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
+下载交付的 EmbeddedLab-EL-006.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
 切换背景 → 学习路线 → 用掩码置位 → 刷新检查章节和背景 → 做一道练习 → 选 0x16 提交 → 动手验证 → 关闭 bit 2 应为 0x12 → 复位应为 0x16。
+
+## 复习验收
+
+用空记录打开第一题，选 A 提交并收藏。进入复习，找到错题并重新练习，选 B 提交。在历史中核对首答和重练。标为已掌握后再次答错，应回到错题本。换文件打开时可能无法共享旧记录，请保留旧文件。
+
+构建后运行 python scripts/check_review.py。设置 PREVIOUS_HTML 指向 EL-005 单文件可模拟同源升级，未设置时测试本地单文件。
 
 ## 题库验收
 
@@ -23,5 +29,5 @@
 
 ## 开发交接
 
-开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-005 基于已验收 EL-004 的 faeb2ea。合并由本人操作，不公开部署。
+开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-006 已由本人验收，基于已验收 EL-005 的 d3fbb5d。合并由本人操作，不公开部署。
 prototype/index.html 为 EL-002 独立原型。prototype/original.html 与 prototype/previous.html 保留旧版。原型测试使用 node scripts/logic.cjs 和 python scripts/check.py。

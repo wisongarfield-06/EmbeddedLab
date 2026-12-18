@@ -16,3 +16,5 @@ content/bit-set.json 保存已核实的单选题。src/domain/practice.ts 负责
 ## EL-005 题库
 
 content/c-foundations.json 新增 19 题，与原题合并。首题保留 #/practice，其余题使用 #/practice/题目ID。每道题按 ID 和版本隔离状态，共用原数据库。草稿采用排序后的单字母选项编号字符串，已提交记录仍为 selectedIds 数组。筛选仅在当前练习页内有效。
+
+EL-006 复用学习库已有作答，按题号与版本分组，按轮次区分初答与重练。偏好库 settings 中 star: 和 mastered: 分别保存收藏和掌握标记。掌握标记绑定最近一次错误记录 ID，后续答错即失效。默认答错立即复习，纠正后 24 小时再复习，已掌握暂停。无需后台通知。存储受限时标记仅本次有效。

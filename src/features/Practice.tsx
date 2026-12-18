@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { questions, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, practicePath, type Route } from '../navigation'
+import { Star } from './Review'
 import { Directory } from './Lessons'
 
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
@@ -93,7 +94,7 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
     saved:result?'作答已保存':selected?'草稿已保存':''
   }[status]
   return <>
-    <div className="row"><label>{kinds[q.type]} · 第 {round.number} 次</label><small>{q.difficulty} · {q.group}</small></div>
+    <div className="row"><label>{kinds[q.type]} · 第 {round.number} 次</label><small>{q.difficulty} · {q.group}</small><Star q={q}/></div>
     <h1>{q.prompt}</h1>
     <code>{q.expression.split(/(\||<<|1u)/).map((part,i)=>part==='1u'?<i key={i}>{part}</i>:
       part==='|'||part==='<<'?<b key={i}>{part}</b>:part)}</code>
