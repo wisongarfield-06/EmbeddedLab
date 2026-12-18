@@ -452,3 +452,24 @@ nav .icon{height:17px;margin:0}
 .irqNote p{font-size:15px;margin:0;color:#435579}
 .irq .listing div{white-space:pre-wrap;font-size:14px;padding:4px 8px}
 .irq .row small{font-size:12px}
+
+.labLinks button:first-child{grid-column:1/-1}
+.scheduler .segments{margin:10px 0 0}
+.scheduler .row small{font-size:13px}
+.slice{margin:4px 0 8px}
+.slice button{color:#294474;font-size:14px;padding:4px}
+.slice b{display:inline-block;border-radius:20px;color:white;background:#596681;padding:3px 12px}
+.slice [aria-checked=true] b{background:#087764}
+.dispatch{background:linear-gradient(140deg,#182e64,#34357e);border-radius:20px;padding:15px;color:white}
+.dispatch small{color:#d6e0ff}
+.cpuStrip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:8px 0 16px}
+.cpuStrip b{display:block;border-radius:9px;background:#ffffff19;font:600 13px/34px var(--mono);margin-top:4px}
+.cpuStrip [data-task="A"]{background:#3972e7}
+.cpuStrip [data-task="B"]{background:#65edcc;color:#113c42}
+.cpuStrip [data-task="Idle"]{background:#e3daff;color:#43328c}
+.cpuStrip [aria-current] b{outline:2px solid white;outline-offset:1px}
+.taskRow{display:grid;grid-template-columns:1.3fr 1fr auto;align-items:center;padding:8px 0;border-top:1px solid #ffffff25;font-size:14px}
+.taskRow span{padding:3px 12px;border-radius:10px;font-size:13px;background:#d6e4ff;color:#193c90}
+.taskRow[data-status="运行"] span{background:#96ffe1;color:#05554c}
+.taskRow[data-status="阻塞"] span{background:#ffe0ac;color:#784403}
+.scheduler .listing div{font-size:14px;padding:5px 8px}

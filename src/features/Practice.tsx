@@ -2,7 +2,7 @@ import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { questions, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
-import { go, bitPath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
+import { go, bitPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
@@ -124,6 +124,7 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
             onClick={()=>selected?dispatch({type:'submit',time:Date.now()}):warn(true)}>提交答案 →</button>}
       </div>
       {q.group==='位运算' && q!==questions[0] && <button className="bitLink" onClick={()=>go(bitPath(q.id))}>进入位实验 →</button>}
+    {q.group==='任务调度' && <button className="principle" onClick={()=>go(schedulePath(q.id))}>进入任务调度 →</button>}
     {q.group==='中断与抢占' && <button className="principle" onClick={()=>go(irqPath(q.id))}>进入中断实验 →</button>}
     {q.group==='环形缓冲区' && <button className="principle" onClick={()=>go(ringPath(q.id))}>进入环形缓冲区 →</button>}
       {q.group==='栈与函数调用' && <button className="principle" onClick={()=>go(stackPath(q.id))}>进入调用栈实验 →</button>}

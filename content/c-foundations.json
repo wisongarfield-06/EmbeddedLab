@@ -3275,5 +3275,488 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.task.priority",
+    "version": 1,
+    "type": "single",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.priority"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "调度器应选择哪个任务？",
+    "expression": "单核 FreeRTOS，抢占开启。仅 A、B 和 Idle 可运行，任务优先级分别为 2、3、0。",
+    "options": [
+      {
+        "id": "A",
+        "value": "A",
+        "reason": "A 的优先级低于 B。"
+      },
+      {
+        "id": "B",
+        "value": "B",
+        "reason": "3 是最高任务优先级。"
+      },
+      {
+        "id": "C",
+        "value": "Idle",
+        "reason": "还有高优先级任务可运行。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "B 是可运行任务中优先级最高的。",
+    "followUp": "若 B 阻塞，谁接手？",
+    "followUpAnswer": "A 的优先级高于 Idle，由 A 接手。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.ready",
+    "version": 1,
+    "type": "single",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.ready"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "此时 B 属于什么状态？",
+    "expression": "单核 FreeRTOS，抢占开启。A 正运行，B 能执行但优先级较低，未被挂起。",
+    "options": [
+      {
+        "id": "A",
+        "value": "就绪",
+        "reason": "具备运行条件，尚未得到 CPU。"
+      },
+      {
+        "id": "B",
+        "value": "阻塞",
+        "reason": "没有等待数据或延时。"
+      },
+      {
+        "id": "C",
+        "value": "运行",
+        "reason": "此刻 A 正在使用唯一的核。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "B 具备运行条件，正在等待 CPU。",
+    "followUp": "就绪和阻塞有什么区别？",
+    "followUpAnswer": "就绪可以参与调度，阻塞要先等条件满足。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.delay",
+    "version": 1,
+    "type": "judge",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.delay"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "A 在延时期间一直占用 CPU 忙等。",
+    "expression": "单核 FreeRTOS，抢占开启。A 调用 vTaskDelay(5)，延时尚未结束。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "这是阻塞式延时。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "延时期间 A 不参与运行。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "A 在阻塞期间不占用 CPU，其他任务可以运行。",
+    "followUp": "到期是否一定立即执行？",
+    "followUpAnswer": "不一定，还要比较可运行任务的优先级。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.preempt",
+    "version": 1,
+    "type": "multi",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.preempt"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "发生抢占后，哪些说法成立？",
+    "expression": "单核 FreeRTOS，抢占开启。A 优先级 2 正运行，B 优先级 3 刚被唤醒，无其他应用任务。",
+    "options": [
+      {
+        "id": "A",
+        "value": "B 运行",
+        "reason": "B 的优先级更高。"
+      },
+      {
+        "id": "B",
+        "value": "A 自动阻塞",
+        "reason": "抢占没有引入等待条件。"
+      },
+      {
+        "id": "C",
+        "value": "A 就绪",
+        "reason": "A 仍可运行。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "A 被抢占后仍有运行资格，B 开始运行。",
+    "followUp": "若 B 很快阻塞呢？",
+    "followUpAnswer": "A 可恢复执行。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.low",
+    "version": 1,
+    "type": "single",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.low"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "唤醒 B 后会发生什么？",
+    "expression": "单核 FreeRTOS，抢占开启。A 优先级 2 正运行，B 优先级 1 被唤醒。",
+    "options": [
+      {
+        "id": "A",
+        "value": "B 抢占 A",
+        "reason": "优先级不足。"
+      },
+      {
+        "id": "B",
+        "value": "B 仍阻塞",
+        "reason": "等待已结束。"
+      },
+      {
+        "id": "C",
+        "value": "A 继续，B 就绪",
+        "reason": "B 等待更高优先级任务让出运行机会。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "B 就绪并不意味着它能立即获得 CPU。",
+    "followUp": "A 始终可运行会怎样？",
+    "followUpAnswer": "较低优先级的 B 可能一直得不到 CPU。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.slice",
+    "version": 1,
+    "type": "single",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.slice"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "下一个节拍到达且无其他事件时，谁运行？",
+    "expression": "单核 FreeRTOS，抢占开启。只有 A 与 B 并列最高且均可运行，A 正执行，开启时间片轮转。",
+    "options": [
+      {
+        "id": "A",
+        "value": "B",
+        "reason": "同级任务在节拍处轮转。"
+      },
+      {
+        "id": "B",
+        "value": "A",
+        "reason": "还有同级任务等待轮转。"
+      },
+      {
+        "id": "C",
+        "value": "Idle",
+        "reason": "两个应用任务优先级均高于空闲任务。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "两个最高优先级任务均可运行，时间片结束后轮到 B。",
+    "followUp": "若 B 正在阻塞呢？",
+    "followUpAnswer": "它不参与本次轮转。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.off",
+    "version": 1,
+    "type": "judge",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.off"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "仅有节拍到达也一定会切换到 B。",
+    "expression": "单核 FreeRTOS，抢占开启。仅 A、B 并列最高且均可运行，A 正在运行，关闭时间片轮转。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "本例关闭了同级轮转。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "单纯节拍不会触发这次轮转。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "关闭时间片轮转后，单纯节拍不会强制切到同级 B。",
+    "followUp": "关闭时间片也关闭抢占吗？",
+    "followUpAnswer": "不会，更高优先级任务就绪仍能抢占。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.idle",
+    "version": 1,
+    "type": "multi",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.idle"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "哪些说法符合此时的调度状态？",
+    "expression": "单核 FreeRTOS，抢占开启。全部应用任务都在阻塞，Idle 可运行。",
+    "options": [
+      {
+        "id": "A",
+        "value": "Idle 运行",
+        "reason": "它是唯一可运行的任务。"
+      },
+      {
+        "id": "B",
+        "value": "阻塞任务轮流运行",
+        "reason": "阻塞任务不能被选中。"
+      },
+      {
+        "id": "C",
+        "value": "Idle 的任务优先级为 0",
+        "reason": "这是最低任务优先级。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "Idle 优先级为 0，所有应用任务阻塞时它获得 CPU。",
+    "followUp": "唤醒优先级 2 的 A 后呢？",
+    "followUpAnswer": "A 将抢占 Idle。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.timeout",
+    "version": 1,
+    "type": "multi",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.timeout"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "哪些情况可使这次等待结束？",
+    "expression": "单核 FreeRTOS，抢占开启。任务阻塞等待队列数据，设置了有限等待时间。",
+    "options": [
+      {
+        "id": "A",
+        "value": "成功收到数据",
+        "reason": "所等事件已发生。"
+      },
+      {
+        "id": "B",
+        "value": "等待时间到期",
+        "reason": "即使未收到数据也会解除阻塞。"
+      },
+      {
+        "id": "C",
+        "value": "其他任务开始运行",
+        "reason": "其他任务运行本身不提供数据，也不代表超时。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "成功收到数据和等待超时都可结束此次等待。",
+    "followUp": "解除阻塞等于接收成功吗？",
+    "followUpAnswer": "不等于，还要检查接收操作的返回值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.task.starve",
+    "version": 1,
+    "type": "single",
+    "group": "任务调度",
+    "topicIds": [
+      "c.task.starve"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "优先级"
+    ],
+    "prompt": "B 为什么仍可能长期无法执行？",
+    "expression": "单核 FreeRTOS，抢占开启。A 优先级 2 永远可运行，B 优先级 1 一直就绪，开启时间片。",
+    "options": [
+      {
+        "id": "A",
+        "value": "B 自动进入阻塞",
+        "reason": "B 一直就绪。"
+      },
+      {
+        "id": "B",
+        "value": "时间片仅在同级间轮转",
+        "reason": "A 始终比 B 更优先。"
+      },
+      {
+        "id": "C",
+        "value": "B 的任务优先级更高",
+        "reason": "任务优先级 1 低于 2。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "同级轮转无法保证低优先级任务得到 CPU。",
+    "followUp": "A 等数据时如何减少忙等？",
+    "followUpAnswer": "可采用阻塞等待，让 B 有机会执行。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§3.5、§3.7、§3.8、§3.12",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=91",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]
