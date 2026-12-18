@@ -12,6 +12,7 @@ const pages = [
   ['practice','随手练','C 语言 / 20 道练习','每天练一点 C','先想一想，再看解析。','M13 2L4 14H11L10 22L20 9H13Z'],
   ['learn/1','学习路线','学习路线 / C 语言','读懂每一步','从位操作到指针与内存。','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],
   ['review','复习','学习记录 / 复习','回顾与重练','把没弄懂的题，再试一次。','M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2'],
+  ['stats','统计','学习记录 / 本机','学习足迹','看看哪些知识还值得再练。','M4 20V12M12 20V4M20 20V9'],
   ['lab','位实验','位实验 / 8 BIT','试一试按位或','拨动开关，观察结果。','M9 3H15M10 3V10L4 19Q3 21 6 21H18Q21 21 20 19L14 10V3M8 14H16']
 ] as const
 
@@ -54,7 +55,7 @@ function ThemePicker() {
 
 function App() {
   const [route,setRoute] = useState<Route>(readRoute)
-  const active = route.startsWith('practice')?0:route==='lab'?3:route.startsWith('learn/')?1:2
+  const active = route.startsWith('practice')?0:route==='lab'?4:route==='stats'?3:route.startsWith('learn/')?1:2
   const [,title,tag,heading,sub] = pages[active]
   const currentPractice = useRef<Route>('practice')
   useEffect(()=>{
@@ -82,7 +83,7 @@ function App() {
     <main tabIndex={-1}>
       <div className="intro"><div><span className="stamp">{tag}</span><b>{heading}</b><p>{sub}</p></div>
       <img className="art" src={robot} alt=""/></div>
-      {active===2?<Review route={route}/>:<div className="grid">{active===0?<Practice route={route}/>:active===1?<Learn route={route}/>:<Lab/>}</div>}
+      {(active===2||active===3)?<Review route={route}/>:<div className="grid">{active===0?<Practice route={route}/>:active===1?<Learn route={route}/>:<Lab/>}</div>}
     </main>
     <footer>点击顶部 ↻ 切换背景 · 作答记录仅存本机</footer>
   </>

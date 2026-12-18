@@ -4,8 +4,14 @@
 
 ## 手机试用
 
-下载交付的 EmbeddedLab-EL-008.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
+下载交付的 EmbeddedLab-EL-009.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
 切换背景 → 学习路线 → 用掩码置位 → 刷新检查章节和背景 → 做一道练习 → 选 0x16 提交 → 动手验证 → 关闭 bit 2 应为 0x12 → 复位应为 0x16。
+
+## 学习统计验收
+
+打开顶部「统计」。无记录时正确率显示为横线。第一题收藏后选 A 不提交，统计仍为空。提交 A，再重练提交 B，统计应为 2 次提交、1 次答对、练过 1 题，正确率 50%。刷新后查看历史核对。不同文件路径可能无法共享记录，请保留旧文件。
+
+构建后执行 python scripts/check_stats.py，设置 PREVIOUS_HTML 指向 EL-008 单文件可额外测试同源升级。截图使用自动化测试实际提交的数据，交付页面没有预填记录。
 
 ## C 语言专题验收
 
@@ -39,5 +45,5 @@
 
 ## 开发交接
 
-开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-008 本人验收通过，基于已验收 EL-007 的 1aa7494。合并由本人操作，不公开部署。
+开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-009 本人验收通过，基于已验收 EL-008 的 7eeeb06。合并由本人操作，不公开部署。
 prototype/index.html 为 EL-002 独立原型。prototype/original.html 与 prototype/previous.html 保留旧版。原型测试使用 node scripts/logic.cjs 和 python scripts/check.py。

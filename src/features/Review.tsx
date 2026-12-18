@@ -1,3 +1,4 @@
+import { Stats } from './Stats'
 import { PrincipleLink } from './BitLesson'
 import { useEffect,useState } from 'react'
 import { type Question,type Attempt,questionKey,questions } from '../domain/practice'
@@ -56,6 +57,7 @@ export function Review({route}:{route:Route}){
     return ()=>{live=false;window.removeEventListener('focus',update);clearInterval(timer)}
   },[route])
   if(!data||mode==='loading') return <section>正在读取本机记录…</section>
+  if(route==="stats") return <Stats records={data.records} marks={marks} limited={data.limited||mode==="memory"}/>
   const attempts=[...data.records].sort((a,b)=>b.time-a.time)
   const rows=summarize(attempts,marks)
   const pending=rows.filter(x=>x.due!==null).sort((a,b)=>a.due!-b.due!)
