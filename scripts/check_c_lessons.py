@@ -49,7 +49,7 @@ with sync_playwright() as p:
         page.locator('.answers .go').click()
         expect(page.locator('.save-state')).to_have_text('作答已保存')
         page.get_by_role('button',name='复习',exact=True).click()
-        page.locator('article').filter(has_text=q['prompt']).locator('.principle').click()
+        page.locator('article').filter(has=page.get_by_role('heading',name=q['prompt'],exact=True)).filter(has=page.get_by_text(q['expression'],exact=True)).locator('.principle').click()
         page.wait_for_url('**#/learn/c/'+qid)
         page.locator('.cPage .go').click()
         expect(picker).to_have_value(qid)

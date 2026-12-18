@@ -406,7 +406,7 @@ nav .icon{height:17px;margin:0}
 .bitTasks code{display:block;background:#f1f5ff;border-radius:14px;padding:10px 14px}
 .bitLink{background:#e9f1ff;color:#184dc4;padding:10px 15px;font-size:15px}
 
-.labLinks{display:grid;grid-template-columns:1.25fr 1.12fr 1fr;gap:4px}
+.labLinks{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
 .labLinks button{font-size:13px;padding:2px}
 .ringLab h2{margin-top:10px}
 .orbitBoard{margin-top:14px;background:radial-gradient(ellipse at center,#fff,#edf3ff 72%,#e6ebff);border-radius:22px;padding:12px}
@@ -434,3 +434,21 @@ nav .icon{height:17px;margin:0}
 .ringLab .listing{font-size:12px}
 .ringLab .listing div{padding:6px}
 .ringLab .listing div:nth-child(3){margin-top:10px}
+
+.irqBoard{background:linear-gradient(145deg,#eaf5ff,#eaeaff);border-radius:20px;padding:14px 10px;color:#193670}
+.irqTrack{display:grid;grid-template-columns:48px repeat(7,1fr);gap:4px;align-items:center;text-align:center;margin:14px 0;font-size:13px}
+.irqLane{display:contents}
+.irqTrack small{font-size:13px;border-radius:8px;padding:4px 0}
+.irqTrack span{background:#fff9;color:#55668a;border-radius:8px;font:700 14px/36px system-ui}
+.irqTrack [data-state="执行"],.irqTrack small.now{background:#275ada;color:white}
+.irqTrack [data-state="挂起"]{background:#ffe6b0;color:#854300}
+.irqTrack [data-state="暂停"]{background:#ccefe8;color:#146453}
+.irqTrack span.now{outline:2px solid #334993;outline-offset:0}
+.irqKey{text-align:center;font-size:12px;color:#405580}
+.irqStatus{background:#203666;color:white;display:flex;justify-content:space-around;font-size:14px;border-radius:13px;margin-top:14px;padding:12px 0}
+.irqStatus b{color:#98ffe8}
+.irqNote{margin:16px 0;min-height:91px}
+.irqNote h2{font-size:20px;margin-bottom:4px}
+.irqNote p{font-size:15px;margin:0;color:#435579}
+.irq .listing div{white-space:pre-wrap;font-size:14px;padding:4px 8px}
+.irq .row small{font-size:12px}

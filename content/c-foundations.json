@@ -2792,5 +2792,488 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.irq.priority",
+    "version": 1,
+    "type": "single",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.priority"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "谁的抢占优先级更高？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。抢占优先级 A=2，B=1。",
+    "options": [
+      {
+        "id": "A",
+        "value": "A",
+        "reason": "数值较大，优先级反而低。"
+      },
+      {
+        "id": "B",
+        "value": "B",
+        "reason": "1 小于 2。"
+      },
+      {
+        "id": "C",
+        "value": "相同",
+        "reason": "两个数值不同。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "B 的抢占优先级数值更小。",
+    "followUp": "若 B 改成 3 呢？",
+    "followUpAnswer": "A 的优先级更高。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.pending",
+    "version": 1,
+    "type": "single",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.pending"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "此时 A 处于哪种状态？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。A 有未响应的请求，尚未开始处理且此前不活动。",
+    "options": [
+      {
+        "id": "A",
+        "value": "挂起",
+        "reason": "请求正等待处理。"
+      },
+      {
+        "id": "B",
+        "value": "活动",
+        "reason": "A 尚未进入处理。"
+      },
+      {
+        "id": "C",
+        "value": "既不活动也未挂起",
+        "reason": "已有待处理请求。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "存在未响应的请求且未活动，状态为挂起。",
+    "followUp": "挂起意味着正在执行吗？",
+    "followUpAnswer": "不意味着正在执行。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.equal",
+    "version": 1,
+    "type": "judge",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.equal"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "只要 B 的子优先级更高，就能抢占 A。",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。A 执行中，B 到达，抢占优先级均为 2。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "子优先级不能决定抢占。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "抢占只比较组优先级。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "同组优先级不能抢占，子优先级不能改变这一点。",
+    "followUp": "子优先级何时有用？",
+    "followUpAnswer": "多个同组中断同时等待响应时用于排序。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.nested",
+    "version": 1,
+    "type": "multi",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.nested"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "哪些描述正确？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。B 抢占了 A，B 正在执行，两者均无新请求。",
+    "options": [
+      {
+        "id": "A",
+        "value": "A 仍活动",
+        "reason": "被抢占不等于处理结束。"
+      },
+      {
+        "id": "B",
+        "value": "A 与 B 同时执行",
+        "reason": "单核当前只执行 B。"
+      },
+      {
+        "id": "C",
+        "value": "B 处于活动状态",
+        "reason": "B 正在处理。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "A 和 B 都处于活动状态，此刻只有 B 在执行。",
+    "followUp": "A 会自动重新挂起吗？",
+    "followUpAnswer": "仅因被抢占不会重新挂起。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.wait",
+    "version": 1,
+    "type": "single",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.wait"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "接下来谁执行？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。抢占优先级 A=2，B=3，A 正执行，B 刚请求。",
+    "options": [
+      {
+        "id": "A",
+        "value": "B",
+        "reason": "B 的优先级更低。"
+      },
+      {
+        "id": "B",
+        "value": "主程序",
+        "reason": "A 还没有结束。"
+      },
+      {
+        "id": "C",
+        "value": "A",
+        "reason": "B 等待，A 继续。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "B 保持挂起，不能抢占 A。",
+    "followUp": "B 的请求是否已丢失？",
+    "followUpAnswer": "没有，仍处于挂起状态。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.resume",
+    "version": 1,
+    "type": "single",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.resume"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "B 处理完后首先恢复谁？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。主程序被 A 打断，B 抢占 A，之后无新请求。",
+    "options": [
+      {
+        "id": "A",
+        "value": "主程序",
+        "reason": "A 尚未处理完。"
+      },
+      {
+        "id": "B",
+        "value": "A",
+        "reason": "A 是被 B 暂停的处理程序。"
+      },
+      {
+        "id": "C",
+        "value": "重新执行 B",
+        "reason": "没有新的 B 请求。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "B 完成后先恢复 A，A 完成后才返回主程序。",
+    "followUp": "A 要从头执行吗？",
+    "followUpAnswer": "恢复被打断的上下文。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.tail",
+    "version": 1,
+    "type": "multi",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.tail"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "关于尾链，哪些说法正确？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。A 从主程序进入。A 结束时仅 B 挂起，B 已满足响应条件。",
+    "options": [
+      {
+        "id": "A",
+        "value": "可直接进入 B",
+        "reason": "无需先运行主程序。"
+      },
+      {
+        "id": "B",
+        "value": "必须先执行一条主程序指令",
+        "reason": "尾链可直接转到下一处理程序。"
+      },
+      {
+        "id": "C",
+        "value": "A 已结束",
+        "reason": "此时 A 不再等待恢复。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "尾链使处理器从已结束的 A 直接进入 B。",
+    "followUp": "和抢占有何区别？",
+    "followUpAnswer": "抢占时 A 尚未结束，之后仍需恢复。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.sub",
+    "version": 1,
+    "type": "single",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.sub"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "哪个中断先响应？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。主程序运行，A 与 B 同时挂起。组优先级相同，子优先级 A=1，B=0。",
+    "options": [
+      {
+        "id": "A",
+        "value": "B",
+        "reason": "组相同，子优先级数值更小者先响应。"
+      },
+      {
+        "id": "B",
+        "value": "A",
+        "reason": "子优先级 1 的顺序晚于 0。"
+      },
+      {
+        "id": "C",
+        "value": "随机",
+        "reason": "此时已有确定的顺序。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "B 的子优先级数值更小，因此先响应。",
+    "followUp": "能凭此抢占同组 A 吗？",
+    "followUpAnswer": "不能，排序与抢占条件不同。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.tie",
+    "version": 1,
+    "type": "judge",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.tie"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "IRQ 7 先于 IRQ 3 响应。",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。主程序运行，IRQ 3 和 IRQ 7 同时挂起，组优先级和子优先级均相同。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "编号较大不占先。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "完全同级时编号较小者在先。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "完全同级且同时等待时，IRQ 编号较小者先响应。",
+    "followUp": "若 IRQ 7 已在执行呢？",
+    "followUpAnswer": "同组的 IRQ 3 不能凭编号抢占。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.irq.again",
+    "version": 1,
+    "type": "multi",
+    "group": "中断与抢占",
+    "topicIds": [
+      "c.irq.again"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "主程序",
+      "中断请求"
+    ],
+    "prompt": "此时 A 具有哪些状态？",
+    "expression": "Cortex-M4，外部中断均使能且未屏蔽。A 处理期间，同源新请求已使 A 的挂起位置位。",
+    "options": [
+      {
+        "id": "A",
+        "value": "活动",
+        "reason": "本次处理尚未完成。"
+      },
+      {
+        "id": "B",
+        "value": "挂起",
+        "reason": "同源新请求正在等待。"
+      },
+      {
+        "id": "C",
+        "value": "空闲",
+        "reason": "已有处理和新请求。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "正在处理和存在新的待处理请求可以同时成立。",
+    "followUp": "这意味着 A 抢占了自己吗？",
+    "followUpAnswer": "没有，同优先级不会引发自抢占。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32 Cortex-M4 programming manual",
+        "version": "ST PM0214 Rev 10",
+        "sections": "§2.3.1、§2.3.5–2.3.7",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=41",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]
