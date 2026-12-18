@@ -1363,5 +1363,478 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.call.copy",
+    "version": 1,
+    "type": "single",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.copy"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "形参副本"
+    ],
+    "prompt": "调用结束后 a 和 b 各是多少？",
+    "expression": "int inc(int v) { return ++v; }\n// main 中\nint a = 3; int b = inc(a);",
+    "options": [
+      {
+        "id": "A",
+        "value": "4、4",
+        "reason": "递增的是 v，实参 a 不变。"
+      },
+      {
+        "id": "B",
+        "value": "3、4",
+        "reason": "a 保持 3，返回值为 4。"
+      },
+      {
+        "id": "C",
+        "value": "3、3",
+        "reason": "前缀自增后才取得返回值。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "形参 v 接收 a 的值，改变 v 不会写回 a。",
+    "followUp": "如何利用返回值更新 a？",
+    "followUpAnswer": "写成 a = inc(a);，在调用者中赋值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2 ¶4、脚注 93、§6.5.3.1 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=99",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.write",
+    "version": 1,
+    "type": "multi",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.write"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "指针传参"
+    ],
+    "prompt": "关于 set(&a)，哪些说法成立？",
+    "expression": "void set(int *p) { *p = 7; }\n// main 中\nint a = 3; set(&a);",
+    "options": [
+      {
+        "id": "A",
+        "value": "p 接收到 a 的地址",
+        "reason": "复制的是地址值。"
+      },
+      {
+        "id": "B",
+        "value": "C 在这里改成了引用传参",
+        "reason": "传递指针时仍然传值。"
+      },
+      {
+        "id": "C",
+        "value": "调用后 a 等于 7",
+        "reason": "通过 *p 写入调用者的对象。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "指针本身按值传入，解引用后访问的是 a。",
+    "followUp": "只将 p 赋成空指针会改变 a 吗？",
+    "followUpAnswer": "不会，只改了形参本身。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2 ¶4、脚注 93",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=99",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.chain",
+    "version": 1,
+    "type": "single",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.chain"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "嵌套返回"
+    ],
+    "prompt": "calc(3) 的返回值是多少？",
+    "expression": "int inc(int v) { return v+1; }\nint calc(int x) {\n  int y = inc(x);\n  return y*2;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "6",
+        "reason": "忽略了 inc 的返回值。"
+      },
+      {
+        "id": "B",
+        "value": "7",
+        "reason": "这里先加一再乘二。"
+      },
+      {
+        "id": "C",
+        "value": "8",
+        "reason": "inc 返回 4，calc 再乘二。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "被调用者将值交给直接调用者，外层继续执行。",
+    "followUp": "inc 返回时 calc 是否已经退出？",
+    "followUpAnswer": "没有，calc 还需要使用返回值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.6.4 ¶2–3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.pause",
+    "version": 1,
+    "type": "judge",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.pause"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "暂停与存活"
+    ],
+    "prompt": "执行 inner 时，outer 的 x 已结束生命周期。",
+    "expression": "int inner(void) { return 1; }\nint outer(void) {\n  int x = 5;\n  return x + inner();\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "进入另一个函数只会暂停外层。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "outer 尚未退出，x 仍存活。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "函数调用会暂停调用者当前块的执行，其自动对象仍然存活。",
+    "followUp": "能由此推断 x 的实际内存地址吗？",
+    "followUpAnswer": "不能，生命周期不规定具体物理位置。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、5–6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.early",
+    "version": 1,
+    "type": "single",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.early"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "提前返回"
+    ],
+    "prompt": "执行 limit(-2) 时会返回什么？",
+    "expression": "int limit(int v) {\n  if (v < 0) return 0;\n  return v+1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "0",
+        "reason": "命中条件后立即返回。"
+      },
+      {
+        "id": "B",
+        "value": "−1",
+        "reason": "第二个 return 不会执行。"
+      },
+      {
+        "id": "C",
+        "value": "函数不允许多个 return",
+        "reason": "C 允许多个返回语句。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "执行任一 return 就结束本次函数调用。",
+    "followUp": "若传入 0 呢？",
+    "followUpAnswer": "条件不成立，返回 1。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.6.4 ¶2–3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.recDepth",
+    "version": 1,
+    "type": "single",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.recDepth"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "递归深度"
+    ],
+    "prompt": "执行 sum(3) 时，最多同时存在几次尚未返回的 sum 调用？",
+    "expression": "int sum(int n) {\n  if (n == 1) return 1;\n  int r = sum(n-1);\n  return n+r;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "2",
+        "reason": "还要计入执行终止条件的那层。"
+      },
+      {
+        "id": "B",
+        "value": "3",
+        "reason": "分别对应 n 为 3、2、1。"
+      },
+      {
+        "id": "C",
+        "value": "4",
+        "reason": "不计调用者，且不会进入 sum(0)。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "每次递归进入都会形成独立的活动调用。这里只统计 sum。",
+    "followUp": "加上直接调用它的 main 有几层？",
+    "followUpAnswer": "在这个教学模型中最多四层。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、5–6、§6.5.2.2 ¶11",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.recResult",
+    "version": 1,
+    "type": "multi",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.recResult"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "递归回传"
+    ],
+    "prompt": "sum(3) 返回过程中，哪些描述正确？",
+    "expression": "int sum(int n) {\n  if (n == 1) return 1;\n  int r = sum(n-1);\n  return n+r;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "sum(1) 返回 1",
+        "reason": "这是终止条件。"
+      },
+      {
+        "id": "B",
+        "value": "所有层同时共享同一个 n",
+        "reason": "每层形参独立。"
+      },
+      {
+        "id": "C",
+        "value": "最外层的 r 得到 3",
+        "reason": "sum(2) 返回 2 + 1。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "逐层返回时，每一层都使用自己的 n 和内层返回值。",
+    "followUp": "最终结果是多少？",
+    "followUpAnswer": "3 + 3 = 6。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、5–6、§6.8.6.4 ¶3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.local",
+    "version": 1,
+    "type": "judge",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.local"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "返回局部值"
+    ],
+    "prompt": "函数退出后，调用者仍能正常使用 read() 返回的整数。",
+    "expression": "int read(void) {\n  int sample = 12;\n  return sample;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "调用者获得的是整数值。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "局部对象结束并不会使复制出的整数失效。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "返回表达式先产生值，调用者无需再访问原对象。",
+    "followUp": "改为返回局部对象地址有什么风险？",
+    "followUpAnswer": "自动对象已结束生命周期，不能再通过原地址读取它。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.6.4 ¶2–3、§6.2.4 ¶6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.dangling",
+    "version": 1,
+    "type": "single",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.dangling"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "局部地址失效"
+    ],
+    "prompt": "为什么不能在返回后用 *bad() 读取 12？",
+    "expression": "int *bad(void) {\n  int sample = 12;\n  return &sample;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "取局部对象的地址总是非法",
+        "reason": "对象存活时可以取址。"
+      },
+      {
+        "id": "B",
+        "value": "指针不允许用作返回类型",
+        "reason": "C 函数可以返回指针。"
+      },
+      {
+        "id": "C",
+        "value": "sample 的生命周期已结束",
+        "reason": "离开函数后不能再访问该自动对象。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "只分析规则，不运行这个错误示例。对象生命周期结束后，指向它的指针值变为不确定。",
+    "followUp": "只需要一个整数时如何修改？",
+    "followUpAnswer": "将返回类型改为 int，直接返回 sample 的值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、5–6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.call.layout",
+    "version": 1,
+    "type": "multi",
+    "group": "栈与函数调用",
+    "topicIds": [
+      "c.call.layout"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "形参存储布局"
+    ],
+    "prompt": "仅依据 C11，关于形参 x 和 y 哪些说法正确？",
+    "expression": "int diff(int x, int y) {\n  return x-y;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "形参具有自动存储期",
+        "reason": "每次调用都有相应形参。"
+      },
+      {
+        "id": "B",
+        "value": "x 的地址一定低于 y",
+        "reason": "标准不保证形参的存储布局。"
+      },
+      {
+        "id": "C",
+        "value": "不能据声明顺序推断实际栈布局",
+        "reason": "图中的排列仅用于教学。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "C11 对形参的存储布局未作具体规定，不能从调用图推出物理地址。",
+    "followUp": "要确认某个开发板上的实际布局应查看什么？",
+    "followUpAnswer": "查看对应平台的调用约定、编译选项和实际反汇编。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.9.1 ¶9–10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=175",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]

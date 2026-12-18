@@ -1,3 +1,4 @@
+import { StackLab } from './features/StackLab'
 import { PointerLab } from './features/PointerLab'
 import { questions } from './domain/practice'
 import { BackupPage } from './features/BackupPage'
@@ -58,9 +59,13 @@ function ThemePicker() {
 
 function App() {
   const [route,setRoute] = useState<Route>(readRoute)
+  const stack=route.startsWith('stack')
   const pointer=route.startsWith('pointer')
-  const active = route.startsWith('practice')?0:(pointer||route==='lab')?4:(route==='stats'||route==='backup')?3:route.startsWith('learn/')?1:2
-  const [,title,tag,heading,sub] = pointer?['pointer','指针实验','C 语言 / 交互实验','跟着指针走','观察位置和数值的变化。']:pages[active]
+  const active = route.startsWith('practice')?0:(stack||pointer||route==='lab')?4:(route==='stats'||route==='backup')?3:route.startsWith('learn/')?1:2
+  const [,title,tag,heading,sub] = stack
+    ? ['stack','调用栈实验','C 语言 / 交互实验','跟踪函数调用','看参数传入，追踪返回值。']
+    : pointer ? ['pointer','指针实验','C 语言 / 交互实验','跟着指针走','观察位置和数值的变化。']
+    : pages[active]
   const currentPractice = useRef<Route>('practice')
   useEffect(()=>{
     if(active===0) currentPractice.current=route
@@ -87,7 +92,8 @@ function App() {
     <main tabIndex={-1}>
       <div className="intro"><div><span className="stamp">{tag}</span><b>{heading}</b><p>{sub}</p></div>
       <img className="art" src={robot} alt=""/></div>
-      {pointer ? <PointerLab key={route} origin={route.split('/')[1]}/>
+      {stack ? <StackLab key={route} origin={route.split('/')[1]}/>
+        : pointer ? <PointerLab key={route} origin={route.split('/')[1]}/>
         : route==='backup' ? <BackupPage/>
         : active===2||active===3 ? <Review route={route}/>
         : <div className="grid">

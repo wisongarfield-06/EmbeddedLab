@@ -358,3 +358,30 @@ nav .icon{height:17px;margin:0}
 .pointer .listing div{padding:2px 8px}
 .stepControls button{font-size:14px}
 }
+
+/* Function calls */
+.stackSetup{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.stackSetup .segments{grid-template-columns:1fr 1fr;flex:1;margin:0}
+.stackSetup select{font:600 16px var(--mono);color:#2647a7;background:#edf3ff;border:none;border-radius:14px;min-height:50px;padding:0 9px}
+.callBoard{background:linear-gradient(130deg,#edf5ff,#efedff);border-radius:20px;padding:16px}
+.frames{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:202px;margin-top:12px;border-bottom:3px solid #c1d0f2;padding-bottom:6px}
+.frames p{margin:auto;color:#425691}
+.frame{display:flex;align-items:center;border-radius:12px;padding:10px 14px;min-height:44px;gap:12px;background:#fff;color:#344671;box-shadow:0 3px 6px #2738780b}
+.frame span{font-size:12px}
+.frame b,.frame code{font:600 15px var(--mono)}
+.frame code{margin-left:auto;color:inherit;background:transparent;padding:0}
+.frame:first-child{background:linear-gradient(110deg,#2469ed,#5846dc);color:white;box-shadow:0 4px 10px #3554de29}
+.stepNote{line-height:1.6;min-height:4.8em;margin:12px 0;font-size:15px;color:#38496a}
+.stepNote b{color:#2551b7}
+.stackLab .listing div{white-space:pre-wrap;overflow-wrap:anywhere}
+.modelNote{font-size:14px;line-height:1.6;color:#516183}
+.stackLab aside h2{margin-top:10px}
+.stackLab .topics{margin-top:22px}
+@media(max-width:550px){
+.stackLab section{padding:14px}
+.stackSetup button{font-size:14px}
+.callBoard{padding:12px}
+.frame{gap:7px;padding:9px}
+.frame code,.frame b,.stackLab .listing{font-size:13px}
+.stackLab .listing div{padding:1px 8px}
+}

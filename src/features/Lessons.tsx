@@ -51,7 +51,7 @@ export function Learn({ route }: { route:Route }) {
 export function Lab() {
   const [mask,setMask] = useState(4)
   return <><section>
-    <div className="row"><small>位实验</small><button className="logLink" onClick={()=>go('pointer')}>指针实验 →</button></div><h1>拨动掩码，观察按位或</h1>
+    <div className="row"><button className="logLink" onClick={()=>go('stack')}>调用栈实验 →</button><button className="logLink" onClick={()=>go('pointer')}>指针实验 →</button></div><h1>拨动掩码，观察按位或</h1>
     <small>输入 X · 0x12</small><Bits value={18}/>
     <small>掩码 M · 点击切换</small><Bits value={mask} toggle={bit=>setMask(m=>m^(1<<bit))}/>
     <small>输出 X | M</small><Bits value={18|mask}/>
