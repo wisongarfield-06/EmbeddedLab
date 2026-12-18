@@ -89,6 +89,9 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
   const [empty,warn]=useState(false)
   useEffect(loadRound,[loadRound])
   const {result,selected}=round
+  const prompt = empty ? '请先选择一个答案。'
+    : selected ? '已选 '+[...selected].join('、')+' · 可改选'
+    : q.type==='multi' ? '可选多项，选全后提交。' : '选择一项，再提交答案。'
   const message = {
     loading:'正在读取练习…', saving:'保存中…', memory:'仅本次有效，无法保存到本机',
     conflict:'另一页面已更新，已载入最新作答',
@@ -108,9 +111,11 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
           <span>{id}</span>{value}<em>{({correct:checked?'正确':q.type==='multi'?'漏选':'正确答案',wrong:'错选',on:'已选','':''})[state]}</em>
         </button>
       })}
-      <div className={'save-state '+status} role="status">{message}</div>
-      {result ? <Explanation q={q} selected={selected} correct={result.correct}/> :
-        <div id="feedback" role="status">{empty?'请先选择一个答案。':selected?'已选 '+selected+'，提交前可以改选。':'选择一项，再提交答案。'}</div>}
+      <div className={result?undefined:'draftStatus'}>
+        <div className={'save-state '+status} role="status">{message}</div>
+        {!result && <div id="feedback" role="status">{prompt}</div>}
+      </div>
+      {result && <Explanation q={q} selected={selected} correct={result.correct}/>}
       <div className="actions">
         <button disabled={status==='loading'} onClick={()=>{dispatch({type:'retry'});warn(false)}}>重新练习</button>
         {result && q===questions[0] && <button key="verify" className="go" onClick={()=>go('lab')}>动手验证 →</button>}

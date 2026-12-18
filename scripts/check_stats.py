@@ -30,7 +30,7 @@ with sync_playwright() as p:
         page.reload()
         click('统计')
         totals('0%',1,0,1)
-        print('EL-008 same-origin upgrade passed')
+        print('previous version same-origin upgrade passed')
         page.close()
         page=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
         page.on('pageerror',lambda e:errors.append(str(e)))
