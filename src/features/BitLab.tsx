@@ -37,7 +37,7 @@ export function BitLab({origin}:{origin?:string}){
     return ()=>clearTimeout(id)
   },[playing,bit])
   return <><section className="bitLab">
-    <div className="row"><button className="logLink" onClick={()=>go('stack')}>调用栈实验 →</button>
+    <div className="labLinks"><button className="logLink" onClick={()=>go('ring')}>环形缓冲区 →</button><button className="logLink" onClick={()=>go('stack')}>调用栈实验 →</button>
       <button className="logLink" onClick={()=>go('pointer')}>指针实验 →</button></div>
     <div className="segments">{operations.map((name,i)=>
       <button key={name} aria-pressed={mode===i} onClick={()=>{play(false);setMode(i)}}>{name}</button>)}</div>

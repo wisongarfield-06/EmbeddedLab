@@ -405,3 +405,32 @@ nav .icon{height:17px;margin:0}
 .bitTasks .topics{margin-top:18px;border-top:1px solid #d6def2;padding-top:15px}
 .bitTasks code{display:block;background:#f1f5ff;border-radius:14px;padding:10px 14px}
 .bitLink{background:#e9f1ff;color:#184dc4;padding:10px 15px;font-size:15px}
+
+.labLinks{display:grid;grid-template-columns:1.25fr 1.12fr 1fr;gap:4px}
+.labLinks button{font-size:13px;padding:2px}
+.ringLab h2{margin-top:10px}
+.orbitBoard{margin-top:14px;background:radial-gradient(ellipse at center,#fff,#edf3ff 72%,#e6ebff);border-radius:22px;padding:12px}
+.orbitBoard .row{font-size:14px;color:#087568}
+.orbitBoard .row b+b{color:#2859d4}
+.orbit{position:relative;width:min(100%,328px);aspect-ratio:1;margin:-7px auto 0}
+.orbit:before{content:"";position:absolute;inset:11%;border:3px dashed #b6caef;border-radius:50%}
+.slot,.orbitCore{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.slot{width:20%;height:20%;display:grid;place-content:center;background:#fff;border:1px solid #d2def6;border-radius:30%;box-shadow:0 4px 9px #19468310;color:#647597}
+.slot small{font:600 12px var(--mono);color:inherit}
+.slot b{font:700 20px var(--mono)}
+.slot.filled{background:#dce7ff;color:#204dba}
+.slot.reader{background:#08786a;color:white}
+.slot.writer{background:#315ee5;color:white}
+.slot.reader.writer{background:linear-gradient(120deg,#08786a,#315ee5)}
+.orbitCore{top:50%;left:50%}
+.orbitCore b{display:block;font:700 24px/1.45 var(--mono);color:#1f3670}
+.orbitCore small{font-size:13px}
+.fifo{background:#1f3262;color:white;text-align:center;border-radius:13px;padding:9px 0;font-size:13px}
+.fifo output{font-size:16px;color:#acffed}
+.ringNote{color:#244a99;font-weight:600;font-size:14px;margin:13px 0}
+.ringInput{display:grid;grid-template-columns:1fr 1.5fr 1.5fr;gap:6px;margin-top:12px}
+.ringInput button,.ringInput select{padding:4px;background:#e5f1ff;color:#214cbd;border:0;border-radius:13px;font:600 15px system-ui;min-width:0;width:100%}
+.ringInput button:last-child{background:#dcf7f1;color:#0a6f60}
+.ringLab .listing{font-size:12px}
+.ringLab .listing div{padding:6px}
+.ringLab .listing div:nth-child(3){margin-top:10px}

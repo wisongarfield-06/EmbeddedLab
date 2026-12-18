@@ -34,3 +34,7 @@ EL-013 使用 #/stack 与 #/stack/题目ID。src/domain/stack.ts 按调用事件
 ## EL-014 位实验
 
 BitLab 从 lab 或 lab/题号进入，按题目初始化操作与两个八位输入。BitPage 和 BitLab 复用 bitLessons 的 combine。清零按 x & ~mask 计算，界面仅展示取反后的低八位。检测在按位与结果上分别判断非零及等于掩码。实验状态仅存于组件，退出清理定时器，不写学习记录。
+
+## EL-015 环形缓冲区
+
+#/ring 和 #/ring/题号复用 RingLab。src/domain/ring.ts 按事件顺序处理单字节入队与出队。8 槽留一格，R 指向队首，W 指向下一写位置。R == W 表示空，next(W) == R 表示满。拒绝操作时保留状态。预置演示和手动操作共用 transfer，空槽用 null 表示。播放、回退和手动接管只更新页面状态，不写学习库。未模拟并发、外设或内存屏障。

@@ -2309,5 +2309,488 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.ring.capacity",
+    "version": 1,
+    "type": "single",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.capacity"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "最多能缓存多少字节？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。每槽 1 字节。",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "占满八格会使两下标重合。"
+      },
+      {
+        "id": "B",
+        "value": "7",
+        "reason": "需要保留一个空位。"
+      },
+      {
+        "id": "C",
+        "value": "6",
+        "reason": "无需留出两格。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "8 个槽留一格，可存 7 个字节。",
+    "followUp": "空位固定在末尾吗？",
+    "followUpAnswer": "不固定。读写推进时空位也会移动。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.empty",
+    "version": 1,
+    "type": "judge",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.empty"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "此时队列为空。",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。W = R = 5。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "读写下标重合即为空。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "空队列的下标不必是零。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "留一格的约定下，读写下标重合代表队空。",
+    "followUp": "为什么不能直接读槽 5？",
+    "followUpAnswer": "该处可能有旧值，但不属于未读数据。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.wrap",
+    "version": 1,
+    "type": "single",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.wrap"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "写入一个字节后，W 是多少？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。W = 7，R = 4。",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "8 超出了下标范围。"
+      },
+      {
+        "id": "B",
+        "value": "7",
+        "reason": "写入成功后需要前进。"
+      },
+      {
+        "id": "C",
+        "value": "0",
+        "reason": "槽 7 之后回到槽 0。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "数据写在槽 7，写下标回绕到 0。",
+    "followUp": "R 是否跟随？",
+    "followUpAnswer": "写入不移动读下标。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.full",
+    "version": 1,
+    "type": "multi",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.full"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "再收到一个字节，哪些说法成立？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。W = 7，R = 0。满时拒写。",
+    "options": [
+      {
+        "id": "A",
+        "value": "拒绝写入",
+        "reason": "下一写下标等于 R。"
+      },
+      {
+        "id": "B",
+        "value": "覆盖最早的字节",
+        "reason": "本题不覆盖旧数据。"
+      },
+      {
+        "id": "C",
+        "value": "两个下标不变",
+        "reason": "写入失败不推进下标。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "写下标的下一格等于读下标，拒写并保持原状态。",
+    "followUp": "哪个操作能腾出位置？",
+    "followUpAnswer": "成功读取一个字节，使 R 前进。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.fifo",
+    "version": 1,
+    "type": "single",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.fifo"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "下一次读出哪个字节？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。起初为空，依次写 A、B，读一次，再写 C。",
+    "options": [
+      {
+        "id": "A",
+        "value": "A",
+        "reason": "A 已在第一次读出。"
+      },
+      {
+        "id": "B",
+        "value": "B",
+        "reason": "B 比 C 早到且尚未读取。"
+      },
+      {
+        "id": "C",
+        "value": "C",
+        "reason": "C 是最新写入的字节。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "先进先出，最早尚未读取的是 B。",
+    "followUp": "发生回绕会改变顺序吗？",
+    "followUpAnswer": "不会。沿读下标顺序取数。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.count",
+    "version": 1,
+    "type": "single",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.count"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "有多少字节尚未读取？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。R = 6，W = 2。",
+    "options": [
+      {
+        "id": "A",
+        "value": "4",
+        "reason": "槽 6、7、0、1 有效。"
+      },
+      {
+        "id": "B",
+        "value": "5",
+        "reason": "W 所指的槽尚未写入。"
+      },
+      {
+        "id": "C",
+        "value": "2",
+        "reason": "还需计入末尾两格。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "从 R 沿环走到 W，不含 W，共四个字节。",
+    "followUp": "如何用公式计算？",
+    "followUpAnswer": "占用量为 (W + 8 - R) % 8。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.space",
+    "version": 1,
+    "type": "multi",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.space"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "以下哪些说法成立？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。R = 6，W = 2。",
+    "options": [
+      {
+        "id": "A",
+        "value": "未读 4 字节",
+        "reason": "从 6 到 1 有四个未读槽。"
+      },
+      {
+        "id": "B",
+        "value": "还能写 4 字节",
+        "reason": "必须保留一个空位。"
+      },
+      {
+        "id": "C",
+        "value": "还能写 3 字节",
+        "reason": "可用容量 7 减去 4。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "槽 2、3、4 可写，槽 5 必须留下，直至下一次读取。",
+    "followUp": "为什么不能写槽 5？",
+    "followUpAnswer": "此时写入会使 W 与 R 重合。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.read",
+    "version": 1,
+    "type": "single",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.read"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "成功读一次后，R 和 W 分别是多少？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。R = 7，W = 1。",
+    "options": [
+      {
+        "id": "A",
+        "value": "7 和 2",
+        "reason": "这是写入的效果。"
+      },
+      {
+        "id": "B",
+        "value": "0 和 0",
+        "reason": "读操作不移动 W。"
+      },
+      {
+        "id": "C",
+        "value": "0 和 1",
+        "reason": "仅 R 回绕。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "R 从 7 回到 0，W 不动，仍有一字节。",
+    "followUp": "再读一次呢？",
+    "followUpAnswer": "取出槽 0 后，R 和 W 均为 1，队空。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.split",
+    "version": 1,
+    "type": "judge",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.split"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "全部未读数据可从槽 5 起按数组地址连续读取。",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。R = 5，W = 2。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "跨越槽 7 后不会自动回到数组开头。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "有效数据分成两段。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "逻辑连续的五字节分成两段，不能从槽 5 起连续读取五格。",
+    "followUp": "第一段最多读几格？",
+    "followUpAnswer": "三格，然后应回到槽 0。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ring.burst",
+    "version": 1,
+    "type": "multi",
+    "group": "环形缓冲区",
+    "topicIds": [
+      "c.ring.burst"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "先进先出"
+    ],
+    "prompt": "哪些判断正确？",
+    "expression": "8 槽留一格，W 指向下次写入处，R 指向下次读取处。初始为空，连续到达 9 字节，期间不读，满时拒写。",
+    "options": [
+      {
+        "id": "A",
+        "value": "保留前 7 字节",
+        "reason": "前七次写入成功。"
+      },
+      {
+        "id": "B",
+        "value": "拒绝最后 2 字节",
+        "reason": "第八、九次到达时已满。"
+      },
+      {
+        "id": "C",
+        "value": "保留最后 7 字节",
+        "reason": "这是覆盖旧数据的策略。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "保留最早七个字节，拒绝后两个，未读数据不被覆盖。",
+    "followUp": "扩容能永久解决持续积压吗？",
+    "followUpAnswer": "不能。持续到达速率超过消费速率时，有限空间最终仍会用完。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Circular Buffers",
+        "version": "Linux 6.6",
+        "sections": "§ What is a circular buffer? · § Measuring power-of-2 buffers",
+        "url": "https://docs.kernel.org/6.6/core-api/circular-buffers.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]

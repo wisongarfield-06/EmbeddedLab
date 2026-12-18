@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cLessons, type CLesson } from '../domain/cLessons'
-import { go, stackPath, pointerPath, practicePath } from '../navigation'
+import { go, ringPath, stackPath, pointerPath, practicePath } from '../navigation'
 
 const groups = [...new Set(cLessons.map(l=>l.q.group))]
 export function CDirectory({active}:{active?:CLesson}) {
@@ -33,6 +33,7 @@ export function CPage({lesson}:{lesson:CLesson}) {
       </div>
     </div>
     <button className="go" onClick={()=>go(practicePath(q.id))}>回到对应练习 →</button>
+    {q.group==='环形缓冲区' && <button className="principle" onClick={()=>go(ringPath(q.id))}>进入环形缓冲区 →</button>}
     {q.group==='栈与函数调用' && <button className="principle" onClick={()=>go(stackPath(q.id))}>进入调用栈实验 →</button>}
     {q.group==='指针与数组' && <button className="principle" onClick={()=>go(pointerPath(q.id))}>进入指针实验 →</button>}
     <div className="analysis"><details><summary>面试追问 · 先想一想</summary>
