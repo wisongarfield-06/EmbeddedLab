@@ -3758,5 +3758,488 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.mutex.owner",
+    "version": 1,
+    "type": "single",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.owner"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "现在谁拥有串口锁？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。L 持有串口锁，H 刚抢占 L，尚未取锁。",
+    "options": [
+      {
+        "id": "A",
+        "value": "H",
+        "reason": "抢占只改变 CPU 的执行者。"
+      },
+      {
+        "id": "B",
+        "value": "L",
+        "reason": "L 尚未释放锁。"
+      },
+      {
+        "id": "C",
+        "value": "无人",
+        "reason": "调度切换不会自动释放互斥锁。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "H 抢占 L 后不会自动获得 L 持有的串口锁。",
+    "followUp": "H 能直接写受保护的串口吗？",
+    "followUpAnswer": "不能，H 也需要先成功取得同一把锁。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=270",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.wait",
+    "version": 1,
+    "type": "single",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.wait"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "锁尚未释放、等待未超时时，H 处于什么状态？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。L 持有普通互斥锁，H 请求该锁并选择阻塞等待。",
+    "options": [
+      {
+        "id": "A",
+        "value": "阻塞",
+        "reason": "正在等待锁可用。"
+      },
+      {
+        "id": "B",
+        "value": "运行",
+        "reason": "阻塞等待不占用 CPU。"
+      },
+      {
+        "id": "C",
+        "value": "就绪",
+        "reason": "等待条件还未满足。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "H 暂时不能参与调度，持锁任务有机会继续运行。",
+    "followUp": "H 会一直占着 CPU 吗？",
+    "followUpAnswer": "阻塞期间不会。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=270",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.release",
+    "version": 1,
+    "type": "judge",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.release"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "H 被唤醒就表示它已经完成了取锁。",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。L 释放锁，唯一等待者 H 被唤醒，还未成功取锁。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "唤醒仅使 H 能继续尝试取锁。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "仍需成功取得互斥锁。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "只有成功取得锁后，H 才能访问受保护资源。",
+    "followUp": "成功访问后还要做什么？",
+    "followUpAnswer": "结束访问时由持锁任务释放锁。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=270",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.inversion",
+    "version": 1,
+    "type": "single",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.inversion"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "H 的进度依赖低优先级 L 释放锁，这是什么现象？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。无继承对照中，L 持锁，H 等锁，M 未就绪。",
+    "options": [
+      {
+        "id": "A",
+        "value": "同级轮转",
+        "reason": "H 与 L 优先级不同。"
+      },
+      {
+        "id": "B",
+        "value": "必然死锁",
+        "reason": "L 仍可以完成工作并释放锁。"
+      },
+      {
+        "id": "C",
+        "value": "优先级反转",
+        "reason": "H 被低优先级任务持有的资源阻挡。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "高优先级的 H 受制于低优先级持锁者 L。",
+    "followUp": "M 参与后会怎样？",
+    "followUpAnswer": "在无继承对照中，M 可抢占 L，进一步延长 H 的等待。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.medium",
+    "version": 1,
+    "type": "multi",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.medium"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "M 就绪后的哪些判断正确？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。无继承对照中，H 等待 L 的锁，M 刚就绪且不使用该锁。",
+    "options": [
+      {
+        "id": "A",
+        "value": "M 可以抢占 L",
+        "reason": "2 高于 1。"
+      },
+      {
+        "id": "B",
+        "value": "M 必须先取得串口锁",
+        "reason": "M 不访问串口。"
+      },
+      {
+        "id": "C",
+        "value": "H 可能等待更久",
+        "reason": "L 释放锁的时间可能推迟。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "M 即使不使用串口，也能推迟 L 释放锁的时刻。",
+    "followUp": "M 是锁的持有者吗？",
+    "followUpAnswer": "不是，锁仍由 L 持有。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.inherit",
+    "version": 1,
+    "type": "single",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.inherit"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "L 的有效优先级会变成多少？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。FreeRTOS 中，L 持有唯一的互斥锁，H 为取得它而阻塞。",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "忽略了继承。"
+      },
+      {
+        "id": "B",
+        "value": "3",
+        "reason": "继承等待者 H 的优先级。"
+      },
+      {
+        "id": "C",
+        "value": "2",
+        "reason": "M 不参与这次锁等待。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "持锁者 L 暂时继承高优先级等待者 H 的优先级。",
+    "followUp": "H 会因此获得锁吗？",
+    "followUpAnswer": "不会，L 仍须完成临界区并释放锁。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.restore",
+    "version": 1,
+    "type": "single",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.restore"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "释放后 L 的有效优先级是多少？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。L 只持有一把 FreeRTOS 互斥锁，因 H 等锁临时升到 3，随后释放。",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "恢复原有优先级。"
+      },
+      {
+        "id": "B",
+        "value": "2",
+        "reason": "与 M 的优先级无关。"
+      },
+      {
+        "id": "C",
+        "value": "3",
+        "reason": "继承不是永久调整。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "L 归还唯一的互斥锁后恢复原优先级。",
+    "followUp": "为何题目限定只有一把锁？",
+    "followUpAnswer": "多锁情形还涉及其他锁，不能直接照搬本例。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.limit",
+    "version": 1,
+    "type": "multi",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.limit"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "优先级继承在本例中能做到什么？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。H 正阻塞等待 L 持有的 FreeRTOS 互斥锁，M 就绪。",
+    "options": [
+      {
+        "id": "A",
+        "value": "让 L 优先于 M 运行",
+        "reason": "L 继承了 H 的优先级。"
+      },
+      {
+        "id": "B",
+        "value": "保证 H 完全无需等待",
+        "reason": "H 仍需等 L 释放。"
+      },
+      {
+        "id": "C",
+        "value": "减少 M 对持锁者的干扰",
+        "reason": "M 不能抢占临时提升后的 L。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "继承能减少 M 带来的额外等待，无法消除临界区剩余工作。",
+    "followUp": "还可如何减小等待？",
+    "followUpAnswer": "缩短必要的持锁操作，把无关计算移出临界区。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.binary",
+    "version": 1,
+    "type": "judge",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.binary"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "普通互斥锁和二值信号量都自带优先级继承。",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。使用 FreeRTOS 内核提供的同步对象。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "二值信号量没有该机制。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "只有这两者中的互斥锁提供基础继承。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "FreeRTOS 二值信号量不提供优先级继承。",
+    "followUp": "无继承对照是互斥锁的开关吗？",
+    "followUpAnswer": "这里只是教学对照，不是普通 FreeRTOS 互斥锁的运行时选项。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.mutex.isr",
+    "version": 1,
+    "type": "multi",
+    "group": "互斥锁",
+    "topicIds": [
+      "c.mutex.isr"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务优先级",
+      "阻塞与唤醒"
+    ],
+    "prompt": "以下哪些做法符合互斥锁的使用要求？",
+    "expression": "单核抢占调度，任务优先级 H=3、M=2、L=1。考虑 FreeRTOS 普通互斥锁。",
+    "options": [
+      {
+        "id": "A",
+        "value": "访问前先成功取锁",
+        "reason": "确保独占访问。"
+      },
+      {
+        "id": "B",
+        "value": "持锁任务用完后释放",
+        "reason": "使其他等待者有机会取锁。"
+      },
+      {
+        "id": "C",
+        "value": "在中断服务程序中获取该锁",
+        "reason": "互斥锁的优先级继承针对任务，不能从 ISR 使用。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "FreeRTOS 互斥锁用于任务间互斥，不允许在中断服务程序中使用。",
+    "followUp": "将等待时间设为零就能在 ISR 使用吗？",
+    "followUpAnswer": "不能，零等待不改变互斥锁的使用场景。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Mutexes (and Binary Semaphores)",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]

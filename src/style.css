@@ -453,7 +453,6 @@ nav .icon{height:17px;margin:0}
 .irq .listing div{white-space:pre-wrap;font-size:14px;padding:4px 8px}
 .irq .row small{font-size:12px}
 
-.labLinks button:first-child{grid-column:1/-1}
 .scheduler .segments{margin:10px 0 0}
 .scheduler .row small{font-size:13px}
 .slice{margin:4px 0 8px}
@@ -473,3 +472,14 @@ nav .icon{height:17px;margin:0}
 .taskRow[data-status="运行"] span{background:#96ffe1;color:#05554c}
 .taskRow[data-status="阻塞"] span{background:#ffe0ac;color:#784403}
 .scheduler .listing div{font-size:14px;padding:5px 8px}
+
+.mutex .segments{grid-template-columns:1fr 1fr;margin:12px 0}
+.mutex .cpuStrip{grid-template-columns:repeat(8,1fr)}
+.mutex .cpuStrip [data-task="L"]{background:#4270dc}
+.mutex .cpuStrip [data-task="M"]{background:#ffdc9e;color:#774000}
+.mutex .cpuStrip [data-task="H"]{background:#88f6de;color:#104b43}
+.mutex .taskRow small{text-align:center;font:600 15px var(--mono)}
+.mutex .taskRow[data-status="等锁"] span{background:#ffcbdf;color:#811948}
+.lockBar{display:flex;justify-content:space-between;align-items:center;border-radius:12px;padding:10px 12px;margin-top:6px;background:#f1f5ff;color:#173977;font-size:14px}
+.lockBar b{font:700 14px var(--mono)}
+.mutex .listing div{font-size:13px}
