@@ -1,3 +1,4 @@
+import { completeMarks } from './backupStore'
 import { useSyncExternalStore } from 'react'
 import { openPreferences } from './preferences'
 import type { Marks } from './domain/review'
@@ -31,7 +32,8 @@ function refresh(){
   tx.oncomplete=()=>{if(before===state) publish(marks,'ready')}
   tx.onabort=()=>publish(state.marks,'memory')
 }
-openPreferences().then(connection=>{
+openPreferences().then(async connection=>{
+  await completeMarks(connection)
   db=connection
   refresh()
   window.addEventListener('focus',()=>{

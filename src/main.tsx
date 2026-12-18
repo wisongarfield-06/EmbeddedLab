@@ -1,3 +1,4 @@
+import { BackupPage } from './features/BackupPage'
 import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Review } from './features/Review'
@@ -55,7 +56,7 @@ function ThemePicker() {
 
 function App() {
   const [route,setRoute] = useState<Route>(readRoute)
-  const active = route.startsWith('practice')?0:route==='lab'?4:route==='stats'?3:route.startsWith('learn/')?1:2
+  const active = route.startsWith('practice')?0:route==='lab'?4:(route==='stats'||route==='backup')?3:route.startsWith('learn/')?1:2
   const [,title,tag,heading,sub] = pages[active]
   const currentPractice = useRef<Route>('practice')
   useEffect(()=>{
@@ -83,7 +84,7 @@ function App() {
     <main tabIndex={-1}>
       <div className="intro"><div><span className="stamp">{tag}</span><b>{heading}</b><p>{sub}</p></div>
       <img className="art" src={robot} alt=""/></div>
-      {(active===2||active===3)?<Review route={route}/>:<div className="grid">{active===0?<Practice route={route}/>:active===1?<Learn route={route}/>:<Lab/>}</div>}
+      {route==='backup'?<BackupPage/>:(active===2||active===3)?<Review route={route}/>:<div className="grid">{active===0?<Practice route={route}/>:active===1?<Learn route={route}/>:<Lab/>}</div>}
     </main>
     <footer>点击顶部 ↻ 切换背景 · 作答记录仅存本机</footer>
   </>

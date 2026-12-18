@@ -130,3 +130,12 @@ function createStore(item:Question) {
   }
   return {subscribe,snapshot,loadRound,dispatch,reviewAgain,settled:()=>queue}
 }
+
+// Stage mark changes with the study records. Replay on startup if interrupted.
+export const pendingKey='backup:pendingMarks'
+export async function studyDatabase(){
+  await Promise.all([...stores.values()].map(s=>s.settled()))
+  if(temporary.size || [...stores.values()].some(s=>s.snapshot().status==='memory'))
+    throw Error('存在仅本次有效的记录，无法安全备份或恢复。')
+  return connection ??= open()
+}

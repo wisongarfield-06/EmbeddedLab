@@ -13,6 +13,7 @@ export function Stats({records,marks,limited}:{records:Attempt[],marks:Marks,lim
     <div className="grid">
       <section>
         <div className="row"><h1>学习概览</h1><button className="logLink" onClick={()=>go('history')}>作答历史 ›</button></div>
+        <button className="backupLink" onClick={()=>go('backup')}>备份与恢复 <span>本机 JSON　›</span></button>
         <div className="totals">
           <div className="ring" style={{background:`conic-gradient(#3461eb ${(rate??0)*100}%,#dbe4ff 0)`}}>
             <div><b>{percent(rate)}</b>正确率</div>

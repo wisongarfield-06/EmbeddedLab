@@ -275,3 +275,22 @@ nav .icon{height:17px;margin:0}
 .stats .row small{font-size:12px}
 }
 @media(min-width:851px) and (max-width:1100px){nav button{padding:6px 8px}}
+
+/* Offline transfer */
+.backupLink{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;color:#244caa;background:#f1f5ff}
+.backupLink span{font-size:14px;font-weight:500}
+.backup h1,.backup dd{margin:0}
+.backup p{font-size:15px;line-height:1.7;color:#435575;overflow-wrap:anywhere}
+.backup h2{font-size:19px;margin:10px 0}
+.transfer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.transfer button{display:grid;justify-items:center;gap:8px;padding:16px 8px;background:#ecf3ff;color:#2055c4;border-radius:18px}
+.transfer button:nth-child(2){background:#f0edff;color:#5737c8}
+.transfer b{display:grid;place-items:center;border-radius:13px;background:white;width:40px;height:40px;font:700 24px/1 system-ui}
+.backup [role=status]:not(:empty){padding:14px;background:#fff4d8;color:#73430b;border-radius:14px;margin-top:16px}
+.preview{margin-top:20px;padding-top:20px;border-top:1px solid #dee5f7}
+.preview small{color:#075e50;background:#dcf9f1;padding:6px 10px;border-radius:10px}
+.preview dl{background:#f4f7ff;padding:4px 16px;border-radius:16px}
+.preview dl div{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:15px;color:#445374}
+.preview dl div+div{border-top:1px solid #dfe6f7}
+.preview dd{font-weight:700;color:#234fc9}
+.preview .go{width:70%}
