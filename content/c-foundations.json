@@ -6163,5 +6163,473 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.expr.or",
+    "version": 1,
+    "type": "single",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.or"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "短路与备用读数"
+    ],
+    "prompt": "执行后，ok 和 reads 分别是多少？",
+    "expression": "int cached = 2, reads = 0;\nint ok = cached || ++reads;",
+    "options": [
+      {
+        "id": "A",
+        "value": "2 和 0",
+        "reason": "逻辑或的结果只会是 0 或 1。"
+      },
+      {
+        "id": "B",
+        "value": "1 和 0",
+        "reason": "缓存非零，右侧被跳过。"
+      },
+      {
+        "id": "C",
+        "value": "1 和 1",
+        "reason": "右侧没有执行，自增未发生。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "左侧非零，条件为真。逻辑或已经确定结果，右侧不求值。逻辑或返回 1，计数器保持原值。",
+    "followUp": "换成单个 | 后有什么变化？",
+    "followUpAnswer": "按位或要计算两侧，reads 变成 1。二进制 10 与 01 按位或得到 11，因此 ok 为 3。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.14、§6.5.12、§6.5.3.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.and",
+    "version": 1,
+    "type": "multi",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.and"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "逻辑与的先后"
+    ],
+    "prompt": "按 C11，哪些说法成立？",
+    "expression": "int i = 1;\nint r = i++ && i == 2;",
+    "options": [
+      {
+        "id": "A",
+        "value": "右侧读到 2",
+        "reason": "左侧副作用在右侧求值前完成。"
+      },
+      {
+        "id": "B",
+        "value": "这是未定义行为",
+        "reason": "逻辑与规定了两侧的求值顺序。"
+      },
+      {
+        "id": "C",
+        "value": "r 等于 1",
+        "reason": "左侧原值与右侧比较结果都为真。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "后缀自增给出旧值，左侧为真。进入右侧前，自增已经完成。左右两侧都为真。",
+    "followUp": "换成按位与是否仍可这样推导？",
+    "followUpAnswer": "不能。按位与不保证两侧先后，同一对象上的自增与读取没有先后约束，行为未定义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.13、§6.5.2.4、§6.5 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.branch",
+    "version": 1,
+    "type": "single",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.branch"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "只执行选中的分支"
+    ],
+    "prompt": "执行后，v、a、b 分别是多少？",
+    "expression": "int flag = 0, a = 3, b = 5;\nint v = flag ? ++a : b++;",
+    "options": [
+      {
+        "id": "A",
+        "value": "6、3、6",
+        "reason": "后缀自增给出旧值。"
+      },
+      {
+        "id": "B",
+        "value": "5、4、6",
+        "reason": "未选择的分支不会执行。"
+      },
+      {
+        "id": "C",
+        "value": "5、3、6",
+        "reason": "只执行 b++，把旧值赋给 v。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "条件为假。跳过 ++a，取 b 的旧值 5。语句结束后 b 已自增。",
+    "followUp": "把 b++ 换成 ++b 会怎样？",
+    "followUpAnswer": "前缀自增给出更新后的值，v 和 b 都是 6。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.15、§6.5.2.4、§6.5.3.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=118",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.common",
+    "version": 1,
+    "type": "judge",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.common"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "条件表达式的类型"
+    ],
+    "prompt": "条件为真，因此整个条件表达式的类型是 int。",
+    "expression": "int flag = 1;\nflag ? -1 : 1u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "不能只看执行了哪一支。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "两支共同确定结果类型，此处为 unsigned int。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两支都是算术类型。通常算术转换决定结果类型。只执行真分支，但结果要转换到共同类型。",
+    "followUp": "未选中的分支会产生副作用吗？",
+    "followUpAnswer": "不会。它参与类型分析，但运行时不求值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.15、§6.3.1.8、§6.3.1.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=118",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.comma",
+    "version": 1,
+    "type": "single",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.comma"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "逗号运算的结果"
+    ],
+    "prompt": "执行后，r 的值是多少？",
+    "expression": "int n = 2;\nint r = (n += 3, n * 2);",
+    "options": [
+      {
+        "id": "A",
+        "value": "10",
+        "reason": "先更新 n，再算右侧。"
+      },
+      {
+        "id": "B",
+        "value": "5",
+        "reason": "左侧的值被丢弃。"
+      },
+      {
+        "id": "C",
+        "value": "4",
+        "reason": "右侧读取的是新值。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "括号内是逗号运算。左侧更新完成后才计算右侧。整个表达式取右侧的值。",
+    "followUp": "丢弃左侧的值是否也丢弃副作用？",
+    "followUpAnswer": "不会。赋值仍然生效，最后 n 等于 5。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.17、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=123",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.args",
+    "version": 1,
+    "type": "multi",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.args"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "实参中的两个逗号"
+    ],
+    "prompt": "调用处的两个逗号分别起什么作用？",
+    "expression": "void send(int, int);\nint x = 1;\nsend((x++, x), 9);",
+    "options": [
+      {
+        "id": "A",
+        "value": "传入三个实参",
+        "reason": "内层括号把逗号表达式组合成一个实参。"
+      },
+      {
+        "id": "B",
+        "value": "第一个实参的值为 2",
+        "reason": "先自增，再读取 x。"
+      },
+      {
+        "id": "C",
+        "value": "外层逗号分隔两个实参",
+        "reason": "分隔符不规定实参求值顺序。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "内层逗号是运算符。自增完成后读取 x。外层逗号只负责分隔实参。",
+    "followUp": "能断言第一个实参最先求值吗？",
+    "followUpAnswer": "不能。实参位置决定传给哪个形参，不规定从左到右求值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.17、§6.5.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=123",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.conflict",
+    "version": 1,
+    "type": "single",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.conflict"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "同一对象的读写冲突"
+    ],
+    "prompt": "按 C11，如何判断这条初始化语句？",
+    "expression": "int i = 3;\nint sum = i++ + i;",
+    "options": [
+      {
+        "id": "A",
+        "value": "sum 一定为 7",
+        "reason": "加号不保证先算左边。"
+      },
+      {
+        "id": "B",
+        "value": "只能是 6 或 7",
+        "reason": "冲突导致未定义行为，不能列出有限结果。"
+      },
+      {
+        "id": "C",
+        "value": "行为未定义",
+        "reason": "对 i 的修改和另一次读取没有先后约束。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "左侧修改 i，右侧也读取 i。两侧没有建立求值顺序。同一标量上的修改和读取发生冲突，行为未定义。",
+    "followUp": "如何改写才能明确得到 7？",
+    "followUpAnswer": "先写 int old = i++，下一条语句再写 int sum = old + i。两条完整表达式之间有先后顺序。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5 ¶2–3、§6.5.2.4、§6.8 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=94",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.pair",
+    "version": 1,
+    "type": "judge",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.pair"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "调用前的两次修改"
+    ],
+    "prompt": "函数调用前有序列点，所以这次调用的行为有定义。",
+    "expression": "void log2i(int, int);\nint n = 0;\nlog2i(n++, n++);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "调用前的序列点不能隔开实参。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "两个实参对 n 的修改没有先后约束。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两个实参都修改 n。进入函数前的序列点位于实参求值之后。同一对象的两次修改没有先后约束，行为未定义。",
+    "followUp": "怎样按顺序传入 0 和 1？",
+    "followUpAnswer": "用两条独立语句依次保存两次自增的旧值，再将这两个局部变量传入。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5 ¶2、§6.5.2.2 ¶10、§6.5.2.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=94",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.independent",
+    "version": 1,
+    "type": "multi",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.independent"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "不同对象的独立自增"
+    ],
+    "prompt": "语句执行完成后，哪些说法正确？",
+    "expression": "int x = 2, y = 4;\nint s = x++ + y++;",
+    "options": [
+      {
+        "id": "A",
+        "value": "s 为 6",
+        "reason": "两个后缀自增分别给出各自旧值。"
+      },
+      {
+        "id": "B",
+        "value": "保证 x 先自增",
+        "reason": "加号没有规定两侧的先后。"
+      },
+      {
+        "id": "C",
+        "value": "x 为 3，y 为 5",
+        "reason": "两个独立对象各增加一次。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "两次修改互不冲突。两侧各使用旧值，先算哪边都得到同一和。完整表达式结束时两次更新都已完成。",
+    "followUp": "为什么求值顺序未指定也能给出结果？",
+    "followUpAnswer": "这里各自只操作独立对象，不依赖另一侧的副作用，且加法没有溢出。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5 ¶2–3、§6.5.2.4、§6.8 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=94",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.expr.guard",
+    "version": 1,
+    "type": "judge",
+    "group": "表达式求值",
+    "topicIds": [
+      "c.expr.guard"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "短路保护与除法"
+    ],
+    "prompt": "当 d 为 0 时，这段代码会执行整数除零。",
+    "expression": "int d = 0;\nint valid = d != 0 && 12 / d > 1;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "优先级决定分组，不能强制执行被跳过的右侧。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "左侧为假，右侧不求值。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "先检查除数。逻辑与在左侧为假时短路。除法没有执行。",
+    "followUp": "如果交换两个条件呢？",
+    "followUpAnswer": "除法会先求值，d 为 0 时整数除零，行为未定义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.13、§6.5.5 ¶5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

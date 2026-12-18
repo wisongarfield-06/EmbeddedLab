@@ -1,15 +1,16 @@
+import { ShortCircuit } from './ShortCircuit'
 import { Walk } from './CLesson'
 import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, cBank, integerTopic, filterBank, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, expressionTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
-  const guide=q.group===integerTopic && cLessons.find(l=>l.id===q.id)
+  const guide=[integerTopic,expressionTopic].includes(q.group) && cLessons.find(l=>l.id===q.id)
   const source=q.sources[0]
   return <div className="analysis">
     <div id="feedback" role="status" className="result">
@@ -27,6 +28,7 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     </div>
     </>}
     {guide ? <Walk steps={guide.steps}/> : <p>{q.explanation}</p>}
+    {q.id==='c.expr.or' && <ShortCircuit/>}
     <details><summary>面试追问</summary>
       <p>{q.followUp}</p><details><summary>查看参考思路</summary><p>{q.followUpAnswer}</p></details>
     </details>
@@ -78,12 +80,13 @@ export function Practice({route}:{route:Route}) {
   const next=pool[(index+1)%pool.length]
   return <><section className="quiz">
     <div className="segments scopeTabs" role="group" aria-label="练习范围">
-      <button aria-pressed={!cOnly && topic!==integerTopic} onClick={()=>filter('','',false)}>全部 {questions.length}</button>
-      <button aria-pressed={cOnly && topic!==integerTopic} onClick={()=>filter('','',true)}>C 专项 {cBank.length}</button>
-      <button aria-pressed={topic===integerTopic} onClick={()=>filter(integerTopic,'',true)}>整型转换 {filterBank(true,integerTopic).length}</button>
+      <button aria-pressed={!cOnly} onClick={()=>filter('','',false)}>全部 {questions.length}</button>
+      <button aria-pressed={cOnly && topic!==integerTopic && topic!==expressionTopic} onClick={()=>filter('','',true)}>C 专项 {cBank.length}</button>
+      <button aria-pressed={topic===integerTopic} onClick={()=>filter(integerTopic,'',true)}>整型 {filterBank(true,integerTopic).length}</button>
+      <button aria-pressed={topic===expressionTopic} onClick={()=>filter(expressionTopic,'',true)}>表达式 {filterBank(true,expressionTopic).length}</button>
     </div>
     <div className="filters">
-      <select aria-label="知识点" value={topic} onChange={e=>filter(e.target.value,level,cOnly||e.target.value===integerTopic)}>
+      <select aria-label="知识点" value={topic} onChange={e=>filter(e.target.value,level,cOnly||[integerTopic,expressionTopic].includes(e.target.value))}>
         <option value="">全部主题</option>
         {groups.filter(g=>!cOnly||match(g,'').length).map(g=><option key={g} disabled={!match(g,level).length}>{g}</option>)}
       </select>

@@ -66,3 +66,7 @@ BitLab 从 lab 或 lab/题号进入，按题目初始化操作与两个八位输
 ## EL-022 C 专项
 
 practice.ts 的 cGroups 定义 C 专项主分类，filterBank 将范围、主题、难度取交集。Practice 仅在当前标签页的 sessionStorage 暂存 C 专项筛选。重新进入时检查当前题目是否属于该筛选，存储受限时仅使用组件状态。答题记录、备份和题目 ID 不变。整型题答后与 CPage 共用 Walk，推导与查看追问不写答题记录。
+
+## EL-023 第 1 批
+
+表达式求值通过 expressionTopic 纳入 C 专项，原有「嵌入式表达式」两题仍使用原 ID 和分组。新题与整型题共用 Walk。首题答后挂载 ShortCircuit，切换缓存值和运算符时从 reads = 0 重新计算，独立于原题与历史记录。两个未定义行为示例只显示规则，不执行表达式。
