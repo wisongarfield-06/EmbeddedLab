@@ -26,6 +26,19 @@ def check(page, width, name):
         page.screenshot(path=Path(capture) / f'{name}-{width}.png', full_page=True)
 
 
+def attempts(page):
+    return page.evaluate("""async () => new Promise((resolve,reject)=>{
+      const open = indexedDB.open('embeddedlab-study')
+      open.onerror = ()=>reject(open.error)
+      open.onsuccess = ()=>{
+        const db=open.result
+        const req=db.transaction('attempts').objectStore('attempts').getAll()
+        req.onsuccess=()=>{db.close();resolve(req.result)}
+        req.onerror=()=>reject(req.error)
+      }
+    })""")
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROME_PATH'))
     for w,h in [(360,800),(390,844),(430,932),(1440,960)]:
@@ -41,12 +54,35 @@ with sync_playwright() as p:
         check(page,w,'practice')
         page.locator('.go').click()
         expect(page.locator('#feedback')).to_contain_text('请先')
+        assert attempts(page)==[]
+        page.locator('.choice').first.click()
+        expect(page.locator('.save-state')).to_have_text('草稿已保存')
+        page.reload()
+        expect(page.locator('.choice').first).to_have_attribute('aria-pressed','true')
+        assert attempts(page)==[]
+        page.locator('.go').evaluate('(b)=>{b.click();b.click()}')
+        expect(page.locator('.save-state')).to_have_text('作答已保存')
+        assert len(attempts(page))==1
+        page.reload()
+        expect(page.locator('#feedback')).to_contain_text('bit 1')
+        expect(page.locator('.choice:disabled')).to_have_count(3)
+        assert page.locator('.binary strong').first.evaluate('el=>getComputedStyle(el).color')!='rgb(255, 255, 255)'
+        check(page,w,'wrong')
+        page.get_by_text('依据与前置知识').click()
+        expect(page.locator('.analysis a')).to_have_attribute('href','https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=113')
+        page.get_by_text('重新练习').click()
+        expect(page.locator('.row label')).to_contain_text('第 2 次')
         page.locator('.choice').first.click()
         page.locator('#theme').click()
         expect(page.locator('.choice').first).to_have_attribute('aria-pressed','true')
         page.locator('.choice').nth(1).click()
         page.locator('.go').press('Enter')
         expect(page.locator('#feedback')).to_contain_text('答对')
+        expect(page.locator('.save-state')).to_have_text('作答已保存')
+        records=attempts(page)
+        assert [(a['selectedIds'],a['correct']) for a in records]==[(['A'],False),(['B'],True)]
+        assert records[0]['id']!=records[1]['id']
+        check(page,w,'correct')
         page.locator('.go').click()
         page.wait_for_url('**/#/lab')
         bit = page.get_by_label('bit 2',exact=True)
@@ -85,6 +121,15 @@ with sync_playwright() as p:
             expect(page.locator('.notice')).to_be_visible()
             check(page,390,'fallback')
         page.locator('#theme').click()
+        page.locator('.choice').last.click()
+        page.locator('.go').click()
+        expect(page.locator('#feedback')).to_contain_text('右数第三格')
+        if blocked:
+            expect(page.locator('.save-state')).to_contain_text('无法保存')
+        else:
+            expect(page.locator('.save-state')).to_have_text('作答已保存')
+            page.reload()
+            expect(page.locator('#feedback')).to_contain_text('右数第三格')
         page.locator('nav button').last.click()
         expect(page.locator('output')).to_contain_text('0x16')
         if not blocked:
@@ -93,4 +138,21 @@ with sync_playwright() as p:
         assert not errors, errors
         page.close()
         print('portable', 'blocked' if blocked else 'normal', 'passed')
+    ctx=browser.new_context()
+    ctx.route('**/*',serve)
+    tabs=[ctx.new_page(),ctx.new_page()]
+    for tab in tabs:
+        tab.goto(origin)
+        expect(tab.locator('.choice').first).to_be_enabled()
+    tabs[0].locator('.choice').first.click()
+    expect(tabs[0].locator('.save-state')).to_have_text('草稿已保存')
+    tabs[1].reload()
+    expect(tabs[1].locator('.choice').first).to_have_attribute('aria-pressed','true')
+    tabs[0].locator('.go').click()
+    expect(tabs[0].locator('.save-state')).to_have_text('作答已保存')
+    tabs[1].locator('.go').click()
+    expect(tabs[1].locator('.save-state')).to_contain_text('另一页面')
+    assert len(attempts(tabs[1]))==1
+    ctx.close()
+    print('two tabs passed')
     browser.close()

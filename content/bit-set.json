@@ -1,0 +1,23 @@
+{
+  "id": "c.bit.set.001",
+  "version": 1,
+  "type": "single",
+  "topicIds": ["c.bitwise"],
+  "difficulty": "入门",
+  "prerequisites": ["十六进制", "二进制位编号"],
+  "prompt": "把 0x12 的 bit 2 置为 1，结果是多少？",
+  "expression": "0x12 | (1u << 2)",
+  "options": [
+    {"id":"A","value":"0x14","reason":"0x14 虽然点亮了 bit 2，却清掉了原本为 1 的 bit 1。按位或会保留它。"},
+    {"id":"B","value":"0x16","reason":"你点亮了 bit 2，也保留了原有的 bit 4 和 bit 1。"},
+    {"id":"C","value":"0x12","reason":"0x12 是原值，bit 2 仍为 0。最低位从 0 开始编号，所以要看右数第三格。"}
+  ],
+  "correctIds": ["B"],
+  "explanation": "1u 左移两位得到 0x04。按位或逐位比较，只要有一边是 1，结果的对应位就是 1。",
+  "followUp": "如果再执行一次相同的置位操作，结果会变吗？",
+  "followUpAnswer": "不会。bit 2 已经是 1，再与 1 按位或仍是 1，其他位不变。",
+  "reviewStatus": "verified",
+  "sources": [
+    {"title":"WG14 · Programming languages — C","version":"C11 委员会草案 N1570","sections":"§6.5.7 ¶4、§6.5.12 ¶4","url":"https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=113","verifiedAt":"2026-12-17"}
+  ]
+}

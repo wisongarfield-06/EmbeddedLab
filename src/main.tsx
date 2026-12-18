@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Practice, Learn, Lab } from './features/Lessons'
+import { Practice } from './features/Practice'
+import { Learn, Lab } from './features/Lessons'
 import { go, readRoute, type Route } from './navigation'
 import { accessTheme, defaultTheme, openPreferences, themes } from './preferences'
 import robot from './robot.svg'
@@ -77,7 +78,7 @@ function App() {
       <img className="art" src={robot} alt=""/></div>
       <div className="grid">{active===0?<Practice/>:active===1?<Learn route={route}/>:<Lab/>}</div>
     </main>
-    <footer>点击顶部 ↻ 切换背景 · 示例练习不计分</footer>
+    <footer>点击顶部 ↻ 切换背景 · 作答记录仅存本机</footer>
   </>
 }
 

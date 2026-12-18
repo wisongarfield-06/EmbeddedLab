@@ -55,35 +55,3 @@ export function Lab() {
     <button className="go" onClick={()=>go('practice')}>回到练习 →</button></div>
   </aside></>
 }
-
-// Keep the accepted example separate from any future graded content.
-export function Practice() {
-  const [selection,select] = useState(-1)
-  const [submitted,submit] = useState(false)
-  const [empty,warn] = useState(false)
-  const feedback = ['0x14 清掉了原本为 1 的 bit 1。按位或会保留它。','答对了！你点亮了 bit 2，也保留了原来的 1。','0x12 的 bit 2 仍为 0，需要把它置 1。']
-  return <><section className="quiz">
-    <div className="row"><label>单选练习</label><small>入门 · 位运算</small></div>
-    <h1>把 0x12 的 bit 2 置为 1，<span style={{whiteSpace:'nowrap'}}>结果是多少？</span></h1>
-    <code>0x12 <b>|</b> (<i>1u</i> <b>&lt;&lt;</b> 2)</code>
-    <div className="answers">
-      {['0x14','0x16','0x12'].map((answer,i)=>{
-        const checked = selection===i
-        const state = submitted ? (i===1?'correct':checked?'wrong':'') : checked?'on':''
-        return <button key={answer} disabled={submitted} className={'choice '+state} aria-pressed={checked}
-          onClick={()=>{select(i);warn(false)}}>
-          <span>{'ABC'[i]}</span>{answer}<em>{({correct:'正确答案',wrong:'选错了',on:'已选','':''})[state]}</em>
-        </button>
-      })}
-      <div id="feedback" role="status" className={submitted?'result':''}>
-        {submitted ? feedback[selection]+' 1 左移两位得到 0x04，所以 0x12 | 0x04 = 0x16。'
-          : empty?'请先选择一个答案。':selection<0?'选择一项，再提交答案。':'已选 '+'ABC'[selection]+'，提交前可以改选。'}
-      </div>
-      <div className="actions">
-        <button onClick={()=>{select(-1);submit(false);warn(false)}}>重新练习</button>
-        {submitted ? <button key="verify" className="go" onClick={()=>go('lab')}>动手验证 →</button>
-          : <button key="submit" className="go" onClick={()=>selection<0?warn(true):submit(true)}>提交答案 →</button>}
-      </div>
-    </div>
-  </section><Directory/></>
-}

@@ -1,6 +1,10 @@
 # 正式应用架构
-EL-003 采用 React、TypeScript、Vite。src/navigation.ts 处理哈希路由，src/features/Lessons.tsx 复用示例内容。src/preferences.ts 使用独立的 embeddedlab-preferences 数据库，只保存背景编号。存储不可用时提示并沿用内存状态。示例题与实验不写入学习历史。
+EL-003 采用 React、TypeScript、Vite。src/navigation.ts 处理哈希路由，src/features/Lessons.tsx 复用示例内容。src/preferences.ts 使用独立的 embeddedlab-preferences 数据库，只保存背景编号。存储不可用时提示并沿用内存状态。原型与位实验不写入学习历史。
 Vite 资源使用相对路径。scripts/portable.mjs 为当前单入口构建生成单文件试用版。以后若增加异步分包或外部资源，需要重新检查离线文件。Vitest 测路由和偏好校验，Python Playwright 测交互。
+
+## EL-004 单题
+
+content/bit-set.json 保存已核实的单选题。src/domain/practice.ts 负责状态转换。src/practiceStore.ts 使用 embeddedlab-study v1 数据库，rounds 按题目 ID 和版本保存当前轮次及选择。提交时在同一读写事务中检查原状态，以题目、版本、轮次为唯一键向 attempts 追加记录，并更新 rounds。其他标签页已更改同一轮时回读最新状态。重练保留历史；存储异常则回退到当前页面内存。尚无历史列表与跨设备同步。
 
 ## 后续设计提案
 
