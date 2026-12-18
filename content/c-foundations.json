@@ -5207,5 +5207,961 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.dma.count",
+    "version": 1,
+    "type": "single",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.count"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "DMA_SxNDTR 的 NDT 初值应为多少？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。搬运 4 个半字。",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "这是总字节数。"
+      },
+      {
+        "id": "B",
+        "value": "4",
+        "reason": "每个半字计一项。"
+      },
+      {
+        "id": "C",
+        "value": "2",
+        "reason": "这是单项字节数。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "在本例等宽配置下，NDT 按数据项计数。",
+    "followUp": "若改成四个字，NDT 初值变吗？",
+    "followUpAnswer": "仍为 4，总数据量变为 16 字节。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.5.6",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=334",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.bytes",
+    "version": 1,
+    "type": "single",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.bytes"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "尚需传输多少字节？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。总共 4 个半字，按逻辑搬运进度已完成 3 项。",
+    "options": [
+      {
+        "id": "A",
+        "value": "2",
+        "reason": "一项半字占 2 字节。"
+      },
+      {
+        "id": "B",
+        "value": "1",
+        "reason": "还剩一项，但每项不止一字节。"
+      },
+      {
+        "id": "C",
+        "value": "6",
+        "reason": "这是已完成的字节数。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "剩余项数乘每项字节数即可得到剩余字节数。",
+    "followUp": "为什么实验中的剩余项数不代表逐周期读数？",
+    "followUpAnswer": "实验按目标写入结算，没有模拟 FIFO 及总线时序。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.5.6",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=334",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.byte",
+    "version": 1,
+    "type": "single",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.byte"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "第四次写入相对目标基址的偏移是多少？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。每项 8 位，目标地址递增。",
+    "options": [
+      {
+        "id": "A",
+        "value": "4 字节",
+        "reason": "第一次写入偏移为零。"
+      },
+      {
+        "id": "B",
+        "value": "2 字节",
+        "reason": "这是第三次写入的偏移。"
+      },
+      {
+        "id": "C",
+        "value": "3 字节",
+        "reason": "共前进三次。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "第四项相对基址的偏移是 3 × 1 字节。",
+    "followUp": "半字同样递增时第四次偏移是多少？",
+    "followUpAnswer": "3 × 2 = 6 字节。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.7",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=315",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.word",
+    "version": 1,
+    "type": "judge",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.word"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "第三次读取的源偏移为 8 字节。",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。每项 32 位，源与目标都递增。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "两次递增，每次 4 字节。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "第三次读之前只递增两次。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "第三次源地址为基址加 8 字节。",
+    "followUp": "第四项偏移的十六进制表示是什么？",
+    "followUpAnswer": "12 字节，即 0x0C。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.7",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=315",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.fill",
+    "version": 1,
+    "type": "single",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.fill"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "目标数组最终是什么？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。源内存为 [12,34,56,78]，固定源首地址，目标递增，搬运 4 项。",
+    "options": [
+      {
+        "id": "A",
+        "value": "[12,34,56,78]",
+        "reason": "源地址没有递增。"
+      },
+      {
+        "id": "B",
+        "value": "[12,12,12,12]",
+        "reason": "每次读取同一处不变的内存。"
+      },
+      {
+        "id": "C",
+        "value": "[78,78,78,78]",
+        "reason": "固定的是首项。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "固定源地址反复读取不变的首项，目标递增形成重复填充。",
+    "followUp": "若源是会变化的外设寄存器呢？",
+    "followUpAnswer": "相同地址不保证每次读到的值相同。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.7",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=315",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.overwrite",
+    "version": 1,
+    "type": "multi",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.overwrite"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "哪些判断成立？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。源 [12,34,56,78] 递增，目标固定为首项，搬运 4 项。",
+    "options": [
+      {
+        "id": "A",
+        "value": "最终首项是 78",
+        "reason": "最后一次写入覆盖之前的值。"
+      },
+      {
+        "id": "B",
+        "value": "全部目标位置都更新了",
+        "reason": "目标地址始终固定。"
+      },
+      {
+        "id": "C",
+        "value": "总计完成 4 次写入",
+        "reason": "覆盖同一格也算一次写入。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "四次写入都发生在首项，其他位置保留原值。",
+    "followUp": "固定目标能保存整段历史吗？",
+    "followUpAnswer": "本例普通内存只能留下该位置的最后一次写入。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.7",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=315",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.half",
+    "version": 1,
+    "type": "single",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.half"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "目标端完成第几项时达到半传输条件？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。共 4 项，传输正常。",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 1 项",
+        "reason": "只完成四分之一。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 项",
+        "reason": "完成一半。"
+      },
+      {
+        "id": "C",
+        "value": "第 4 项",
+        "reason": "已全部完成。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "目标端收到总量的一半时，硬件置位半传输标志。",
+    "followUp": "半传输说明全部完成了吗？",
+    "followUpAnswer": "没有，本例还剩两项。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.17、§10.4",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=326",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.flag",
+    "version": 1,
+    "type": "judge",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.flag"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "因为关闭了半传输中断，HTIF 也一定不会置位。",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。传输到达一半，HTIE 为 0，原先 HTIF 已清零。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "中断使能不决定事件是否发生。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "事件可以置标志而不触发对应中断请求。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "HTIF 表示事件发生，HTIE 控制是否产生对应中断请求。",
+    "followUp": "软件能用什么方式观察该事件？",
+    "followUpAnswer": "可查询相应状态标志。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.17、§10.4",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=326",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.complete",
+    "version": 1,
+    "type": "multi",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.complete"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "结束时哪些判断正确？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。等宽搬运 4 个半字，正常结束，无错误或提前停止。",
+    "options": [
+      {
+        "id": "A",
+        "value": "总量为 8 字节",
+        "reason": "四个半字共八字节。"
+      },
+      {
+        "id": "B",
+        "value": "产生 TC 完成事件",
+        "reason": "正常结束满足完成条件。"
+      },
+      {
+        "id": "C",
+        "value": "CPU 必定已执行中断服务程序",
+        "reason": "还取决于中断使能及响应情况。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "正常传完四个半字产生完成事件，不代表 CPU 已经处理了中断。",
+    "followUp": "实验为何只在当步展示 TC？",
+    "followUpAnswer": "这里展示事件发生时刻，不模拟标志保持与清除。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.17、§10.4",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=326",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dma.controller",
+    "version": 1,
+    "type": "multi",
+    "group": "DMA",
+    "topicIds": [
+      "c.dma.controller"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组下标",
+      "字节与地址"
+    ],
+    "prompt": "该传输方式有哪些硬件约束？",
+    "expression": "STM32F407，DMA2 内存到内存，普通模式，两端等宽，PINCOS=0。使用通用 DMA 控制器。",
+    "options": [
+      {
+        "id": "A",
+        "value": "只能使用 DMA2",
+        "reason": "本系列仅 DMA2 支持该方向。"
+      },
+      {
+        "id": "B",
+        "value": "允许直接模式",
+        "reason": "内存到内存不支持直接模式。"
+      },
+      {
+        "id": "C",
+        "value": "不能使用循环模式",
+        "reason": "该方向排除循环模式。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "STM32F407 通用 DMA 的内存到内存传输由 DMA2 支持，不能使用直接或循环模式。",
+    "followUp": "实验为何可以逐步展示？",
+    "followUpAnswer": "每步代表一项逻辑传输，真实硬件的 FIFO 操作未展开。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "STM32F407 Reference Manual",
+        "version": "ST RM0090 Rev 21",
+        "sections": "§10.3.6",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0090-stm32f407-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=314",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.int.compare",
+    "version": 1,
+    "type": "single",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.compare"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "负数与无符号数"
+    ],
+    "prompt": "按 C11，a < b 的结果是什么？",
+    "expression": "int a = -1;\nunsigned int b = 1;\na < b",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "比较前要先统一类型。"
+      },
+      {
+        "id": "B",
+        "value": "0",
+        "reason": "转换后左侧是 UINT_MAX。"
+      },
+      {
+        "id": "C",
+        "value": "未定义行为",
+        "reason": "负数转换为无符号类型有明确规则。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两侧转换等级相同，符号不同。共同类型是 unsigned int，负一转换为该类型的最大值。左侧更大，比较为假。",
+    "followUp": "把 b 改成 unsigned short，结论一定相同吗？",
+    "followUpAnswer": "先比较 USHRT_MAX 和 INT_MAX。若 int 覆盖整个范围，b 提升为 int，比较为真。否则提升为 unsigned int，比较仍为假。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.1.1、§6.3.1.3、§6.3.1.8、§6.5.8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=71",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.plus",
+    "version": 1,
+    "type": "single",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.plus"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "小整数的一元加号"
+    ],
+    "prompt": "UCHAR_MAX 为 255，+x 的类型是什么？",
+    "expression": "unsigned char x = 250;\n+x",
+    "options": [
+      {
+        "id": "A",
+        "value": "unsigned char",
+        "reason": "一元加号会触发整型提升。"
+      },
+      {
+        "id": "B",
+        "value": "unsigned int",
+        "reason": "int 已能表示全部取值。"
+      },
+      {
+        "id": "C",
+        "value": "int",
+        "reason": "提升保留原数值。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "原类型范围为 0 到 255。int 至少能表示到 32767。一元加号先提升，值不变。",
+    "followUp": "这会改变 x 在内存中的类型吗？",
+    "followUpAnswer": "不会，改变的是表达式的类型，声明的对象仍是 unsigned char。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§5.2.4.2.1、§6.3.1.1、§6.5.3.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=107",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.short",
+    "version": 1,
+    "type": "multi",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.short"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "提升看整个范围"
+    ],
+    "prompt": "USHRT_MAX 为 65535，INT_MAX 为 32767。哪些说法正确？",
+    "expression": "unsigned short n = 1;\n+n",
+    "options": [
+      {
+        "id": "A",
+        "value": "提升为 unsigned int",
+        "reason": "int 无法容纳原类型的全部值。"
+      },
+      {
+        "id": "B",
+        "value": "提升为 int",
+        "reason": "只看当前值 1 会误判。"
+      },
+      {
+        "id": "C",
+        "value": "提升后的值是 1",
+        "reason": "整型提升保留数值。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "n 现在只存了 1。按类型的完整范围选择提升目标。本例提升为 unsigned int，数值仍为 1。",
+    "followUp": "若 INT_MAX 为 2147483647 呢？",
+    "followUpAnswer": "此时 int 足以覆盖 0 到 65535，n 提升为 int。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.1.1、§6.5.3.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=69",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.equal",
+    "version": 1,
+    "type": "judge",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.equal"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "相等比较的转换"
+    ],
+    "prompt": "已包含 <limits.h>。该比较表达式的结果是 1。",
+    "expression": "int x = -1;\nx == UINT_MAX",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "转换后的左侧也是 UINT_MAX。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "比较使用转换后的值。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "UINT_MAX 的类型是 unsigned int。相等比较也执行通常算术转换。两侧相等，结果为 1。",
+    "followUp": "比较表达式本身是什么类型？",
+    "followUpAnswer": "在 C11 中，相等比较的结果类型为 int。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§5.2.4.2.1、§6.3.1.3、§6.3.1.8、§6.5.9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.byte",
+    "version": 1,
+    "type": "single",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.byte"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "转入八位无符号数"
+    ],
+    "prompt": "UCHAR_MAX 为 255，y 的值是多少？",
+    "expression": "int x = 300;\nunsigned char y = (unsigned char)x;",
+    "options": [
+      {
+        "id": "A",
+        "value": "44",
+        "reason": "300 减 256 得到 44。"
+      },
+      {
+        "id": "B",
+        "value": "255",
+        "reason": "转换不会自动饱和。"
+      },
+      {
+        "id": "C",
+        "value": "未定义行为",
+        "reason": "目标无符号类型的转换有定义。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "目标类型是 unsigned char。用目标最大值加一作为模数。余数在目标范围内。",
+    "followUp": "若把 300 换成 -2 呢？",
+    "followUpAnswer": "加上 256 落入目标范围，得到 254。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.1.3、§6.5.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=69",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.signed",
+    "version": 1,
+    "type": "multi",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.signed"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "转入有符号窄类型"
+    ],
+    "prompt": "SCHAR_MAX 为 127。C11 允许以下哪些情况？",
+    "expression": "int x = 200;\n(signed char)x",
+    "options": [
+      {
+        "id": "A",
+        "value": "一定得到 -56",
+        "reason": "常见机器的结果不能推广到所有实现。"
+      },
+      {
+        "id": "B",
+        "value": "得到实现定义的结果",
+        "reason": "允许由实现说明转换结果。"
+      },
+      {
+        "id": "C",
+        "value": "引发实现定义的信号",
+        "reason": "标准还允许这种处理。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "转换目标是有符号类型。目标无法表示原值。结果由实现定义，也可能引发实现定义的信号。",
+    "followUp": "和有符号加法溢出有何区别？",
+    "followUpAnswer": "这里是整数类型转换，有专门规则。普通 int 加法结果超出可表示范围则是未定义行为。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.1.3、§6.5、§6.5.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=69",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.wrap",
+    "version": 1,
+    "type": "single",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.wrap"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "计数器回绕"
+    ],
+    "prompt": "已包含 <limits.h>。表达式的值是多少？",
+    "expression": "unsigned int ticks = UINT_MAX;\nticks + 1u",
+    "options": [
+      {
+        "id": "A",
+        "value": "UINT_MAX",
+        "reason": "加法不会在上限停住。"
+      },
+      {
+        "id": "B",
+        "value": "0",
+        "reason": "无符号加法按模运算。"
+      },
+      {
+        "id": "C",
+        "value": "未定义行为",
+        "reason": "运算类型为 unsigned int。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两个操作数都是 unsigned int。数学结果恰好等于模数。结果回绕到无符号范围起点。",
+    "followUp": "ticks 本身变成 0 了吗？",
+    "followUpAnswer": "没有，表达式未写回。可以用赋值语句保存结果。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.5 ¶9、§6.5.6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=58",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.elapsed",
+    "version": 1,
+    "type": "judge",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.elapsed"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "跨回绕算时间差"
+    ],
+    "prompt": "已包含 <limits.h>。下面的差值是 2u。",
+    "expression": "unsigned int start = UINT_MAX - 1u;\nunsigned int now = 1u;\nnow - start",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "还要计入最大值到零的一步。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "模减法得到 3u。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两次读数都是无符号数。依次向前走三次。减法在该类型的模数下给出余数。",
+    "followUp": "单凭差值能判断经过多少个完整周期吗？",
+    "followUpAnswer": "不能。要从模差还原实际间隔，需要保证间隔小于一个完整计数周期，或另行记录周期数。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.5 ¶9、§6.5.6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=58",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.overflow",
+    "version": 1,
+    "type": "judge",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.overflow"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "有符号加法边界"
+    ],
+    "prompt": "已包含 <limits.h>。C11 保证求值结果等于 INT_MIN。",
+    "expression": "int n = INT_MAX;\nn + 1",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "不能依赖某次运行观察到的回绕。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "普通 int 加法超出范围，行为未定义。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两个操作数都为 int。结果无法用运算类型表示。此处停止推导，不能给出固定数值。",
+    "followUp": "怎样在加一之前检查？",
+    "followUpAnswer": "先判断 n < INT_MAX，成立时再做加法。不能先算 n + 1 再检查。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5 ¶5、§6.5.6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=94",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.int.shift",
+    "version": 1,
+    "type": "multi",
+    "group": "整型提升与转换",
+    "topicIds": [
+      "c.int.shift"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "左移位数的上界"
+    ],
+    "prompt": "unsigned int 宽度为 32 位。分别求值时，哪些表达式有定义？",
+    "expression": "unsigned int x = 1u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "x << 0",
+        "reason": "移零位保留原值。"
+      },
+      {
+        "id": "B",
+        "value": "x << 31",
+        "reason": "31 小于提升后左操作数的宽度。"
+      },
+      {
+        "id": "C",
+        "value": "x << 32",
+        "reason": "位数等于宽度，行为未定义。"
+      },
+      {
+        "id": "D",
+        "value": "x << -1",
+        "reason": "负移位数导致未定义行为。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "提升后左侧仍是 32 位无符号数。先检查移位数，不能假定硬件会自动取模。本题两个有效结果分别为 1 和 2147483648。",
+    "followUp": "能把 1u 换成 1 来构造最高位掩码吗？",
+    "followUpAnswer": "若 int 为 32 位且 INT_MAX 为 2147483647，1 是 int，左移 31 位的数学结果无法用 int 表示，C11 下行为未定义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.7 ¶3–4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=113",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

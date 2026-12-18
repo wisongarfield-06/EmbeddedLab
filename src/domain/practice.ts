@@ -43,3 +43,11 @@ export function advance(round:Round, action:Action, item:Question=q):Round {
     selectedIds:[...round.selected],correct:[...item.correctIds].sort().join('')===round.selected,time:action.time
   }}
 }
+
+export const integerTopic = '整型提升与转换'
+const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic])
+export const cBank = questions.filter(q=>cGroups.has(q.group))
+export function filterBank(cOnly:boolean,topic='',level=''){
+  return (cOnly?cBank:questions).filter(q=>
+    (!topic||q.group===topic) && (!level||q.difficulty===level))
+}

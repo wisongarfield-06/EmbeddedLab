@@ -1,12 +1,15 @@
+import { Walk } from './CLesson'
+import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
-import { go, bitPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
+import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
+  const guide=q.group===integerTopic && cLessons.find(l=>l.id===q.id)
   const source=q.sources[0]
   return <div className="analysis">
     <div id="feedback" role="status" className="result">
@@ -23,9 +26,9 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
           <strong>{['0x12','0x04','0x16'][i]}</strong></div>)}
     </div>
     </>}
-    <p>{q.explanation}</p>
+    {guide ? <Walk steps={guide.steps}/> : <p>{q.explanation}</p>}
     <details><summary>面试追问</summary>
-      <p>{q.followUp}</p><p>{q.followUpAnswer}</p>
+      <p>{q.followUp}</p><details><summary>查看参考思路</summary><p>{q.followUpAnswer}</p></details>
     </details>
     <details><summary>逐项解析</summary>
       {q.options.map(o=><p key={o.id}>{o.id} · {o.value}　{o.reason}</p>)}
@@ -43,29 +46,46 @@ const groups = [...new Set(questions.map(item=>item.group))]
 
 export function Practice({route}:{route:Route}) {
   const q = questions.find(item=>practicePath(item.id)===route) ?? questions[0]
-  const [topic,setTopic] = useState('')
-  const [level,setLevel] = useState('')
-  const match = (group:string,difficulty:string) => questions.filter(item=>
-    (!group || item.group===group) && (!difficulty || item.difficulty===difficulty))
-  const list = match(topic,level)
-  const pool = list.includes(q) ? list : questions
-  const index = pool.indexOf(q)
+  const [scope,change] = useState(()=>{
+    try {
+      const saved=JSON.parse(sessionStorage.getItem('c-scope')||'null')
+      if(saved && typeof saved.topic==='string' && typeof saved.level==='string'
+        && filterBank(true,saved.topic,saved.level).includes(q))
+        return {cOnly:true,topic:String(saved.topic),level:String(saved.level)}
+    } catch { /* Storage is optional in offline mode. */ }
+    return {cOnly:false,topic:'',level:''}
+  })
+  const {cOnly,topic,level}=scope
+  const match=(group:string,difficulty:string)=>filterBank(cOnly,group,difficulty)
+  const list=match(topic,level)
+  const pool=list.includes(q)?list:questions
+  const index=pool.indexOf(q)
   useEffect(()=>{
-    if(!list.includes(q)){setTopic(''); setLevel('')}
+    if(!list.includes(q)) change({cOnly:false,topic:'',level:''})
   },[q])
-  function filter(group:string,difficulty:string) {
-    const first=match(group,difficulty)[0]
+  useEffect(()=>{
+    try {
+      if(cOnly) sessionStorage.setItem('c-scope',JSON.stringify(scope))
+      else sessionStorage.removeItem('c-scope')
+    } catch { /* Keep in-memory filtering available. */ }
+  },[scope])
+  function filter(topic:string,level:string,only=cOnly){
+    const first=filterBank(only,topic,level)[0]
     if(!first) return
-    setTopic(group)
-    setLevel(difficulty)
+    change({cOnly:only,topic,level})
     go(practicePath(first.id))
   }
   const next=pool[(index+1)%pool.length]
   return <><section className="quiz">
+    <div className="segments scopeTabs" role="group" aria-label="练习范围">
+      <button aria-pressed={!cOnly && topic!==integerTopic} onClick={()=>filter('','',false)}>全部 {questions.length}</button>
+      <button aria-pressed={cOnly && topic!==integerTopic} onClick={()=>filter('','',true)}>C 专项 {cBank.length}</button>
+      <button aria-pressed={topic===integerTopic} onClick={()=>filter(integerTopic,'',true)}>整型转换 {filterBank(true,integerTopic).length}</button>
+    </div>
     <div className="filters">
-      <select aria-label="知识点" value={topic} onChange={e=>filter(e.target.value,level)}>
+      <select aria-label="知识点" value={topic} onChange={e=>filter(e.target.value,level,cOnly||e.target.value===integerTopic)}>
         <option value="">全部主题</option>
-        {groups.map(g=><option key={g} disabled={!match(g,level).length}>{g}</option>)}
+        {groups.filter(g=>!cOnly||match(g,'').length).map(g=><option key={g} disabled={!match(g,level).length}>{g}</option>)}
       </select>
       <select aria-label="难度" value={level} onChange={e=>filter(topic,e.target.value)}>
         <option value="">全部难度</option>
@@ -124,6 +144,7 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
             onClick={()=>selected?dispatch({type:'submit',time:Date.now()}):warn(true)}>提交答案 →</button>}
       </div>
       {q.group==='位运算' && q!==questions[0] && <button className="bitLink" onClick={()=>go(bitPath(q.id))}>进入位实验 →</button>}
+    {q.group==='DMA' && <button className="principle" onClick={()=>go(dmaPath(q.id))}>进入 DMA 实验 →</button>}
     {q.group==='死锁' && <button className="principle" onClick={()=>go(deadlockPath(q.id))}>进入死锁实验 →</button>}
     {q.group==='信号量' && <button className="principle" onClick={()=>go(semaphorePath(q.id))}>进入信号量实验 →</button>}
     {q.group==='互斥锁' && <button className="principle" onClick={()=>go(mutexPath(q.id))}>进入互斥锁实验 →</button>}
