@@ -4241,5 +4241,488 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.sem.binary",
+    "version": 1,
+    "type": "single",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.binary"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "最终有几次通知可取？",
+    "expression": "FreeRTOS 单核模型。二值信号量初始为空，连发三次 Give，期间没有 Take。",
+    "options": [
+      {
+        "id": "A",
+        "value": "3",
+        "reason": "二值信号量无法累计三次。"
+      },
+      {
+        "id": "B",
+        "value": "1",
+        "reason": "首次发送后已满。"
+      },
+      {
+        "id": "C",
+        "value": "0",
+        "reason": "没有任务取走通知。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "二值信号量最多保存一个未消费的通知。",
+    "followUp": "如何保留连续三次到达？",
+    "followUpAnswer": "只需次数时，可用上限至少为 3 的计数信号量。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=218",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.wait",
+    "version": 1,
+    "type": "single",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.wait"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "该任务此时处于什么状态？",
+    "expression": "FreeRTOS 单核模型。信号量为空，任务以非零等待时间调用 Take，等待未超时且没有新的 Give。",
+    "options": [
+      {
+        "id": "A",
+        "value": "阻塞",
+        "reason": "任务正在等待信号量可用。"
+      },
+      {
+        "id": "B",
+        "value": "运行",
+        "reason": "阻塞等待不忙等。"
+      },
+      {
+        "id": "C",
+        "value": "就绪",
+        "reason": "等待条件还未满足。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "任务等待计数变为可用或等待时间到期。",
+    "followUp": "若等待时间为零呢？",
+    "followUpAnswer": "信号量为空时立即返回失败。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=218",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.wake",
+    "version": 1,
+    "type": "judge",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.wake"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "唤醒等待者时，计数就必然被该任务减到了零。",
+    "expression": "FreeRTOS 单核模型。唯一等待者被成功的 Give 唤醒，尚未恢复运行，也没有其他消费者。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "此时等待者尚未执行获取操作的剩余部分。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "只有成功取走后才减一。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "唤醒使任务有资格运行，待它成功获取时才消耗一个计数。",
+    "followUp": "若有其他消费者，还能保证谁取得吗？",
+    "followUpAnswer": "不能仅凭唤醒判断，还要看调度和实际获取结果。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=218",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.burst",
+    "version": 1,
+    "type": "multi",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.burst"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "本轮发送有哪些结果？",
+    "expression": "FreeRTOS 单核模型。计数信号量上限 3，初值 0。连续发送四次，期间不获取。",
+    "options": [
+      {
+        "id": "A",
+        "value": "成功 3 次",
+        "reason": "空余容量为 3。"
+      },
+      {
+        "id": "B",
+        "value": "最后计数为 4",
+        "reason": "不能超过上限。"
+      },
+      {
+        "id": "C",
+        "value": "失败 1 次",
+        "reason": "第四次发送时已满。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "已满时不能继续累加，已有三个计数保留。",
+    "followUp": "如何发现通知未被记录？",
+    "followUpAnswer": "检查每次 Give 的返回值并统计失败。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=235",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.take",
+    "version": 1,
+    "type": "single",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.take"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "剩余计数是多少？",
+    "expression": "FreeRTOS 单核模型。计数信号量当前为 3，连续成功 Take 两次，没有 Give。",
+    "options": [
+      {
+        "id": "A",
+        "value": "0",
+        "reason": "一次成功获取只减少一个单位。"
+      },
+      {
+        "id": "B",
+        "value": "2",
+        "reason": "只扣除了一次。"
+      },
+      {
+        "id": "C",
+        "value": "1",
+        "reason": "3 减 2 等于 1。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "两次成功的 Take 共消耗两个单位，剩余一个。",
+    "followUp": "再成功取一次呢？",
+    "followUpAnswer": "计数变为 0。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=235",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.events",
+    "version": 1,
+    "type": "single",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.events"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "最大计数和初始计数应分别是多少？",
+    "expression": "FreeRTOS 单核模型。新建计数信号量用于记录采样完成次数，最多保留 5 次，尚未发生采样。",
+    "options": [
+      {
+        "id": "A",
+        "value": "5 和 0",
+        "reason": "最多保存五次，当前没有事件。"
+      },
+      {
+        "id": "B",
+        "value": "5 和 5",
+        "reason": "会让任务误以为已有五次事件。"
+      },
+      {
+        "id": "C",
+        "value": "1 和 0",
+        "reason": "最多只能保留一次。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "事件计数应从实际待处理数开始。",
+    "followUp": "如果初始计数设为 5 呢？",
+    "followUpAnswer": "即使没有真实事件也能成功获取五次。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=235",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.pool",
+    "version": 1,
+    "type": "multi",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.pool"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "哪些配置与操作符合该模型？",
+    "expression": "FreeRTOS 单核模型。三个等价缓冲区初始全部空闲，用信号量管理可用数量。",
+    "options": [
+      {
+        "id": "A",
+        "value": "初始计数为 3",
+        "reason": "开始有三个可用资源。"
+      },
+      {
+        "id": "B",
+        "value": "申请前成功 Take 一次",
+        "reason": "获得一个使用名额。"
+      },
+      {
+        "id": "C",
+        "value": "归还时再 Take 一次",
+        "reason": "归还应使用 Give 增加可用数量。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "资源池计数反映可用数量，申请时减一，归还时加一。",
+    "followUp": "计数能说明哪个缓冲区空闲吗？",
+    "followUpAnswer": "不能，还需单独记录资源身份。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=235",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.payload",
+    "version": 1,
+    "type": "judge",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.payload"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "只读取计数就能还原传感器上报的先后顺序和数值。",
+    "expression": "FreeRTOS 单核模型。两个不同传感器向同一计数信号量成功 Give 各一次。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "次数没有记录来源和载荷。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "信号量保存数量，不保存数据内容。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "计数无法标识来源、事件次序或采样值。",
+    "followUp": "如果需要按顺序处理采样值呢？",
+    "followUpAnswer": "可使用消息队列保存包含来源和数值的数据。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=235",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.balance",
+    "version": 1,
+    "type": "single",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.balance"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "此时的待取计数是多少？",
+    "expression": "FreeRTOS 单核模型。计数信号量初值 0，发送 8 次，其中 2 次失败，成功获取 4 次。",
+    "options": [
+      {
+        "id": "A",
+        "value": "4",
+        "reason": "没有扣除失败的发送。"
+      },
+      {
+        "id": "B",
+        "value": "2",
+        "reason": "六次成功发送减去四次成功获取。"
+      },
+      {
+        "id": "C",
+        "value": "6",
+        "reason": "还需扣除成功获取的四次。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "从零开始，待取数等于成功发送数减去成功获取数。",
+    "followUp": "为什么不能只记发送调用次数？",
+    "followUpAnswer": "已满时发送可能失败。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=235",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.sem.mutex",
+    "version": 1,
+    "type": "multi",
+    "group": "信号量",
+    "topicIds": [
+      "c.sem.mutex"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任务状态",
+      "阻塞与唤醒"
+    ],
+    "prompt": "下列哪些判断正确？",
+    "expression": "FreeRTOS 单核模型。一个任务通知另一个任务处理事件，另有两个任务需要独占访问串口。",
+    "options": [
+      {
+        "id": "A",
+        "value": "二值信号量可用于任务通知",
+        "reason": "允许一个任务发送、另一个任务获取。"
+      },
+      {
+        "id": "B",
+        "value": "二值信号量自带优先级继承",
+        "reason": "FreeRTOS 二值信号量不提供继承。"
+      },
+      {
+        "id": "C",
+        "value": "串口独占可使用互斥锁",
+        "reason": "持锁任务完成访问后释放锁。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "事件同步可用信号量，任务间独占资源可用带基础优先级继承的互斥锁。",
+    "followUp": "每次通知都要累计时呢？",
+    "followUpAnswer": "使用容量足够的计数信号量并检查发送结果。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§6.4、§6.5、§7.3",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=277",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]

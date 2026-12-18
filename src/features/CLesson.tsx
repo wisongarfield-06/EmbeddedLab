@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cLessons, type CLesson } from '../domain/cLessons'
-import { go, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath } from '../navigation'
+import { go, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath } from '../navigation'
 
 const groups = [...new Set(cLessons.map(l=>l.q.group))]
 export function CDirectory({active}:{active?:CLesson}) {
@@ -33,6 +33,7 @@ export function CPage({lesson}:{lesson:CLesson}) {
       </div>
     </div>
     <button className="go" onClick={()=>go(practicePath(q.id))}>回到对应练习 →</button>
+    {q.group==='信号量' && <button className="principle" onClick={()=>go(semaphorePath(q.id))}>进入信号量实验 →</button>}
     {q.group==='互斥锁' && <button className="principle" onClick={()=>go(mutexPath(q.id))}>进入互斥锁实验 →</button>}
     {q.group==='任务调度' && <button className="principle" onClick={()=>go(schedulePath(q.id))}>进入任务调度 →</button>}
     {q.group==='中断与抢占' && <button className="principle" onClick={()=>go(irqPath(q.id))}>进入中断实验 →</button>}

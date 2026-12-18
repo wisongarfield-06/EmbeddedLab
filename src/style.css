@@ -483,3 +483,18 @@ nav .icon{height:17px;margin:0}
 .lockBar{display:flex;justify-content:space-between;align-items:center;border-radius:12px;padding:10px 12px;margin-top:6px;background:#f1f5ff;color:#173977;font-size:14px}
 .lockBar b{font:700 14px var(--mono)}
 .mutex .listing div{font-size:13px}
+
+.labLinks button:first-child{grid-column:1/-1}
+.semaphore .segments,.semInput{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.semGauge{display:flex;align-items:center;gap:7px;margin:18px 0}
+.semGauge output{margin-right:auto;font:700 26px var(--mono);color:white}
+.semGauge span{width:19%;text-align:center;background:#ffffff12;border:1px dashed #aabcf6;color:#d7e2ff;line-height:48px;border-radius:14px}
+.semGauge .stored{background:#86f6de;color:#0a4e48;border:1px solid #86f6de;font-weight:700}
+.semTotals{display:grid;text-align:center;grid-template-columns:repeat(3,1fr);padding:12px 0;border-top:1px solid #ffffff30}
+.semTotals b{display:block;font:700 20px/1.6 var(--mono);overflow-wrap:anywhere}
+.semTotals div:last-child b{color:#ffdaa1}
+.semCode{border-radius:12px;background:#ffffff16;color:#abffed;font:600 15px/40px var(--mono);text-align:center}
+.semInput button{background:#dcf8ee;color:#086250;padding:5px}
+.semInput button+button{background:#e8edff;color:#2449ae}
+.semInput button:disabled{opacity:.5}
+.semaphore aside h2{margin-top:10px}
