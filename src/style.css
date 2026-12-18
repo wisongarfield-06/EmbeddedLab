@@ -323,3 +323,38 @@ nav .icon{height:17px;margin:0}
   .quiz h1{font-size:18px;margin:6px 0}
   .quiz .answers{margin-top:6px}
 }
+
+/* Pointer walkthrough */
+.pointer .segments{margin:12px 0}
+.pointer .segments button{font-size:14px}
+.memoryMap{background:linear-gradient(140deg,#eef5ff,#f3f0ff);border-radius:18px;padding:16px}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:5px 0 14px}
+.cells>*{min-width:0;padding:0;display:grid;text-align:center;align-items:center;gap:4px}
+.cells span{font:600 13px/20px var(--mono);height:20px;color:#576781}
+.cells b{background:white;border:1px solid #d8e2f9;border-radius:13px;font:700 21px/50px var(--mono);box-shadow:0 3px 6px #294ee00a;color:#273f74}
+.cells div b{background:transparent;border:2px dashed #b7c4e8;color:#6476a0;line-height:48px}
+.cells .here b{background:linear-gradient(150deg,#337efa,#5441df);color:white;border-color:transparent;box-shadow:0 4px 12px #384bec36}
+.cells .here span{color:#204acc}
+.cells div.here b{background:#ffebd9;border-color:#c56225;color:#913410}
+.vars{display:flex;justify-content:space-around;border-top:1px solid #d7e0f6;padding-top:12px;color:#43577f;font:600 14px var(--mono)}
+.vars span{display:grid;text-align:center;gap:5px}
+.vars b{font-size:18px;color:#2044ab}
+.listing{background:#18254b;color:#d1dffe;border-radius:16px;margin:14px 0 0;padding:10px 0;font:15px/1.65 var(--mono);overflow-wrap:anywhere}
+.listing div{padding:2px 14px;border-left:4px solid transparent}
+.listing [aria-current]{color:white;background:#334c86;border-color:#76efd8;font-weight:700}
+.pointerNote{min-height:3.3em;font-size:15px;line-height:1.65;color:#344a73;margin:12px 0}
+.stepControls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stepControls button{padding:4px;background-color:#ecf2ff;color:#2450b5}
+.stepControls .go{color:white}
+.stepControls button:disabled{opacity:.54;cursor:default}
+.pointer aside h2{margin-top:10px}
+.pointer .topics{margin-top:10px}
+@media(max-width:550px){
+.pointer section{padding:14px}
+.memoryMap{padding:12px 9px}
+.cells{gap:4px}
+.cells span{font-size:12px}
+.pointer .listing{font-size:13px}
+.pointer .listing div{padding:2px 8px}
+.stepControls button{font-size:14px}
+}

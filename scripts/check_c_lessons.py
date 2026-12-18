@@ -27,7 +27,7 @@ with sync_playwright() as p:
         choice = page.locator('.choice').filter(has=page.locator('span',has_text=wrong))
         choice.click()
         expect(page.locator('.save-state')).to_have_text('草稿已保存')
-        page.locator('.principle').click()
+        page.locator('.principle').filter(has_text='查看原理').click()
         page.wait_for_url('**#/learn/c/'+qid)
         page.reload()
         expect(page.locator('.cPage code')).to_have_text(q['expression'])

@@ -187,7 +187,7 @@ with sync_playwright() as p:
         expect(page.locator('.save-state')).to_have_text('作答已保存')
         expect(page.locator('#feedback')).to_contain_text('答对')
         check(page,360,'question-'+str(i+1))
-    assert len(attempts(page))==21
+    assert len(attempts(page))==len(bank)+1
     picker.select_option('c.flags')
     expect(page.locator('.row label')).to_contain_text('第 2 次')
     page.reload()
@@ -196,5 +196,5 @@ with sync_playwright() as p:
         page.set_viewport_size(dict(width=w,height=900))
         check(page,w,'multi')
     page.close()
-    print('20 questions, filters, multi-select, isolation and recovery passed')
+    print(len(bank),'questions, filters, multi-select, isolation and recovery passed')
     browser.close()

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { cLessons, type CLesson } from '../domain/cLessons'
-import { go, practicePath } from '../navigation'
+import { go, pointerPath, practicePath } from '../navigation'
 
 const groups = [...new Set(cLessons.map(l=>l.q.group))]
 export function CDirectory({active}:{active?:CLesson}) {
   return <div className="cDirectory">
-    <small>C 语言专题 · 16 道关联练习</small>
+    <small>C 语言专题 · {cLessons.length} 道关联练习</small>
     {groups.map(group=><details key={group} open={active?.q.group===group}>
       <summary>{group}</summary>
       {cLessons.filter(l=>l.q.group===group).map(l=>
@@ -33,6 +33,7 @@ export function CPage({lesson}:{lesson:CLesson}) {
       </div>
     </div>
     <button className="go" onClick={()=>go(practicePath(q.id))}>回到对应练习 →</button>
+    {q.group==='指针与数组' && <button className="principle" onClick={()=>go(pointerPath(q.id))}>进入指针实验 →</button>}
     <div className="analysis"><details><summary>面试追问 · 先想一想</summary>
       <p>{q.followUp}</p><details><summary>查看参考思路</summary><p>{q.followUpAnswer}</p></details>
     </details></div>

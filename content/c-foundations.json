@@ -890,5 +890,478 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.ptr.next",
+    "version": 1,
+    "type": "single",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.next"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "指针自增"
+    ],
+    "prompt": "执行后 *p 是多少？",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *p = a + 1;\np++;",
+    "options": [
+      {
+        "id": "A",
+        "value": "6",
+        "reason": "这是移动前的值。"
+      },
+      {
+        "id": "B",
+        "value": "9",
+        "reason": "指针移到了下标 2。"
+      },
+      {
+        "id": "C",
+        "value": "7",
+        "reason": "自增的是地址对应的元素位置，未给整数加一。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "p++ 将指针前移一个元素，数组内容保持不变。",
+    "followUp": "如果再执行一次 p++ 呢？",
+    "followUpAnswer": "此时指向 a[3]，读到 12。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.4 ¶2、§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=103",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.back",
+    "version": 1,
+    "type": "single",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.back"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "负下标"
+    ],
+    "prompt": "p[-1] 会读到什么？",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *p = a + 2;",
+    "options": [
+      {
+        "id": "A",
+        "value": "6",
+        "reason": "从下标 2 往回一格。"
+      },
+      {
+        "id": "B",
+        "value": "9",
+        "reason": "这是 p[0]。"
+      },
+      {
+        "id": "C",
+        "value": "一定越界",
+        "reason": "起点在数组中间，退一步仍在数组内。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "p[-1] 等价于 *(p - 1)，是否越界取决于起点与目标。",
+    "followUp": "这里能读 p[-3] 吗？",
+    "followUpAnswer": "不能，计算出的指针会落在数组起点之前。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1 ¶2、§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.end",
+    "version": 1,
+    "type": "judge",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.end"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "尾后指针"
+    ],
+    "prompt": "end 可以作为边界，但不能用 *end 读取元素。",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *end = a + 4;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "允许形成尾后指针，不允许从该位置取值。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "数组末尾之后一格不包含元素。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "长度为 4 的数组只有下标 0 到 3。尾后位置可用于表示范围终点。",
+    "followUp": "如何从 end 取最后一个值？",
+    "followUpAnswer": "先回退一格，再读 *(end - 1)。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.last",
+    "version": 1,
+    "type": "multi",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.last"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "末元素定位"
+    ],
+    "prompt": "哪些表达式能取得最后一个元素？",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *end = a + 4;",
+    "options": [
+      {
+        "id": "A",
+        "value": "end[-1]",
+        "reason": "从尾后位置退回一格再取值。"
+      },
+      {
+        "id": "B",
+        "value": "*end",
+        "reason": "尾后位置不可解引用。"
+      },
+      {
+        "id": "C",
+        "value": "*(a + 3)",
+        "reason": "下标 3 是最后一个元素。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "从起点向右走三格，或从尾后位置向左走一格，都会到达下标 3。",
+    "followUp": "end[-2] 的值是多少？",
+    "followUpAnswer": "下标为 2，对应 9。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1 ¶2、§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.range",
+    "version": 1,
+    "type": "single",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.range"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "区间长度"
+    ],
+    "prompt": "从 p 开始到 end 之前有几个元素？",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *p = a + 1;\nint *end = a + 4;",
+    "options": [
+      {
+        "id": "A",
+        "value": "2",
+        "reason": "漏算了起点元素。"
+      },
+      {
+        "id": "B",
+        "value": "12",
+        "reason": "不能把字节数当作元素个数。"
+      },
+      {
+        "id": "C",
+        "value": "3",
+        "reason": "对应下标 1、2、3。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "同一数组内，尾后指针减去起点指针，可得到剩余元素个数。",
+    "followUp": "p 等于 end 时区间多长？",
+    "followUpAnswer": "长度为 0，不应再读 *p。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8–9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.post",
+    "version": 1,
+    "type": "multi",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.post"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "后缀自增取值"
+    ],
+    "prompt": "这条初始化语句结束后，哪些描述正确？",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *p = a + 1;\nint x = *p++;",
+    "options": [
+      {
+        "id": "A",
+        "value": "x == 6",
+        "reason": "取值使用自增前的指针。"
+      },
+      {
+        "id": "B",
+        "value": "p == a + 2",
+        "reason": "语句结束时指针已前移。"
+      },
+      {
+        "id": "C",
+        "value": "a[1] == 7",
+        "reason": "自增作用在 p 上，数组未修改。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "*p++ 按 *(p++) 理解。表达式使用原指针，随后可观察到 p 已前移。",
+    "followUp": "怎样让数组元素自增而不移动 p？",
+    "followUpAnswer": "使用 (*p)++。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.4 ¶2、§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=103",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.value",
+    "version": 1,
+    "type": "single",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.value"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "元素自增"
+    ],
+    "prompt": "语句结束后 x、*p 分别是多少？",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *p = a + 1;\nint x = (*p)++;",
+    "options": [
+      {
+        "id": "A",
+        "value": "7、7",
+        "reason": "后缀自增表达式产生旧值。"
+      },
+      {
+        "id": "B",
+        "value": "6、9",
+        "reason": "指针位置没有改变。"
+      },
+      {
+        "id": "C",
+        "value": "6、7",
+        "reason": "x 保存旧值，原元素递增。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "括号使后缀自增作用于 *p 指定的整数对象。",
+    "followUp": "此时 p - a 是多少？",
+    "followUpAnswer": "仍为 1，改变的是元素。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.4 ¶2、§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=103",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.beyond",
+    "version": 1,
+    "type": "judge",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.beyond"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "指针运算边界"
+    ],
+    "prompt": "只计算 end + 1 而不解引用，行为就有定义。",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *end = a + 4;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "指针运算本身也有范围限制。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "已经越过允许的尾后位置。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "端点 end 已是允许的最远位置。继续向前形成指针就会导致未定义行为。",
+    "followUp": "end - 4 是否允许？",
+    "followUpAnswer": "允许，回到首元素。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.reverse",
+    "version": 1,
+    "type": "single",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.reverse"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "有符号指针差"
+    ],
+    "prompt": "表达式 q - p 的值是多少？",
+    "expression": "int a[] = {3, 6, 9, 12};\nint *p = a + 3;\nint *q = a + 1;",
+    "options": [
+      {
+        "id": "A",
+        "value": "−2",
+        "reason": "下标 1 减去下标 3。"
+      },
+      {
+        "id": "B",
+        "value": "2",
+        "reason": "这是 p - q 的值。"
+      },
+      {
+        "id": "C",
+        "value": "−6",
+        "reason": "这是两个元素的值之差。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "同一数组内的指针差按下标顺序相减，结果类型是有符号的 ptrdiff_t。",
+    "followUp": "能用这种方法计算两个独立数组的距离吗？",
+    "followUpAnswer": "不能，标准要求同一数组内的元素或其尾后位置。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8–9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.ptr.row",
+    "version": 1,
+    "type": "multi",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.ptr.row"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "二维数组行指针"
+    ],
+    "prompt": "哪些表达式能读到第二行的第一个值 9？",
+    "expression": "int m[2][2] = {{3,6},{9,12}};\nint (*p)[2] = m;",
+    "options": [
+      {
+        "id": "A",
+        "value": "p[1][0]",
+        "reason": "选择下标 1 的行和下标 0 的列。"
+      },
+      {
+        "id": "B",
+        "value": "p[0][1]",
+        "reason": "这是第一行第二列，值为 6。"
+      },
+      {
+        "id": "C",
+        "value": "(*(p + 1))[0]",
+        "reason": "先移动一整行，再读取首列。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "p 指向由两个 int 组成的一行，p + 1 跨过整行。",
+    "followUp": "为何这里不能把 p 理解为 int **？",
+    "followUpAnswer": "p 指向数组对象，每一步跨过一行。int ** 指向的是 int * 对象。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1 ¶2–4、§6.5.6 ¶10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]
