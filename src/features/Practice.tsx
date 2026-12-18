@@ -2,7 +2,7 @@ import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { questions, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
-import { go, stackPath, pointerPath, practicePath, type Route } from '../navigation'
+import { go, bitPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
@@ -123,6 +123,7 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
         {!result && <button key="submit" disabled={status==='loading'} className="go"
             onClick={()=>selected?dispatch({type:'submit',time:Date.now()}):warn(true)}>提交答案 →</button>}
       </div>
+      {q.group==='位运算' && q!==questions[0] && <button className="bitLink" onClick={()=>go(bitPath(q.id))}>进入位实验 →</button>}
       {q.group==='栈与函数调用' && <button className="principle" onClick={()=>go(stackPath(q.id))}>进入调用栈实验 →</button>}
       {q.group==='指针与数组' && <button className="principle" onClick={()=>go(pointerPath(q.id))}>进入指针实验 →</button>}
       <PrincipleLink id={q.id}/>

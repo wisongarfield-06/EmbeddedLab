@@ -1836,5 +1836,478 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.bits.clear",
+    "version": 1,
+    "type": "single",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.clear"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "清除单个位"
+    ],
+    "prompt": "清除 bit 2 后的结果是多少？",
+    "expression": "0xB6u & ~0x04u",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x04",
+        "reason": "这是只提取 bit 2。"
+      },
+      {
+        "id": "B",
+        "value": "0xB2",
+        "reason": "原值减去 bit 2 对应的 4。"
+      },
+      {
+        "id": "C",
+        "value": "0xB6",
+        "reason": "原来的 bit 2 为 1，会被清除。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "先对掩码取反，再与原值按位与。低八位保留掩码为 0xFB。",
+    "followUp": "取反后的完整结果就是 0xFB 吗？",
+    "followUpAnswer": "这里只显示低八位。~0x04u 会对 unsigned int 的全部值位取反。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10 ¶4、§6.5.3.3 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.multiSet",
+    "version": 1,
+    "type": "single",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.multiSet"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同时启用两路"
+    ],
+    "prompt": "用普通无符号变量模拟控制字，同时启用 bit 0 和 bit 2，结果是多少？",
+    "expression": "0x20u | 0x05u",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x25",
+        "reason": "保留 bit 5，新增 bit 0 和 bit 2。"
+      },
+      {
+        "id": "B",
+        "value": "0x05",
+        "reason": "这会丢失原来的 bit 5。"
+      },
+      {
+        "id": "C",
+        "value": "0x21",
+        "reason": "遗漏了 bit 2。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "0x05 同时选中 bit 2 与 bit 0。按位或保留原来为 1 的位。",
+    "followUp": "重复设置会怎样？",
+    "followUpAnswer": "同一掩码重复置位，第二次不会改变结果。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.12 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.idempotent",
+    "version": 1,
+    "type": "judge",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.idempotent"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "重复置位"
+    ],
+    "prompt": "再次执行同一置位操作，结果仍然为 0x93。",
+    "expression": "0x93u | 0x11u",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "bit 4 和 bit 0 已经为 1。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "按位或不会把 1 变回 0。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "掩码中的两个 1 都已包含在原值里，所以没有新增置位。",
+    "followUp": "能改用加法置位吗？",
+    "followUpAnswer": "已有的 1 可能引发进位，加法无法保证其他位不变。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.12 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.clearField",
+    "version": 1,
+    "type": "multi",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.clearField"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "清空字段"
+    ],
+    "prompt": "对给定的 x，哪些表达式能将 bit 5 到 bit 3 全部清零并保留其他位？",
+    "expression": "unsigned x = 0xEDu;",
+    "options": [
+      {
+        "id": "A",
+        "value": "x & ~0x38u",
+        "reason": "取反后只清掉目标字段。"
+      },
+      {
+        "id": "B",
+        "value": "x & 0x38u",
+        "reason": "这只保留目标字段。"
+      },
+      {
+        "id": "C",
+        "value": "x & 0xC7u",
+        "reason": "对题设八位数，低八位保留掩码等效。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "0x38 选中连续三位。取反后的低八位为 0xC7，0xED 清除该字段后得到 0xC5。",
+    "followUp": "两种正确写法对更宽的值总等价吗？",
+    "followUpAnswer": "若 x 的高位也有数据，直接与 0xC7u 会清除高位。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10 ¶4、§6.5.3.3 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.flip",
+    "version": 1,
+    "type": "single",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.flip"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同时翻转两位"
+    ],
+    "prompt": "翻转 bit 7 和 bit 0 后得到什么？",
+    "expression": "0xAAu ^ 0x81u",
+    "options": [
+      {
+        "id": "A",
+        "value": "0xAB",
+        "reason": "仅设置了最低位。"
+      },
+      {
+        "id": "B",
+        "value": "0x2A",
+        "reason": "仅清除了最高位。"
+      },
+      {
+        "id": "C",
+        "value": "0x2B",
+        "reason": "bit 7 从 1 变 0，bit 0 从 0 变 1。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "掩码为 1 的两处各自取反，其他六位保持不变。",
+    "followUp": "如何恢复原值？",
+    "followUpAnswer": "用相同掩码再异或一次即可复原。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.11 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.diff",
+    "version": 1,
+    "type": "single",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.diff"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "查找变化位"
+    ],
+    "prompt": "两次采样的差异掩码是多少？",
+    "expression": "0x59u ^ 0x51u",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x08",
+        "reason": "只有 bit 3 不同。"
+      },
+      {
+        "id": "B",
+        "value": "0x51",
+        "reason": "这是两次采样共同为 1 的部分。"
+      },
+      {
+        "id": "C",
+        "value": "0x59",
+        "reason": "这是两次采样按位或的结果。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "两次读数按位异或，结果中的 1 标出发生变化的位置。",
+    "followUp": "仅看异或结果能判断变化方向吗？",
+    "followUpAnswer": "要判断由 0 变 1 还是由 1 变 0，还需对照至少一次读数。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.11 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.high",
+    "version": 1,
+    "type": "single",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.high"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "提取高半字节"
+    ],
+    "prompt": "只保留高四位，不右移，表达式结果是多少？",
+    "expression": "0xACu & 0xF0u",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x0A",
+        "reason": "这是再右移四位的结果。"
+      },
+      {
+        "id": "B",
+        "value": "0xA0",
+        "reason": "保留高位，低四位清零。"
+      },
+      {
+        "id": "C",
+        "value": "0x0C",
+        "reason": "这是低四位。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "按位与可以筛出字段，但不会把它移动到最低位。",
+    "followUp": "如何得到十进制 10？",
+    "followUpAnswer": "对掩码结果再右移 4 位，即 (x & 0xF0u) >> 4。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10 ¶4、§6.5.7 ¶5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.any",
+    "version": 1,
+    "type": "multi",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.any"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "任一与全部命中"
+    ],
+    "prompt": "用 x 表示状态字，以下哪些判断为真？",
+    "expression": "unsigned x = 0x12u, m = 0x06u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "(x & m) != 0u",
+        "reason": "bit 1 命中。"
+      },
+      {
+        "id": "B",
+        "value": "(x & m) == m",
+        "reason": "bit 2 没有命中。"
+      },
+      {
+        "id": "C",
+        "value": "(x & m) == 2u",
+        "reason": "交集只剩 bit 1。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "0x12 与 0x06 的交集是 0x02。至少命中一位，但没有全部命中。",
+    "followUp": "为何不能直接比较结果是否为 1？",
+    "followUpAnswer": "只有 bit 0 单独命中时，掩码结果才恰好是 1。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10 ¶4、§6.5.9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.all",
+    "version": 1,
+    "type": "judge",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.all"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "全命中条件"
+    ],
+    "prompt": "所有被选中的位都为 1 时，原值必须恰好等于掩码。",
+    "expression": "0xD6u & 0x42u",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "原值的其他位也可以为 1。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "只需选中部分等于掩码。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "原值 0xD6 与掩码 0x42 不同，但按位与得到 0x42，选中的两位均命中。",
+    "followUp": "怎样检测全部命中？",
+    "followUpAnswer": "用 (x & m) == m 比较选中部分和掩码。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10 ¶4、§6.5.9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.bits.zero",
+    "version": 1,
+    "type": "multi",
+    "group": "位运算",
+    "topicIds": [
+      "c.bits.zero"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "零掩码边界"
+    ],
+    "prompt": "掩码为 0 时，哪些表达式的结果为真？",
+    "expression": "unsigned x = 0xA5u, m = 0u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "(x & m) != 0u",
+        "reason": "没有任何一位被选中。"
+      },
+      {
+        "id": "B",
+        "value": "(x & m) == m",
+        "reason": "等式两侧都是 0。"
+      },
+      {
+        "id": "C",
+        "value": "(x | m) == x",
+        "reason": "与 0 按位或不改变 x。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "零掩码与任何值按位与都得到 0。此时全命中等式成立，但没有实际选中任何标志位。",
+    "followUp": "若要求至少选中一位并全部命中，应如何处理？",
+    "followUpAnswer": "先确认掩码非零，再检查 (x & m) == m。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10 ¶4、§6.5.9、§6.5.12 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]

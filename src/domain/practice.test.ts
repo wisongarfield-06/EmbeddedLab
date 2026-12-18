@@ -44,5 +44,5 @@ it('keeps attempts distinct across the entire bank and checks content metadata',
     const draft=advance(initial,{type:'pick',id:'A'},item)
     keys.add(advance(draft,submit,item).result?.id)
   }
-  expect(keys.size).toBe(40)
+  expect(keys.size).toBe(50)
 })

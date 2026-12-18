@@ -25,7 +25,7 @@ it('links each bit question to its own reloadable lesson',()=>{
   expect(parseRoute('#/learn/bits/missing')).toBe('practice')
 })
 it('shows the low byte for set, mask, toggle and flag examples',()=>{
-  expect(bitLessons.map(l=>combine(l.input,l.mask,l.op))).toEqual([22,11,4,8])
+  expect(bitLessons.map(l=>combine(l.input,l.mask,l.op))).toEqual([22,11,4,8,178,37,147,197,43,8,160,2,66,0])
 })
 
 import { allLessons, cLessons } from './domain/cLessons'

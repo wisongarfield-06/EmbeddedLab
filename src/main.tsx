@@ -6,7 +6,8 @@ import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Review } from './features/Review'
 import { Practice } from './features/Practice'
-import { Learn, Lab } from './features/Lessons'
+import { BitLab } from './features/BitLab'
+import { Learn } from './features/Lessons'
 import { go, readRoute, type Route } from './navigation'
 import { accessTheme, defaultTheme, openPreferences, themes } from './preferences'
 import robot from './robot.svg'
@@ -17,7 +18,7 @@ const pages = [
   ['learn/1','学习路线','学习路线 / C 语言','读懂每一步','从位操作到指针与内存。','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],
   ['review','复习','学习记录 / 复习','回顾与重练','把没弄懂的题，再试一次。','M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2'],
   ['stats','统计','学习记录 / 本机','学习足迹','看看哪些知识还值得再练。','M4 20V12M12 20V4M20 20V9'],
-  ['lab','实验室','位实验 / 8 BIT','试一试按位或','拨动开关，观察结果。','M9 3H15M10 3V10L4 19Q3 21 6 21H18Q21 21 20 19L14 10V3M8 14H16']
+  ['lab','实验室','位实验 / 8 BIT','动手拆解每一位','调整原值与掩码，逐位观察。','M9 3H15M10 3V10L4 19Q3 21 6 21H18Q21 21 20 19L14 10V3M8 14H16']
 ] as const
 
 function ThemePicker() {
@@ -61,7 +62,7 @@ function App() {
   const [route,setRoute] = useState<Route>(readRoute)
   const stack=route.startsWith('stack')
   const pointer=route.startsWith('pointer')
-  const active = route.startsWith('practice')?0:(stack||pointer||route==='lab')?4:(route==='stats'||route==='backup')?3:route.startsWith('learn/')?1:2
+  const active = route.startsWith('practice')?0:(stack||pointer||route.startsWith('lab'))?4:(route==='stats'||route==='backup')?3:route.startsWith('learn/')?1:2
   const [,title,tag,heading,sub] = stack
     ? ['stack','调用栈实验','C 语言 / 交互实验','跟踪函数调用','看参数传入，追踪返回值。']
     : pointer ? ['pointer','指针实验','C 语言 / 交互实验','跟着指针走','观察位置和数值的变化。']
@@ -97,7 +98,7 @@ function App() {
         : route==='backup' ? <BackupPage/>
         : active===2||active===3 ? <Review route={route}/>
         : <div className="grid">
-          {active===0 ? <Practice route={route}/> : active===1 ? <Learn route={route}/> : <Lab/>}
+          {active===0 ? <Practice route={route}/> : active===1 ? <Learn route={route}/> : <BitLab key={route} origin={route.split('/')[1]}/>}
         </div>}
     </main>
     <footer>点击顶部 ↻ 切换背景 · 作答记录仅存本机</footer>

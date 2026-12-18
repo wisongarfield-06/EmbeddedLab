@@ -30,3 +30,7 @@ EL-010 使用 #/backup。JSON schemaVersion 1 按题号与版本分组，保存�
 EL-012 在 #/pointer 和 #/pointer/题目ID 提供演示。src/domain/pointer.ts 生成语句结束后的数组、指针下标与 x 快照。尾后读取值为空。播放、单步与回退共用同一序列，切换输入时停止播放。实验不写作答库。保留 #/lab 位实验路径及所有原题 ID。
 
 EL-013 使用 #/stack 与 #/stack/题目ID。src/domain/stack.ts 按调用事件生成代码行、说明和各层已赋值变量的独立快照。顶部为当前调用。展示的是 C 语义，未建模物理地址、寄存器或编译器优化。输入和播放状态仅在实验页有效，不写入学习库。
+
+## EL-014 位实验
+
+BitLab 从 lab 或 lab/题号进入，按题目初始化操作与两个八位输入。BitPage 和 BitLab 复用 bitLessons 的 combine。清零按 x & ~mask 计算，界面仅展示取反后的低八位。检测在按位与结果上分别判断非零及等于掩码。实验状态仅存于组件，退出清理定时器，不写学习记录。

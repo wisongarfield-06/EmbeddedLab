@@ -165,7 +165,7 @@ with sync_playwright() as p:
     page.get_by_label('知识点',exact=True).select_option(label='位运算')
     page.get_by_label('难度',exact=True).select_option(label='进阶')
     expect(picker).to_have_value('c.flags')
-    expect(picker.locator('option')).to_have_count(1)
+    expect(picker.locator('option')).to_have_count(sum(item.get('group')=='位运算' and item['difficulty']=='进阶' for item in bank))
     page.locator('.choice').last.click()
     expect(page.locator('.save-state')).to_have_text('草稿已保存')
     page.reload()

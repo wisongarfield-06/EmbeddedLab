@@ -13,7 +13,10 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(url)
     for index, (qid, value) in enumerate([('c.bit.set.001','0x16'),('c.mask','0x0B'),
-                                          ('c.toggle','0x04'),('c.flags','0x08')]):
+                                          ('c.toggle','0x04'),('c.flags','0x08'),
+        ('c.bits.clear','0xB2'),('c.bits.multiSet','0x25'),('c.bits.idempotent','0x93'),
+        ('c.bits.clearField','0xC5'),('c.bits.flip','0x2B'),('c.bits.diff','0x08'),
+        ('c.bits.high','0xA0'),('c.bits.any','0x02'),('c.bits.all','0x42'),('c.bits.zero','0x00')]):
         page.locator('select[aria-label="选题"]').select_option(qid)
         choice = page.locator('.choice').first
         choice.click()
@@ -45,7 +48,7 @@ with sync_playwright() as p:
     expect(page.locator('.save-state')).to_have_text('作答已保存')
     expect(page.locator('[aria-label="选题"]')).to_have_value('c.flags')
     page.get_by_role('button', name='复习', exact=True).click()
-    expect(page.locator('.reviewTabs')).to_contain_text('历史 4')
+    expect(page.locator('.reviewTabs')).to_contain_text('历史 14')
     assert not errors, errors
     browser.close()
-    print('four lessons, drafts, reloads, bit selection, review and history passed')
+    print('14 lessons, drafts, reloads, bit selection, review and history passed')

@@ -55,7 +55,7 @@ with sync_playwright() as p:
     tap('复位')
     expect(frames.first).to_contain_text('a = 3')
     tap('统计')
-    expect(page.locator('.totals dd')).to_have_text(['0 次','0 次','0 / 40'])
+    expect(page.locator('.totals dd')).to_have_text(['0 次','0 次','0 / 50'])
     tap('随手练')
     page.get_by_label('选题',exact=True).select_option('c.call.recDepth')
     page.locator('.choice').nth(1).tap()
