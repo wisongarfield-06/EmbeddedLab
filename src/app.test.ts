@@ -27,3 +27,17 @@ it('links each bit question to its own reloadable lesson',()=>{
 it('shows the low byte for set, mask, toggle and flag examples',()=>{
   expect(bitLessons.map(l=>combine(l.input,l.mask,l.op))).toEqual([22,11,4,8])
 })
+
+import { allLessons, cLessons } from './domain/cLessons'
+it('maps each verified practice question to one reloadable lesson',()=>{
+  expect(allLessons.map(l=>l.id).sort()).toEqual(questions.map(q=>q.id).sort())
+  for(const l of allLessons) expect(parseRoute('#/'+l.path)).toBe(l.path)
+  expect(parseRoute('#/learn/c/c.flags')).toBe('practice')
+})
+it('provides three complete steps and a source for every C guide',()=>{
+  for(const l of cLessons) {
+    expect(l.steps).toHaveLength(3)
+    expect(l.steps.flat().every(s=>s.trim().length>0)).toBe(true)
+    expect(l.q.sources[0].sections).toBeTruthy()
+  }
+})

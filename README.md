@@ -4,8 +4,14 @@
 
 ## 手机试用
 
-下载交付的 EmbeddedLab-EL-007.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
+下载交付的 EmbeddedLab-EL-008.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
 切换背景 → 学习路线 → 用掩码置位 → 刷新检查章节和背景 → 做一道练习 → 选 0x16 提交 → 动手验证 → 关闭 bit 2 应为 0x12 → 复位应为 0x16。
+
+## C 语言专题验收
+
+学习路线下展开「字符串与内存」，进入「重叠区域如何移动」，切换原始、暂存、写回，结果应为 AABC。返回对应练习，提交后查看原理，再次返回应保留作答。另有 4 个专题，配合原位运算知识页共覆盖 20 道题。切换推导步骤不计入学习记录。
+
+构建后运行 python scripts/check_c_lessons.py。可用 gcc -std=c11 -Wall -Wextra -pedantic scripts/check_examples.c -o check_examples 编译后运行示例断言，不执行未定义行为示例。
 
 ## 知识页验收
 
@@ -33,5 +39,5 @@
 
 ## 开发交接
 
-开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-007 本人验收通过，基于已验收 EL-006 的 bf0a1fe。合并由本人操作，不公开部署。
+开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-008 本人验收通过，基于已验收 EL-007 的 1aa7494。合并由本人操作，不公开部署。
 prototype/index.html 为 EL-002 独立原型。prototype/original.html 与 prototype/previous.html 保留旧版。原型测试使用 node scripts/logic.cjs 和 python scripts/check.py。

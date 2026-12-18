@@ -1,9 +1,10 @@
+import { allLessons } from '../domain/cLessons'
 import { useState } from 'react'
 import { bitLessons, combine, type BitLesson } from '../domain/bitLessons'
 import { go, practicePath } from '../navigation'
 
 export function PrincipleLink({id}:{id:string}) {
-  const lesson=bitLessons.find(item=>item.id===id)
+  const lesson=allLessons.find(item=>item.id===id)
   return lesson ? <button className="principle" onClick={()=>go(lesson.path)}>
     查看原理 · {lesson.title} ↗
   </button> : null

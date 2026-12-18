@@ -1,3 +1,5 @@
+import { cLessons } from '../domain/cLessons'
+import { CDirectory, CPage } from './CLesson'
 import { bitLessons } from '../domain/bitLessons'
 import { BitPage, TopicList } from './BitLesson'
 import { useState } from 'react'
@@ -18,7 +20,7 @@ export function Directory({ active }: { active?: number }) {
       className={active===i ? 'item on' : 'item'} aria-current={active===i ? 'step' : undefined}>
       <b>0{i+1}</b>{title}
     </button>)}
-    <TopicList/><p className="hint"><b>小提示</b>从右向左数，最低位是 bit 0。</p>
+    <TopicList/><CDirectory/><p className="hint"><b>小提示</b>从右向左数，最低位是 bit 0。</p>
   </aside>
 }
 
@@ -34,6 +36,8 @@ function Bits({ value, toggle }: { value:number, toggle?:(bit:number)=>void }) {
 }
 
 export function Learn({ route }: { route:Route }) {
+  const guide=cLessons.find(item=>item.path===route)
+  if(guide) return <CPage key={guide.id} lesson={guide}/>
   const topic=bitLessons.find(item=>item.path===route)
   if(topic) return <BitPage key={topic.id} lesson={topic}/>
   const i = chapters.indexOf(route)

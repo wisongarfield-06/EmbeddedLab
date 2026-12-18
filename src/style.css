@@ -229,3 +229,17 @@ nav .icon{height:17px;margin:0}
 @media(max-width:550px),(min-width:851px) and (max-width:955px){
 .positions{grid-template-columns:repeat(4,1fr)}
 }
+
+/* C knowledge guides */
+.topics+.cDirectory{border-top:1px solid #e2e8fa;margin-top:12px;padding-top:18px}
+.cDirectory summary{cursor:pointer;padding:13px 0;color:#284675;font-weight:600;min-height:46px}
+.cDirectory button{display:block;width:100%;text-align:left;color:#40567d;font-size:15px}
+.cDirectory [aria-current]{background:#eaf1ff;color:#174ab7}
+.cDirectory details+details{border-top:1px solid #edf0fa}
+.cPage code{background:#17254c;color:#e6f5ff;font:600 16px/1.6 var(--mono)}
+.walk{background:linear-gradient(135deg,#f1f6ff,#f4f1ff);border:1px solid #dee7ff;margin:16px 0;padding:16px;border-radius:18px}
+.segments{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e0e7f8;padding:4px;border-radius:16px;margin:14px 0}
+.segments button{padding:4px;color:#465984;font-size:15px}
+.segments [aria-pressed=true]{background:white;box-shadow:0 2px 6px #19337e20;color:#184bc8}
+.walk output{display:block;text-align:center;overflow-wrap:anywhere;padding:6px 0;color:#244fc3;white-space:pre-wrap}
+.walk p{margin:6px 0 0;min-height:3.4em}

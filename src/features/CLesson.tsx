@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import { cLessons, type CLesson } from '../domain/cLessons'
+import { go, practicePath } from '../navigation'
+
+const groups = [...new Set(cLessons.map(l=>l.q.group))]
+export function CDirectory({active}:{active?:CLesson}) {
+  return <div className="cDirectory">
+    <small>C 语言专题 · 16 道关联练习</small>
+    {groups.map(group=><details key={group} open={active?.q.group===group}>
+      <summary>{group}</summary>
+      {cLessons.filter(l=>l.q.group===group).map(l=>
+        <button key={l.id} aria-current={active===l?'page':undefined}
+          onClick={()=>go(l.path)}>{l.title}</button>)}
+    </details>)}
+  </div>
+}
+
+export function CPage({lesson}:{lesson:CLesson}) {
+  const {q,steps,title}=lesson
+  const [index,setIndex]=useState(0)
+  const [,value,explanation]=steps[index]
+  const source=q.sources[0]
+  return <><section className="bitPage cPage">
+    <div className="row"><label>{q.group}</label><small>{q.difficulty}</small></div>
+    <h1>{title}</h1>
+    <code>{q.expression}</code>
+    <div className="walk">
+      <div className="traceTitle"><b>分步推导</b><small>第 {index+1} / 3 步</small></div>
+      <div className="segments">{steps.map(([name],i)=>
+        <button key={name} aria-pressed={i===index} onClick={()=>setIndex(i)}>{name}</button>)}</div>
+      <div aria-live="polite" aria-atomic="true">
+        <output>{value}</output><p>{explanation}</p>
+      </div>
+    </div>
+    <button className="go" onClick={()=>go(practicePath(q.id))}>回到对应练习 →</button>
+    <div className="analysis"><details><summary>面试追问 · 先想一想</summary>
+      <p>{q.followUp}</p><details><summary>查看参考思路</summary><p>{q.followUpAnswer}</p></details>
+    </details></div>
+    <a target="_blank" rel="noreferrer" href={source.url}>{source.version} · {source.sections} ↗</a>
+  </section><aside><CDirectory active={lesson}/>
+    <p className="hint"><b>关联练习</b>{q.prompt}</p>
+    <button className="principle" onClick={()=>go('learn/1')}>返回学习路线 →</button>
+  </aside></>
+}

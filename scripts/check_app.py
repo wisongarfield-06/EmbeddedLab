@@ -21,7 +21,7 @@ def serve(route):
 
 def check(page, width, name):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, name)
-    assert page.evaluate('Array.from(document.querySelectorAll("button")).every(b=>b.offsetWidth>=44 && b.offsetHeight>=44)'), (width, name)
+    assert page.evaluate('Array.from(document.querySelectorAll("button")).filter(b=>b.getClientRects().length).every(b=>b.offsetWidth>=44 && b.offsetHeight>=44)'), (width, name)
     if capture:
         page.screenshot(path=Path(capture) / f'{name}-{width}.png', full_page=True)
 
