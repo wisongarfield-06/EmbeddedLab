@@ -484,7 +484,6 @@ nav .icon{height:17px;margin:0}
 .lockBar b{font:700 14px var(--mono)}
 .mutex .listing div{font-size:13px}
 
-.labLinks button:first-child{grid-column:1/-1}
 .semaphore .segments,.semInput{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
 .semGauge{display:flex;align-items:center;gap:7px;margin:18px 0}
 .semGauge output{margin-right:auto;font:700 26px var(--mono);color:white}
@@ -498,3 +497,15 @@ nav .icon{height:17px;margin:0}
 .semInput button+button{background:#e8edff;color:#2449ae}
 .semInput button:disabled{opacity:.5}
 .semaphore aside h2{margin-top:10px}
+
+.deadlock .segments button{font-size:14px}
+.lockPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 20px}
+.lockPair div{background:#e5edff;color:#1c408a;padding:10px;border-radius:16px;display:flex;align-items:center;justify-content:space-around;font-weight:600;font-size:14px}
+.lockPair div+div{background:#d6fff3;color:#096351}
+.lockPair b{font:700 23px/36px var(--mono)}
+.waitEdge{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff25;padding:12px 4px;font-size:14px}
+.waitEdge span{color:#ffe2a2}
+.deadlock .dispatch .row small{padding:4px 8px}
+.deadlock .dispatch .cycle{border-radius:8px;background:#ffdbe4;color:#8b1839}
+.deadlock .semCode{margin-top:5px}
+.deadlock .segments{margin-bottom:12px}

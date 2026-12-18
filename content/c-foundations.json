@@ -4724,5 +4724,488 @@
         "verifiedAt": "2026-12-18"
       }
     ]
+  },
+  {
+    "id": "c.dead.cycle",
+    "version": 1,
+    "type": "single",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.cycle"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "两项任务当前处于什么局面？",
+    "expression": "普通互斥锁模型。A 持 X 等 Y，B 持 Y 等 X，双方无限等待且无外部干预。",
+    "options": [
+      {
+        "id": "A",
+        "value": "普通轮转",
+        "reason": "双方均在等锁，无法执行。"
+      },
+      {
+        "id": "B",
+        "value": "死锁",
+        "reason": "双方均需要对方先释放锁。"
+      },
+      {
+        "id": "C",
+        "value": "正常完成",
+        "reason": "两把锁都还没有释放。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两项任务互等，均无法执行到释放锁的位置。",
+    "followUp": "提高 A 的优先级能解除吗？",
+    "followUpAnswer": "不能。A 在等锁，提升优先级不会释放 Y。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Deadlock",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=278",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.single",
+    "version": 1,
+    "type": "judge",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.single"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "这一刻已经形成了两任务死锁。",
+    "expression": "普通互斥锁模型。A 持 X，B 正在等 X。A 没有等待任何资源，可以继续执行。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "缺少 A 等待 B 这条依赖。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "A 可以继续并释放 X。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "A 能继续运行，B 等待一把锁本身不足以证明死锁。",
+    "followUp": "下一步怎样可能形成环？",
+    "followUpAnswer": "若 B 还持有 Y，A 再无限等待 Y，就可能形成环。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Deadlock",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=278",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.hold",
+    "version": 1,
+    "type": "single",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.hold"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "题目直接展示了哪个条件？",
+    "expression": "普通互斥锁模型。A 保留已取得的 X，同时等待 B 手中的 Y。",
+    "options": [
+      {
+        "id": "A",
+        "value": "持有并等待",
+        "reason": "已有一个资源，同时还在等待另一个。"
+      },
+      {
+        "id": "B",
+        "value": "已经形成循环等待",
+        "reason": "尚不知道 B 是否也在等待。"
+      },
+      {
+        "id": "C",
+        "value": "资源可共享",
+        "reason": "同一把互斥锁不能同时被两项任务持有。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "任务等待新资源时仍占有旧资源。",
+    "followUp": "如何破坏这一条件？",
+    "followUpAnswer": "可在申请额外资源前安全地释放已持资源，并重新检查状态。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "UIC Operating Systems · Deadlocks",
+        "version": "Ninth Edition notes",
+        "sections": "§7.2.1 Necessary Conditions",
+        "url": "https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.conditions",
+    "version": 1,
+    "type": "multi",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.conditions"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "另外两个必要条件是什么？",
+    "expression": "普通互斥锁模型。经典资源死锁模型已满足互斥、持有并等待。",
+    "options": [
+      {
+        "id": "A",
+        "value": "资源不可被强制剥夺",
+        "reason": "不允许直接夺走已分配资源。"
+      },
+      {
+        "id": "B",
+        "value": "任务优先级相同",
+        "reason": "死锁并不要求任务同级。"
+      },
+      {
+        "id": "C",
+        "value": "循环等待",
+        "reason": "等待依赖形成封闭的环。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "经典四条件为互斥、持有并等待、不可剥夺、循环等待。",
+    "followUp": "不可剥夺是否指 CPU 不能被抢占？",
+    "followUpAnswer": "这里指锁等资源，CPU 调度仍可抢占。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "UIC Operating Systems · Deadlocks",
+        "version": "Ninth Edition notes",
+        "sections": "§7.2.1 Necessary Conditions",
+        "url": "https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.order",
+    "version": 1,
+    "type": "single",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.order"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "哪种做法遵守规定？",
+    "expression": "普通互斥锁模型。所有任务都需要同时持有 X 和 Y，规定先取 X 再取 Y。",
+    "options": [
+      {
+        "id": "A",
+        "value": "A 先取 X，B 先取 Y",
+        "reason": "两个任务顺序相反。"
+      },
+      {
+        "id": "B",
+        "value": "A、B 都先取 Y",
+        "reason": "与题设规定相反。"
+      },
+      {
+        "id": "C",
+        "value": "A、B 都先取 X",
+        "reason": "遵守相同的全局顺序。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "统一按 X、Y 申请，排除了一个任务占 Y 等 X 的路径。",
+    "followUp": "所有任务都改为先 Y 后 X 可以吗？",
+    "followUpAnswer": "若统一修改全局规则并覆盖所有路径，也可避免本例的反向依赖。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Multithreaded Programming Guide",
+        "version": "Oracle 806-6867",
+        "sections": "§ Using Locking Hierarchies, Example 4–2",
+        "url": "https://docs.oracle.com/cd/E19683-01/806-6867/sync-ex-3/index.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.safe",
+    "version": 1,
+    "type": "multi",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.safe"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "此时哪些描述成立？",
+    "expression": "普通互斥锁模型。A 已持 X，B 按统一顺序先取 X 而阻塞，Y 空闲。",
+    "options": [
+      {
+        "id": "A",
+        "value": "A 可以申请 Y",
+        "reason": "Y 并未被 B 占有。"
+      },
+      {
+        "id": "B",
+        "value": "B 已持有 Y",
+        "reason": "B 尚未取得第一把锁。"
+      },
+      {
+        "id": "C",
+        "value": "B 仍可能需要等待",
+        "reason": "统一顺序不消除互斥竞争。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "统一顺序保留必要的互斥等待，同时避免本例的循环等待。",
+    "followUp": "A 完成后该怎样做？",
+    "followUpAnswer": "释放持有的锁，使 B 可以继续。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Multithreaded Programming Guide",
+        "version": "Oracle 806-6867",
+        "sections": "§ Using Locking Hierarchies, Example 4–2",
+        "url": "https://docs.oracle.com/cd/E19683-01/806-6867/sync-ex-3/index.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.timing",
+    "version": 1,
+    "type": "judge",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.timing"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "只要申请顺序相反，这次执行就一定发生死锁。",
+    "expression": "普通互斥锁模型。A 按 X、Y 取锁并全部释放后，B 才开始按 Y、X 取锁。",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "还需要实际的等待依赖成环。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "这次两项任务的持锁区间没有重叠。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "相反顺序带来风险，但本次执行没有形成等待环。",
+    "followUp": "一次运行成功能证明安全吗？",
+    "followUpAnswer": "不能，应检查其他交错顺序。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Multithreaded Programming Guide",
+        "version": "Oracle 806-6867",
+        "sections": "§ Using Locking Hierarchies, Example 4–2",
+        "url": "https://docs.oracle.com/cd/E19683-01/806-6867/sync-ex-3/index.html",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.timeout",
+    "version": 1,
+    "type": "single",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.timeout"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "B 此时持有哪些锁？",
+    "expression": "普通互斥锁模型。B 持 Y，等待 X 超时；尚未执行任何清理。",
+    "options": [
+      {
+        "id": "A",
+        "value": "只有 Y",
+        "reason": "获取 X 失败，原有 Y 仍在。"
+      },
+      {
+        "id": "B",
+        "value": "同时持有 X 和 Y",
+        "reason": "超时没有获得 X。"
+      },
+      {
+        "id": "C",
+        "value": "没有锁",
+        "reason": "等待超时不会自动归还 Y。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "等待 X 失败不改变原有 Y 的所有权。",
+    "followUp": "单次取锁超时能证明死锁吗？",
+    "followUpAnswer": "不能，正常的长时间争用也可能超时。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Deadlock",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=278",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.cleanup",
+    "version": 1,
+    "type": "multi",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.cleanup"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "哪些操作符合安全回退策略？",
+    "expression": "普通互斥锁模型。B 持 Y，等待 X 超时。本例允许放弃未完成的操作，A 正在等 Y。",
+    "options": [
+      {
+        "id": "A",
+        "value": "检查取锁失败并停止本轮操作",
+        "reason": "不能假定已经获得 X。"
+      },
+      {
+        "id": "B",
+        "value": "清理后主动释放 Y",
+        "reason": "打破 A 对 B 的等待。"
+      },
+      {
+        "id": "C",
+        "value": "由 B 强制释放 A 持有的 X",
+        "reason": "B 不是 X 的持有者。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "B 清理后释放 Y，使 A 有机会继续，稍后再按统一顺序重试。",
+    "followUp": "超时后立即无限重试有什么隐患？",
+    "followUpAnswer": "可能反复冲突，应设计重试条件和失败处理。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Deadlock",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=278",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.dead.self",
+    "version": 1,
+    "type": "single",
+    "group": "死锁",
+    "topicIds": [
+      "c.dead.self"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "互斥锁",
+      "阻塞与唤醒"
+    ],
+    "prompt": "这种情形会造成什么结果？",
+    "expression": "普通互斥锁模型。A 已持有非递归互斥锁 X，随后再次无限等待同一把 X，只有 A 能释放它。",
+    "options": [
+      {
+        "id": "A",
+        "value": "再次获取必然成功",
+        "reason": "普通非递归锁不允许这种重复获取。"
+      },
+      {
+        "id": "B",
+        "value": "A 自身死锁",
+        "reason": "A 在等待自己先释放锁。"
+      },
+      {
+        "id": "C",
+        "value": "自动释放第一次的锁",
+        "reason": "再次请求不会自动归还旧锁。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "A 因无限等待而无法执行释放操作，发生自身死锁。",
+    "followUp": "怎样避免重复获取？",
+    "followUpAnswer": "梳理调用关系，避免在持锁路径中再次获取同一非递归锁。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "Mastering the FreeRTOS Real Time Kernel",
+        "version": "Pre-release 161204",
+        "sections": "§7.3 Deadlock",
+        "url": "https://www.freertos.org/media/2018/161204_Mastering_the_FreeRTOS_Real_Time_Kernel-A_Hands-On_Tutorial_Guide.pdf#page=278",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
   }
 ]
