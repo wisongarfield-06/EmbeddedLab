@@ -1,16 +1,18 @@
+import { Lifetime } from './Lifetime'
 import { ShortCircuit } from './ShortCircuit'
 import { Walk } from './CLesson'
 import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, cBank, integerTopic, expressionTopic, filterBank, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, expressionTopic, scopeTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
+const shortcuts = [[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域']] as const
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
-  const guide=[integerTopic,expressionTopic].includes(q.group) && cLessons.find(l=>l.id===q.id)
+  const guide=[integerTopic,expressionTopic,scopeTopic].includes(q.group) && cLessons.find(l=>l.id===q.id)
   const source=q.sources[0]
   return <div className="analysis">
     <div id="feedback" role="status" className="result">
@@ -28,6 +30,7 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     </div>
     </>}
     {guide ? <Walk steps={guide.steps}/> : <p>{q.explanation}</p>}
+    {q.id==='c.scope.calls' && <Lifetime/>}
     {q.id==='c.expr.or' && <ShortCircuit/>}
     <details><summary>面试追问</summary>
       <p>{q.followUp}</p><details><summary>查看参考思路</summary><p>{q.followUpAnswer}</p></details>
@@ -80,13 +83,13 @@ export function Practice({route}:{route:Route}) {
   const next=pool[(index+1)%pool.length]
   return <><section className="quiz">
     <div className="segments scopeTabs" role="group" aria-label="练习范围">
-      <button aria-pressed={!cOnly} onClick={()=>filter('','',false)}>全部 {questions.length}</button>
-      <button aria-pressed={cOnly && topic!==integerTopic && topic!==expressionTopic} onClick={()=>filter('','',true)}>C 专项 {cBank.length}</button>
-      <button aria-pressed={topic===integerTopic} onClick={()=>filter(integerTopic,'',true)}>整型 {filterBank(true,integerTopic).length}</button>
-      <button aria-pressed={topic===expressionTopic} onClick={()=>filter(expressionTopic,'',true)}>表达式 {filterBank(true,expressionTopic).length}</button>
+      <button aria-pressed={!cOnly} onClick={()=>filter('','',false)}>全部 <span>{questions.length}</span></button>
+      <button aria-pressed={cOnly && !shortcuts.some(([group])=>group===topic)} onClick={()=>filter('','',true)}>C 专项 <span>{cBank.length}</span></button>
+      {shortcuts.map(([group,name])=><button key={group} aria-pressed={topic===group}
+        onClick={()=>filter(group,'',true)}>{name} <span>{filterBank(true,group).length}</span></button>)}
     </div>
     <div className="filters">
-      <select aria-label="知识点" value={topic} onChange={e=>filter(e.target.value,level,cOnly||[integerTopic,expressionTopic].includes(e.target.value))}>
+      <select aria-label="知识点" value={topic} onChange={e=>filter(e.target.value,level,cOnly||[integerTopic,expressionTopic,scopeTopic].includes(e.target.value))}>
         <option value="">全部主题</option>
         {groups.filter(g=>!cOnly||match(g,'').length).map(g=><option key={g} disabled={!match(g,level).length}>{g}</option>)}
       </select>

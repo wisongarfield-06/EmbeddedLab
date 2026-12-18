@@ -46,7 +46,8 @@ export function advance(round:Round, action:Action, item:Question=q):Round {
 
 export const integerTopic = '整型提升与转换'
 export const expressionTopic = '表达式求值'
-const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic])
+export const scopeTopic = '作用域与存储期'
+const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic,scopeTopic])
 export const cBank = questions.filter(q=>cGroups.has(q.group))
 export function filterBank(cOnly:boolean,topic='',level=''){
   return (cOnly?cBank:questions).filter(q=>

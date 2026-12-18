@@ -70,3 +70,7 @@ practice.ts 的 cGroups 定义 C 专项主分类，filterBank 将范围、主题
 ## EL-023 第 1 批
 
 表达式求值通过 expressionTopic 纳入 C 专项，原有「嵌入式表达式」两题仍使用原 ID 和分组。新题与整型题共用 Walk。首题答后挂载 ShortCircuit，切换缓存值和运算符时从 reads = 0 重新计算，独立于原题与历史记录。两个未定义行为示例只显示规则，不执行表达式。
+
+## EL-023 第 2 批
+
+scopeTopic 归入 C 专项。c.scope.calls 答后挂载 Lifetime，tickTrace 生成程序启动、两次执行声明后、自增后、返回后的七帧。静态 b 启动时已初始化，普通 b 每次返回后结束。切换模式保留所在时刻，复位回到启动状态。仅演示对象生命周期，不展示实际栈地址，不写答题记录。

@@ -6631,5 +6631,473 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.scope.calls",
+    "version": 1,
+    "type": "single",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.calls"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "两次调用之间"
+    ],
+    "prompt": "程序启动后连续调用 tick() 两次，依次返回什么？",
+    "expression": "int tick(void) {\n  int a = 0;\n  static int b = 0;\n  ++a; ++b;\n  return a + b;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "2、2",
+        "reason": "b 在第一次返回后仍然存在。"
+      },
+      {
+        "id": "B",
+        "value": "2、3",
+        "reason": "a 每次从 0 开始，b 从上一次的值继续。"
+      },
+      {
+        "id": "C",
+        "value": "2、4",
+        "reason": "第二次调用会创建新的 a。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "第一次执行完两条声明，a 和 b 都是 0。第一次返回 2，a 的生命周期结束，b 保留 1。新的 a 从 0 开始，两个变量分别自增后相加得到 3。",
+    "followUp": "把 b 的 static 去掉，两次返回值会怎样？",
+    "followUpAnswer": "两次都是 2。每次调用都创建新的 a 和 b，并各自从 0 开始。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶3、¶5–6，§6.8 ¶3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.shadow",
+    "version": 1,
+    "type": "single",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.shadow"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同名变量遮蔽"
+    ],
+    "prompt": "下列函数返回多少？",
+    "expression": "int read_x(void) {\n  int x = 8;\n  { int x = 2; x += 3; }\n  return x;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "2",
+        "reason": "内层 x 的初值不影响外层。"
+      },
+      {
+        "id": "B",
+        "value": "5",
+        "reason": "这是内层 x 离开块前的值。"
+      },
+      {
+        "id": "C",
+        "value": "8",
+        "reason": "返回时名字 x 再次指代外层对象。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "外层对象先建立。内层同名声明遮蔽了外层名字。离开内层块后，外层名字重新可见。",
+    "followUp": "若内层改为 { x = 2; x += 3; } 呢？",
+    "followUpAnswer": "没有新声明，两次赋值都作用于外层对象，返回 5。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.1 ¶2、¶4、¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=54",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.alias",
+    "version": 1,
+    "type": "multi",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.alias"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "遮蔽期间的指针"
+    ],
+    "prompt": "在函数体内执行，哪些说法正确？",
+    "expression": "int x = 4;\nint *p = &x;\n{ int x = 9; ++*p; }\nint y = x;",
+    "options": [
+      {
+        "id": "A",
+        "value": "内层的 x 仍为 9",
+        "reason": "p 指向外层对象。"
+      },
+      {
+        "id": "B",
+        "value": "遮蔽使 p 失效",
+        "reason": "进入内层块没有结束外层对象的生命周期。"
+      },
+      {
+        "id": "C",
+        "value": "y 等于 5",
+        "reason": "解引用 p 更新了外层对象。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "在进入内层块前保存地址。新声明影响名字查找，不改变 p 指向的对象。离开内层后，读到已更新的外层值。",
+    "followUp": "如何区分名字不可见和对象失效？",
+    "followUpAnswer": "遮蔽期间仍可经有效指针访问外层对象。生命周期结束后不能再经原指针访问该对象。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.1 ¶2、§6.2.4 ¶2、¶6、§6.5.3.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.file",
+    "version": 1,
+    "type": "judge",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.file"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "形参与文件作用域"
+    ],
+    "prompt": "调用 set(9) 后，文件作用域的 mode 变为 10。",
+    "expression": "int mode = 3;\nvoid set(int mode) {\n  ++mode;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "同名不代表同一个对象。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "自增的是形参，文件作用域的 mode 仍为 3。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "先定义文件作用域对象。函数体中的形参名遮蔽了文件作用域的名字。函数返回时形参对象消失，外部对象没有被修改。",
+    "followUp": "仅把形参名改为 input，函数体保留 ++mode 呢？",
+    "followUpAnswer": "此时函数体中的 mode 指代文件作用域对象，调用一次后其值为 4。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.1 ¶2、¶4，§6.5.2.2 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=54",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.zero",
+    "version": 1,
+    "type": "multi",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.zero"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "未显式初始化的局部量"
+    ],
+    "prompt": "刚执行完这两条声明，哪些说法成立？",
+    "expression": "void sample(void) {\n  int a;\n  static int b;\n  /* 此处尚未赋值 */\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "a 和 b 都保证为 0",
+        "reason": "自动对象 a 没有这样的保证。"
+      },
+      {
+        "id": "B",
+        "value": "a 的值不确定",
+        "reason": "它具有自动存储期且没有初始化。"
+      },
+      {
+        "id": "C",
+        "value": "b 初始化为 0",
+        "reason": "静态存储期的 int 在没有显式初始化时按零初始化。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "声明位置相近，但存储期不同。未显式初始化的自动对象值不确定。未显式初始化的静态存储期整数初始化为零。",
+    "followUp": "能直接读取这里的 a 来判断它是否为零吗？",
+    "followUpAnswer": "不能。这里 a 未初始化、未取地址，直接读取它的值会导致未定义行为，应先赋值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.9 ¶10、§6.3.2.1 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=158",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.point",
+    "version": 1,
+    "type": "single",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.point"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "名字从哪里开始生效"
+    ],
+    "prompt": "在函数体中执行，before 与 after 分别是多少？",
+    "expression": "int x = 7, before, after;\n{\n  before = x;\n  int x = 2;\n  after = x;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "7 和 2",
+        "reason": "两次读取分处内层声明前后。"
+      },
+      {
+        "id": "B",
+        "value": "2 和 2",
+        "reason": "内层声明不会追溯到块开头。"
+      },
+      {
+        "id": "C",
+        "value": "7 和 7",
+        "reason": "内层声明之后，x 指代新对象。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "第一次读取时，内层名字还不在作用域内。内层标识符的作用域从其声明符结束后开始。第二次读取时内层名字已遮蔽外层。",
+    "followUp": "把内层声明改为 int x = x，右侧指哪个对象？",
+    "followUpAnswer": "右侧已指向新的内层 x，不能用这种写法取得外层的 7。应先用不同名字保存外层值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.1 ¶2、¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=54",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.loop",
+    "version": 1,
+    "type": "judge",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.loop"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "循环变量的边界"
+    ],
+    "prompt": "循环结束后，最后一行读到的 i 是 2。",
+    "expression": "int i = 8;\nfor (int i = 0; i < 2; ++i) { }\nint result = i;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "循环控制变量不会延伸到下一条语句。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "循环结束后重新使用外层 i，因此结果为 8。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "进入循环前已有同名对象。循环声明的 i 在循环中遮蔽外层 i。离开循环后，内层标识符的作用域已结束。",
+    "followUp": "删掉外层 int i = 8 且没有其他 i 声明，会怎样？",
+    "followUpAnswer": "最后一行使用了未声明的标识符，需要诊断，不能认为它会自动读到循环终值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.5 ¶5、§6.8.5.3 ¶1、§6.2.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=168",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.reenter",
+    "version": 1,
+    "type": "single",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.reenter"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "循环体重复进入"
+    ],
+    "prompt": "程序第一次调用 run() 返回多少？",
+    "expression": "int run(void) {\n  int sum = 0;\n  for (int i=0; i<3; ++i) {\n    int n = 0;\n    sum += ++n;\n  }\n  return sum;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "sum 的声明在循环体之外。"
+      },
+      {
+        "id": "B",
+        "value": "6",
+        "reason": "n 不会从上一轮保留数值。"
+      },
+      {
+        "id": "C",
+        "value": "3",
+        "reason": "每轮都加 1，一共三轮。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "累加器在循环之前初始化一次。每次进入循环体都创建新的自动对象 n。每次前缀自增得到 1。",
+    "followUp": "若 n 改成 static int n = 0，前两次调用分别返回多少？",
+    "followUpAnswer": "第一次累加 1、2、3 得到 6。第二次 sum 重新为零，n 延续到 4、5、6，得到 15。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶3、¶6，§6.8 ¶3，§6.8.5 ¶5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.recursion",
+    "version": 1,
+    "type": "multi",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.recursion"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "递归中的独立对象"
+    ],
+    "prompt": "执行 f(2) 到最深一层、尚未返回时，哪些说法成立？",
+    "expression": "int f(int n) {\n  int saved = n;\n  static int visits;\n  ++visits;\n  if (n > 0) f(n - 1);\n  return saved;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "有三个存活的 saved 对象",
+        "reason": "每次递归进入都会建立新实例。"
+      },
+      {
+        "id": "B",
+        "value": "三层共用一个 visits",
+        "reason": "静态对象在整个执行期间存在。"
+      },
+      {
+        "id": "C",
+        "value": "调用内层会结束外层 saved 的生命周期",
+        "reason": "调用暂停外层执行，未离开外层块。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "共有三次尚未返回的调用。每层有独立的自动对象。局部静态对象由各层共享。",
+    "followUp": "最外层返回多少？必须有三个物理栈槽吗？",
+    "followUpAnswer": "最外层返回 2。这里描述 C 抽象机中的对象，优化后不要求对应三个物理栈槽。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶3、¶6，§5.1.2.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.scope.staticptr",
+    "version": 1,
+    "type": "judge",
+    "group": "作用域与存储期",
+    "topicIds": [
+      "c.scope.staticptr"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "返回静态对象地址"
+    ],
+    "prompt": "函数返回后，调用者仍可通过返回的指针读写这个对象。",
+    "expression": "int *slot(void) {\n  static int value = 7;\n  return &value;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "对象在函数返回后仍然存在。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "局部名字不可见不等于对象已销毁。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "调用者不能直接用这个局部名字。函数返回不结束对象生命周期。返回的是仍然存活且可修改的对象地址。",
+    "followUp": "两次调用得到的指针会指向两份独立数据吗？",
+    "followUpAnswer": "不会，两次指向同一个静态对象。经其中一个指针写入后，另一个指针也能读到新值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2–3、§6.2.1、§6.5.3.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
