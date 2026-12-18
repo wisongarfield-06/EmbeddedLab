@@ -153,3 +153,25 @@ nav button,.choice,.item,.actions,header{gap:0}
 .analysis details{border-top:1px solid #e3e9f5}
 .analysis summary{cursor:pointer;line-height:46px;color:#254da5;font-weight:600}
 .analysis a{display:block;padding:10px 0}
+.filters,.pick{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:8px}
+.pick{grid-template-columns:44px minmax(0,1fr) 44px;margin-bottom:16px}
+.quiz select,.pick button{line-height:1.4;font-family:inherit;font-weight:600;color:#254997;border:0;border-radius:12px;min-height:44px;background:#edf3ff;min-width:0;padding:0 9px;cursor:pointer}
+.quiz select{font-size:14px}
+.pick button{padding:0;font-size:24px}
+.pick button:disabled{color:#99a5bf;cursor:default}
+.pick select{background:#f4f6fa;color:#283f66;text-align:center}
+.quiz code{white-space:pre-wrap;overflow-wrap:anywhere}
+.quiz .choice{font-family:inherit;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.choice em{flex:none}
+.choice em:not(:empty){padding-left:6px}
+.actions .next{background:#275fe3;color:white;flex:1}
+.actions .go+.next{background:#eaf1ff;color:#2557b7;margin-left:8px}
+.analysis .result div{margin-top:5px}
+@media(max-width:550px){
+.quiz{padding:15px}
+.quiz h1{font-size:19px}
+.quiz code{font-size:15px}
+.actions .go+.next{flex-basis:100%;margin:8px 0 0}
+.quiz .row small{font-size:12px}
+.quiz .row label{font-size:13px;padding:5px 8px}
+}

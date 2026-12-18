@@ -1,10 +1,21 @@
 import question from '../../content/bit-set.json'
+import additions from '../../content/c-foundations.json'
 
-export const q = question
-export const key = q.id + '@' + q.version
-if (q.reviewStatus !== 'verified' || q.type !== 'single' || q.correctIds.length !== 1 ||
-    !q.options.some(o=>o.id===q.correctIds[0]) || !q.sources.length) {
-  throw new Error('题目未通过单选题准入检查')
+export const q = {...question,group:'位运算'}
+export type Question = typeof q
+export const questions = [q,...additions]
+export const questionKey = (item:Question)=>item.id+'@'+item.version
+export const key = questionKey(q)
+const ids = new Set<string>()
+for (const item of questions) {
+  const answers = new Set(item.correctIds)
+  const choices = new Set(item.options.map(option=>option.id))
+  if (ids.has(item.id) || item.reviewStatus!=='verified' || !item.sources.length ||
+      !['single','multi','judge'].includes(item.type) || !answers.size ||
+      answers.size!==item.correctIds.length || (item.type==='multi' ? answers.size<2 : answers.size!==1) ||
+      choices.size!==item.options.length || item.options.some(o=>!(/^[A-Z]$/.test(o.id)) || !o.reason) ||
+      item.correctIds.some(id=>!choices.has(id))) throw Error('题目校验失败 '+item.id)
+  ids.add(item.id)
 }
 
 export type Attempt = {
@@ -14,17 +25,21 @@ export type Round = { number:number, selected:string, result?:Attempt }
 export const initial:Round = {number:1,selected:''}
 export type Action = {type:'pick', id:string} | {type:'submit', time:number} | {type:'retry'}
 
-export function advance(round:Round, action:Action):Round {
+export function advance(round:Round, action:Action, item:Question=q):Round {
   if (action.type==='retry') {
     return {number:round.number+(round.result ? 1 : 0),selected:''}
   }
   if (round.result) return round
   if (action.type==='pick') {
-    return q.options.some(o=>o.id===action.id) ? {...round,selected:action.id} : round
+    if (!item.options.some(o=>o.id===action.id)) return round
+    // Sorted single-letter IDs preserve the EL-004 draft format.
+    const selected = item.type!=='multi' ? action.id : round.selected.includes(action.id)
+      ? round.selected.replace(action.id,'') : [...round.selected,action.id].sort().join('')
+    return {...round,selected}
   }
   if (!round.selected) return round
   return {...round,result:{
-    id:key+':'+round.number,questionId:q.id,version:q.version,
-    selectedIds:[round.selected],correct:q.correctIds.includes(round.selected),time:action.time
+    id:questionKey(item)+':'+round.number,questionId:item.id,version:item.version,
+    selectedIds:[...round.selected],correct:[...item.correctIds].sort().join('')===round.selected,time:action.time
   }}
 }

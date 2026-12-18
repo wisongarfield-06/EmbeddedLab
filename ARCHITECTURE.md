@@ -12,3 +12,7 @@ content/bit-set.json 保存已核实的单选题。src/domain/practice.ts 负责
 - content 放 Markdown 知识页及 JSON 题库。Question 包含 id、version、topicIds、type、options、correctIds、explanation、sources、reviewStatus。题目修订保留旧版本引用。
 - IndexedDB 保存 Attempt(id, questionId, version, selectedIds, correct, time)、草稿、收藏、笔记及进度。一次提交单事务写入，统计从记录派生。导入先校验 schemaVersion、引用及重复 ID，预览后确认，失败保持原库。导出不含凭据。
 - 区分离线原型和正式构建。正式版同源静态资源，缓存应用与题库后断网刷新验证，不依赖 CDN。不承诺双击 Vite 构建目录即可运行。
+
+## EL-005 题库
+
+content/c-foundations.json 新增 19 题，与原题合并。首题保留 #/practice，其余题使用 #/practice/题目ID。每道题按 ID 和版本隔离状态，共用原数据库。草稿采用排序后的单字母选项编号字符串，已提交记录仍为 selectedIds 数组。筛选仅在当前练习页内有效。

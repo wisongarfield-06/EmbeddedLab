@@ -8,7 +8,7 @@ import robot from './robot.svg'
 import './style.css'
 
 const pages = [
-  ['practice','随手练','C 语言 / 位运算','点亮一个 bit','先猜结果，再动手验证。','M13 2L4 14H11L10 22L20 9H13Z'],
+  ['practice','随手练','C 语言 / 20 道练习','每天练一点 C','先想一想，再看解析。','M13 2L4 14H11L10 22L20 9H13Z'],
   ['learn/1','学习路线','学习路线 / 第一章','读懂每一位','从二进制到掩码置位。','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],
   ['lab','位实验','位实验 / 8 BIT','试一试按位或','拨动开关，观察结果。','M9 3H15M10 3V10L4 19Q3 21 6 21H18Q21 21 20 19L14 10V3M8 14H16']
 ] as const
@@ -52,8 +52,12 @@ function ThemePicker() {
 
 function App() {
   const [route,setRoute] = useState<Route>(readRoute)
-  const active = route==='practice'?0:route==='lab'?2:1
+  const active = route.startsWith('practice')?0:route==='lab'?2:1
   const [,title,tag,heading,sub] = pages[active]
+  const currentPractice = useRef<Route>('practice')
+  useEffect(()=>{
+    if(active===0) currentPractice.current=route
+  },[route,active])
   useEffect(()=>{
     const onChange=()=>setRoute(readRoute())
     window.addEventListener('hashchange',onChange)
@@ -68,7 +72,7 @@ function App() {
     <header>
       <div className="brand"><strong><i>&gt;_</i> EmbeddedLab</strong><ThemePicker/></div>
       <nav aria-label="主导航">{pages.map(([path,name,,,,icon],i)=>
-        <button key={path} aria-pressed={active===i} onClick={()=>go(path)}>
+        <button key={path} aria-pressed={active===i} onClick={()=>go(i===0?currentPractice.current:path)}>
           <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none"
             strokeLinejoin="round" strokeLinecap="round" strokeWidth="2"><path d={icon}/></svg>{name}
         </button>)}</nav>
@@ -76,7 +80,7 @@ function App() {
     <main tabIndex={-1}>
       <div className="intro"><div><span className="stamp">{tag}</span><b>{heading}</b><p>{sub}</p></div>
       <img className="art" src={robot} alt=""/></div>
-      <div className="grid">{active===0?<Practice/>:active===1?<Learn route={route}/>:<Lab/>}</div>
+      <div className="grid">{active===0?<Practice route={route}/>:active===1?<Learn route={route}/>:<Lab/>}</div>
     </main>
     <footer>点击顶部 ↻ 切换背景 · 作答记录仅存本机</footer>
   </>

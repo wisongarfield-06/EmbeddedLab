@@ -1,4 +1,7 @@
-export const routes = ['practice', 'learn/1', 'learn/2', 'learn/3', 'lab'] as const
+import { questions } from './domain/practice'
+
+export const practicePath = (id:string) => id===questions[0].id ? 'practice' as const : `practice/${id}` as const
+export const routes = [...questions.map(item=>practicePath(item.id)), 'learn/1', 'learn/2', 'learn/3', 'lab'] as const
 export type Route = typeof routes[number]
 
 export function parseRoute(hash: string): Route {

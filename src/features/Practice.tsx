@@ -1,16 +1,18 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { q } from '../domain/practice'
-import { dispatch, loadRound, snapshot, subscribe } from '../practiceStore'
-import { go } from '../navigation'
+import { questions, type Question } from '../domain/practice'
+import { practiceStore } from '../practiceStore'
+import { go, practicePath, type Route } from '../navigation'
 import { Directory } from './Lessons'
 
-function Explanation({selected,correct}:{selected:string,correct:boolean}) {
+function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
   const source=q.sources[0]
   return <div className="analysis">
     <div id="feedback" role="status" className="result">
-      <b>{correct?'答对了！':'再看一下变化的位。'}</b>
-      {q.options.find(o=>o.id===selected)?.reason}
+      <b>{correct?'答对了！':'正确答案为 '+q.correctIds.join('、')+'。'}</b>
+      {q.options.filter(o=>selected.includes(o.id)||q.correctIds.includes(o.id)).map(o=>
+        <div key={o.id}>{o.id} · {o.reason}</div>)}
     </div>
+    {q===questions[0] && <>
     <h2>逐位看结果</h2>
     <div className="binary" aria-label="只展示低八位，从右数第三格为 bit 2">
       {['00010010','00000100','00010110'].map((row,i)=>
@@ -18,9 +20,13 @@ function Explanation({selected,correct}:{selected:string,correct:boolean}) {
           {Array.from(row,(digit,j)=><b key={j} className={j===5?'target':''}>{digit}</b>)}
           <strong>{['0x12','0x04','0x16'][i]}</strong></div>)}
     </div>
+    </>}
     <p>{q.explanation}</p>
-    <details><summary>面试追问 · 重复置位</summary>
+    <details><summary>面试追问</summary>
       <p>{q.followUp}</p><p>{q.followUpAnswer}</p>
+    </details>
+    <details><summary>逐项解析</summary>
+      {q.options.map(o=><p key={o.id}>{o.id} · {o.value}　{o.reason}</p>)}
     </details>
     <details><summary>依据与前置知识</summary>
       <p>前置知识 · {q.prerequisites.join('、')}</p>
@@ -30,39 +36,86 @@ function Explanation({selected,correct}:{selected:string,correct:boolean}) {
   </div>
 }
 
-export function Practice() {
+const kinds:Record<string,string> = {single:'单选',multi:'多选',judge:'判断'}
+const groups = [...new Set(questions.map(item=>item.group))]
+
+export function Practice({route}:{route:Route}) {
+  const q = questions.find(item=>practicePath(item.id)===route) ?? questions[0]
+  const [topic,setTopic] = useState('')
+  const [level,setLevel] = useState('')
+  const match = (group:string,difficulty:string) => questions.filter(item=>
+    (!group || item.group===group) && (!difficulty || item.difficulty===difficulty))
+  const list = match(topic,level)
+  const pool = list.includes(q) ? list : questions
+  const index = pool.indexOf(q)
+  useEffect(()=>{
+    if(!list.includes(q)){setTopic(''); setLevel('')}
+  },[q])
+  function filter(group:string,difficulty:string) {
+    const first=match(group,difficulty)[0]
+    if(!first) return
+    setTopic(group)
+    setLevel(difficulty)
+    go(practicePath(first.id))
+  }
+  const next=pool[(index+1)%pool.length]
+  return <><section className="quiz">
+    <div className="filters">
+      <select aria-label="知识点" value={topic} onChange={e=>filter(e.target.value,level)}>
+        <option value="">全部主题</option>
+        {groups.map(g=><option key={g} disabled={!match(g,level).length}>{g}</option>)}
+      </select>
+      <select aria-label="难度" value={level} onChange={e=>filter(topic,e.target.value)}>
+        <option value="">全部难度</option>
+        {['入门','进阶'].map(d=><option key={d} disabled={!match(topic,d).length}>{d}</option>)}
+      </select>
+    </div>
+    <div className="pick">
+      <button aria-label="上一题" disabled={index===0} onClick={()=>go(practicePath(pool[index-1].id))}>‹</button>
+      <select aria-label="选题" value={q.id} onChange={e=>go(practicePath(e.target.value))}>
+        {pool.map((item,i)=><option key={item.id} value={item.id}>{i+1} / {pool.length}　{item===questions[0]?'按位置位':item.prerequisites[0]}</option>)}
+      </select>
+      <button aria-label="下一题" disabled={index===pool.length-1} onClick={()=>go(practicePath(next.id))}>›</button>
+    </div>
+    <Card key={q.id} q={q} next={next} last={index===pool.length-1}/>
+  </section><Directory/></>
+}
+
+function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
+  const {dispatch, loadRound, snapshot, subscribe}=practiceStore(q)
   const {round,status}=useSyncExternalStore(subscribe,snapshot)
   const [empty,warn]=useState(false)
-  useEffect(loadRound,[])
+  useEffect(loadRound,[loadRound])
   const {result,selected}=round
   const message = {
     loading:'正在读取练习…', saving:'保存中…', memory:'仅本次有效，无法保存到本机',
     conflict:'另一页面已更新，已载入最新作答',
     saved:result?'作答已保存':selected?'草稿已保存':''
   }[status]
-  return <><section className="quiz">
-    <div className="row"><label>单选练习 · 第 {round.number} 次</label><small>{q.difficulty} · 位运算</small></div>
-    <h1>{q.prompt.split('，')[0]}，<span style={{whiteSpace:'nowrap'}}>{q.prompt.split('，')[1]}</span></h1>
+  return <>
+    <div className="row"><label>{kinds[q.type]} · 第 {round.number} 次</label><small>{q.difficulty} · {q.group}</small></div>
+    <h1>{q.prompt}</h1>
     <code>{q.expression.split(/(\||<<|1u)/).map((part,i)=>part==='1u'?<i key={i}>{part}</i>:
       part==='|'||part==='<<'?<b key={i}>{part}</b>:part)}</code>
     <div className="answers">
       {q.options.map(({id,value})=>{
-        const checked = selected===id
+        const checked = selected.includes(id)
         const state = result ? (q.correctIds.includes(id)?'correct':checked?'wrong':'') : checked?'on':''
         return <button key={id} disabled={!!result||status==='loading'} className={'choice '+state}
           aria-pressed={checked} onClick={()=>{dispatch({type:'pick',id});warn(false)}}>
-          <span>{id}</span>{value}<em>{({correct:'正确答案',wrong:'选错了',on:'已选','':''})[state]}</em>
+          <span>{id}</span>{value}<em>{({correct:checked?'正确':q.type==='multi'?'漏选':'正确答案',wrong:'错选',on:'已选','':''})[state]}</em>
         </button>
       })}
       <div className={'save-state '+status} role="status">{message}</div>
-      {result ? <Explanation selected={selected} correct={result.correct}/> :
+      {result ? <Explanation q={q} selected={selected} correct={result.correct}/> :
         <div id="feedback" role="status">{empty?'请先选择一个答案。':selected?'已选 '+selected+'，提交前可以改选。':'选择一项，再提交答案。'}</div>}
       <div className="actions">
         <button disabled={status==='loading'} onClick={()=>{dispatch({type:'retry'});warn(false)}}>重新练习</button>
-        {result ? <button key="verify" className="go" onClick={()=>go('lab')}>动手验证 →</button>
-          : <button key="submit" disabled={status==='loading'} className="go"
+        {result && q===questions[0] && <button key="verify" className="go" onClick={()=>go('lab')}>动手验证 →</button>}
+        {result && next!==q && <button className="next" onClick={()=>go(practicePath(next.id))}>{last?'回到首题':'下一题 →'}</button>}
+        {!result && <button key="submit" disabled={status==='loading'} className="go"
             onClick={()=>selected?dispatch({type:'submit',time:Date.now()}):warn(true)}>提交答案 →</button>}
       </div>
     </div>
-  </section><Directory/></>
+  </>
 }

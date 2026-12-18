@@ -1,0 +1,894 @@
+[
+  {
+    "id": "c.mask",
+    "version": 1,
+    "type": "single",
+    "group": "位运算",
+    "topicIds": [
+      "c.mask"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "低四位"
+    ],
+    "prompt": "取出状态字的低四位，结果是多少？",
+    "expression": "0xABu & 0x0Fu",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x0B",
+        "reason": "低四位 1011 被保留。"
+      },
+      {
+        "id": "B",
+        "value": "0xA0",
+        "reason": "这是保留高四位的结果。"
+      },
+      {
+        "id": "C",
+        "value": "0xAF",
+        "reason": "这是按位或的结果。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "掩码为 1 的位置保留原位，为 0 的位置清零。",
+    "followUp": "如何只保留低字节的高四位？",
+    "followUpAnswer": "与 0xF0u 做按位与。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.toggle",
+    "version": 1,
+    "type": "single",
+    "group": "位运算",
+    "topicIds": [
+      "c.toggle"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "异或"
+    ],
+    "prompt": "指示灯状态的最低位翻转后是多少？",
+    "expression": "0x05u ^ 0x01u",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x06",
+        "reason": "这是加 1 的结果。"
+      },
+      {
+        "id": "B",
+        "value": "0x05",
+        "reason": "最低位本来为 1，要翻转为 0。"
+      },
+      {
+        "id": "C",
+        "value": "0x04",
+        "reason": "0101 的最低位翻转后为 0100。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "异或掩码中为 1 的位被翻转，其他位保留。",
+    "followUp": "连续翻转两次呢？",
+    "followUpAnswer": "两次翻转相互抵消。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.11",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.flags",
+    "version": 1,
+    "type": "multi",
+    "group": "位运算",
+    "topicIds": [
+      "c.flags"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "掩码"
+    ],
+    "prompt": "哪些掩码与 flags 按位与后非零？",
+    "expression": "unsigned flags = 0x0Au;",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x02u",
+        "reason": "命中 bit 1。"
+      },
+      {
+        "id": "B",
+        "value": "0x04u",
+        "reason": "bit 2 是 0。"
+      },
+      {
+        "id": "C",
+        "value": "0x08u",
+        "reason": "命中 bit 3。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "0x0A 的低四位是 1010，从右往左编号从 0 开始。",
+    "followUp": "非零是否意味着掩码中所有位都命中？",
+    "followUpAnswer": "不一定。全部命中需检查 (flags & mask) == mask。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.index",
+    "version": 1,
+    "type": "single",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.index"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "下标"
+    ],
+    "prompt": "第三个采样值是多少？",
+    "expression": "int a[] = {8, 13, 21};\na[2]",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "这是 a[0]。"
+      },
+      {
+        "id": "B",
+        "value": "13",
+        "reason": "这是 a[1]。"
+      },
+      {
+        "id": "C",
+        "value": "21",
+        "reason": "下标 2 对应第三个元素。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "数组下标从 0 开始。",
+    "followUp": "如何用指针表达式读取它？",
+    "followUpAnswer": "使用 *(a + 2)。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.offset",
+    "version": 1,
+    "type": "multi",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.offset"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "指针加法"
+    ],
+    "prompt": "哪些表达式读取的值为 9？",
+    "expression": "int a[] = {3, 6, 9};\nint *p = a + 1;",
+    "options": [
+      {
+        "id": "A",
+        "value": "*p",
+        "reason": "p 指向 6。"
+      },
+      {
+        "id": "B",
+        "value": "p[1]",
+        "reason": "相对 p 前进一个元素。"
+      },
+      {
+        "id": "C",
+        "value": "*(a + 2)",
+        "reason": "从首元素前进两格。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "下标操作等价于指针加法后解引用。",
+    "followUp": "p[-1] 可以读取吗？",
+    "followUpAnswer": "可以，指向同一数组的 a[0]。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、6.5.6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.distance",
+    "version": 1,
+    "type": "single",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.distance"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "指针差"
+    ],
+    "prompt": "两个采样位置之间相差多少个元素？",
+    "expression": "int a[8];\n&a[6] - &a[2]",
+    "options": [
+      {
+        "id": "A",
+        "value": "2",
+        "reason": "这是起始下标。"
+      },
+      {
+        "id": "B",
+        "value": "4",
+        "reason": "下标差为 6 减 2。"
+      },
+      {
+        "id": "C",
+        "value": "16",
+        "reason": "指针相减不按字节计。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "同一数组内的指针相减得到元素间距。",
+    "followUp": "结果是什么类型？",
+    "followUpAnswer": "ptrdiff_t，可在 stddef.h 中找到。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.length",
+    "version": 1,
+    "type": "judge",
+    "group": "指针与数组",
+    "topicIds": [
+      "c.length"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组大小"
+    ],
+    "prompt": "以下表达式的值一定是 5。",
+    "expression": "int a[5];\nsizeof a / sizeof a[0]",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "整个数组大小除以单个元素大小等于元素个数。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "元素的字节数会在相除时抵消。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "这里的 a 是数组对象，sizeof 不会让它转换为指针。",
+    "followUp": "函数形参 int a[5] 也能这样算吗？",
+    "followUpAnswer": "不能，数组形参会被调整成指针。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.4、6.7.6.3 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=108",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.nul",
+    "version": 1,
+    "type": "single",
+    "group": "字符串与内存",
+    "topicIds": [
+      "c.nul"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "字符串终止符"
+    ],
+    "prompt": "这个字符串的长度是多少？",
+    "expression": "strlen(\"SPI\")",
+    "options": [
+      {
+        "id": "A",
+        "value": "2",
+        "reason": "从零开始的是下标，长度要计数。"
+      },
+      {
+        "id": "B",
+        "value": "3",
+        "reason": "有三个非空字符。"
+      },
+      {
+        "id": "C",
+        "value": "4",
+        "reason": "末尾空字符不计入 strlen。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "strlen 数到首个空字符为止。",
+    "followUp": "sizeof \"SPI\" 是多少？",
+    "followUpAnswer": "4，包含末尾空字符。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.6.3、6.4.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=390",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.embedded",
+    "version": 1,
+    "type": "multi",
+    "group": "字符串与内存",
+    "topicIds": [
+      "c.embedded"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "内嵌空字符"
+    ],
+    "prompt": "哪些说法成立？",
+    "expression": "char s[] = \"A\\0B\";",
+    "options": [
+      {
+        "id": "A",
+        "value": "strlen(s) 为 1",
+        "reason": "第一个空字符紧跟 A。"
+      },
+      {
+        "id": "B",
+        "value": "sizeof s 为 3",
+        "reason": "还需计入自动追加的末尾空字符。"
+      },
+      {
+        "id": "C",
+        "value": "s[2] 是 'B'",
+        "reason": "首个空字符不会截断数组初始化。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "四个元素依次为 A、空字符、B、空字符。",
+    "followUp": "串口二进制数据适合用 strlen 求长度吗？",
+    "followUpAnswer": "不适合，数据可能含零字节或没有终止符，应传入实际长度。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.4.5、6.7.9 ¶14、7.24.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=89",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.move",
+    "version": 1,
+    "type": "single",
+    "group": "字符串与内存",
+    "topicIds": [
+      "c.move"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "重叠拷贝"
+    ],
+    "prompt": "滑动缓冲区后，字符串是什么？",
+    "expression": "char s[] = \"ABCD\";\nmemmove(s+1, s, 3);",
+    "options": [
+      {
+        "id": "A",
+        "value": "AABC",
+        "reason": "原来的 ABC 写入下标 1 至 3。"
+      },
+      {
+        "id": "B",
+        "value": "AAAA",
+        "reason": "这是从左到右逐个覆盖的错误模拟。"
+      },
+      {
+        "id": "C",
+        "value": "ABCD",
+        "reason": "目标区域已经改变。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "memmove 的效果等同先暂存源数据再写入目标，原末尾空字符没有被覆盖。",
+    "followUp": "能直接换成 memcpy 吗？",
+    "followUpAnswer": "不能，此处源与目标重叠，memcpy 的行为未定义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.2.2、7.24.2.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=381",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.copy",
+    "version": 1,
+    "type": "judge",
+    "group": "字符串与内存",
+    "topicIds": [
+      "c.copy"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "内存复制"
+    ],
+    "prompt": "只要目标缓冲区够大，下面的重叠复制就有标准保证。",
+    "expression": "char b[8] = \"UART\";\nmemcpy(b+1, b, 4);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "容量充足不能消除重叠。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "源和目标共用下标 1 到 3。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "memcpy 要求复制区域不重叠，此处行为未定义。",
+    "followUp": "改用什么函数？",
+    "followUpAnswer": "用 memmove，并独立检查是否需要复制终止符。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.2.1、7.24.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=380",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.layout",
+    "version": 1,
+    "type": "single",
+    "group": "结构体与对齐",
+    "topicIds": [
+      "c.layout"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "成员顺序"
+    ],
+    "prompt": "哪个成员的地址更低？",
+    "expression": "struct Frame { char tag; int len; };",
+    "options": [
+      {
+        "id": "A",
+        "value": "tag",
+        "reason": "普通成员按声明顺序排列。"
+      },
+      {
+        "id": "B",
+        "value": "len",
+        "reason": "对齐不能把后声明的成员移到前面。"
+      },
+      {
+        "id": "C",
+        "value": "地址相同",
+        "reason": "这是结构体，两个普通成员不重叠。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "首个普通成员之前没有填充，后续成员地址递增。",
+    "followUp": "len 紧贴 tag 吗？",
+    "followUpAnswer": "未必，中间可能有填充。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.2.1 ¶14–15",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.padding",
+    "version": 1,
+    "type": "multi",
+    "group": "结构体与对齐",
+    "topicIds": [
+      "c.padding"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "对齐"
+    ],
+    "prompt": "C 允许在哪些位置插入未命名填充？",
+    "expression": "struct Packet { char id; int data; };",
+    "options": [
+      {
+        "id": "A",
+        "value": "首成员前",
+        "reason": "结构体起始处不允许填充。"
+      },
+      {
+        "id": "B",
+        "value": "两成员之间",
+        "reason": "可能为 data 的对齐要求留空。"
+      },
+      {
+        "id": "C",
+        "value": "最后一个成员后",
+        "reason": "允许尾部填充。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "具体布局取决于实现，不能只把各成员大小相加。",
+    "followUp": "适合直接作为固定网络帧发送吗？",
+    "followUpAnswer": "不宜依赖本机布局，应按协议显式编码字段。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.2.1 ¶14–17",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.union",
+    "version": 1,
+    "type": "judge",
+    "group": "结构体与对齐",
+    "topicIds": [
+      "c.union"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "联合体"
+    ],
+    "prompt": "该联合体的大小至少为 8 个 C 字节。",
+    "expression": "union U { char raw[8]; int n; };",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "必须容纳 raw 数组。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "共用存储仍要满足最大成员的大小。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "char 占一个 C 字节，联合体至少能放下最大的成员。",
+    "followUp": "大小一定等于 8 吗？",
+    "followUpAnswer": "未必，int 可能更大，也可能存在尾部填充。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.2.1 ¶16–17、6.5.3.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.static",
+    "version": 1,
+    "type": "single",
+    "group": "限定符与存储期",
+    "topicIds": [
+      "c.static"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "局部静态变量"
+    ],
+    "prompt": "从程序启动起连续调用两次，第二次返回什么？",
+    "expression": "int step(void) {\n  static int n = 0;\n  return ++n;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "静态对象不会每次调用都重新初始化。"
+      },
+      {
+        "id": "B",
+        "value": "2",
+        "reason": "第一次结束时保留了 1。"
+      },
+      {
+        "id": "C",
+        "value": "0",
+        "reason": "前置自增先修改再返回。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "局部静态对象在程序运行期间持续存在。",
+    "followUp": "去掉 static 呢？",
+    "followUpAnswer": "每次调用都从 0 开始，返回 1。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶3、6.5.3.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.const",
+    "version": 1,
+    "type": "judge",
+    "group": "限定符与存储期",
+    "topicIds": [
+      "c.const"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "只读对象"
+    ],
+    "prompt": "去掉指针上的 const 后，就能安全修改原本定义为 const 的对象。",
+    "expression": "const int x = 3;\nint *p = (int *)&x;\n*p = 4;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "指针强转没有改变 x 的定义。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "尝试写入这个 const 对象会产生未定义行为。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "要区分对象本身的定义与访问它的指针类型。",
+    "followUp": "强制转换本身就是这次非法写入吗？",
+    "followUpAnswer": "不是，示例中实际尝试修改对象的是最后一行。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.volatile",
+    "version": 1,
+    "type": "multi",
+    "group": "限定符与存储期",
+    "topicIds": [
+      "c.volatile"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "易变对象"
+    ],
+    "prompt": "关于 status，哪些说法符合 C11？",
+    "expression": "volatile unsigned status;",
+    "options": [
+      {
+        "id": "A",
+        "value": "值可能在程序预期之外改变",
+        "reason": "这正是易变对象的用途之一。"
+      },
+      {
+        "id": "B",
+        "value": "相关表达式须遵循抽象机的求值规则",
+        "reason": "不能随意省略必要访问。"
+      },
+      {
+        "id": "C",
+        "value": "自增天然具有原子性",
+        "reason": "volatile 本身不提供原子读改写保证。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "易变访问与原子操作有不同语义，不能靠 volatile 实现线程同步。",
+    "followUp": "什么算作一次 volatile 访问？",
+    "followUpAnswer": "具体访问由实现定义，使用时需查编译器和硬件文档。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶7、6.5.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.guard",
+    "version": 1,
+    "type": "single",
+    "group": "嵌入式表达式",
+    "topicIds": [
+      "c.guard"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "逻辑与"
+    ],
+    "prompt": "ready 为 0 时，第二个操作数会执行吗？",
+    "expression": "int ready = 0, count = 0;\nready && ++count;",
+    "options": [
+      {
+        "id": "A",
+        "value": "执行",
+        "reason": "逻辑与会短路。"
+      },
+      {
+        "id": "B",
+        "value": "不执行",
+        "reason": "左侧为假，结果已确定。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "逻辑与先判断左侧，左侧为零时 count 保持 0。",
+    "followUp": "能把这里的逻辑与改为按位与吗？",
+    "followUpAnswer": "不能保持相同副作用，按位与没有这种短路规则。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.13 ¶4、6.5.10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "c.size",
+    "version": 1,
+    "type": "single",
+    "group": "嵌入式表达式",
+    "topicIds": [
+      "c.size"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "求值与副作用"
+    ],
+    "prompt": "执行后，i 的值是多少？",
+    "expression": "int i = 7;\n(void)sizeof(i++);",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "这里的 i++ 没有被求值。"
+      },
+      {
+        "id": "B",
+        "value": "0",
+        "reason": "sizeof 不会重置对象。"
+      },
+      {
+        "id": "C",
+        "value": "7",
+        "reason": "i++ 的类型是 int，无须求值。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "对非变长数组类型的操作数，sizeof 只需取得类型的大小。",
+    "followUp": "为什么需要说明不是变长数组？",
+    "followUpAnswer": "操作数为变长数组类型时，求值规则不同。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=108",
+        "verifiedAt": "2026-12-18"
+      }
+    ]
+  }
+]
