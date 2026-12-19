@@ -74,3 +74,7 @@ practice.ts 的 cGroups 定义 C 专项主分类，filterBank 将范围、主题
 ## EL-023 第 2 批
 
 scopeTopic 归入 C 专项。c.scope.calls 答后挂载 Lifetime，tickTrace 生成程序启动、两次执行声明后、自增后、返回后的七帧。静态 b 启动时已初始化，普通 b 每次返回后结束。切换模式保留所在时刻，复位回到启动状态。仅演示对象生命周期，不展示实际栈地址，不写答题记录。
+
+## EL-023 第 3 批
+
+linkTopic 加入 C 专项与快捷筛选。c.link.share 提交后显示 Linkage。linkCases 维护共享、缺定义、重复、独立四种教学情景；每种按源文件、编译、链接逐步显示。仅追踪 level，省略实际优化与入口。组件状态不写入学习库。GCC 对照检查在宿主机的临时目录完成，不向网页引入编译器。

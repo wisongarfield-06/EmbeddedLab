@@ -7099,5 +7099,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.link.share",
+    "version": 1,
+    "type": "single",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.share"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "跨文件共享变量"
+    ],
+    "prompt": "两个文件分别编译后一起链接。调用 read_level() 会返回多少？",
+    "expression": "/* a.c */\nint level = 7;\n/* b.c */\nextern int level;\nint read_level(void) { return level; }",
+    "options": [
+      {
+        "id": "A",
+        "value": "0",
+        "reason": "b.c 中的声明没有创建新对象。"
+      },
+      {
+        "id": "B",
+        "value": "7",
+        "reason": "两个标识符通过外部链接指向同一对象。"
+      },
+      {
+        "id": "C",
+        "value": "一定无法链接",
+        "reason": "a.c 提供了所需定义。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "文件作用域的 int level = 7 提供一个具有外部链接的对象。extern 声明指向同一对象，不分配第二份。在没有其他写入时读到初值 7。",
+    "followUp": "只给 a.c 的 level 加 static，b.c 还能读到它吗？",
+    "followUpAnswer": "不能。该定义只在 a.c 所属翻译单元内链接，b.c 需要的外部定义没有提供。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.2 ¶2–5、§6.9 ¶5、§6.9.2 ¶1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=54",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.decl",
+    "version": 1,
+    "type": "judge",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.decl"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "仅声明未使用"
+    ],
+    "prompt": "若整个程序都没有使用 count，仅这条声明就要求另一个文件定义它。",
+    "expression": "extern int count;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "声明本身没有读取对象。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "未使用时可以没有对应定义。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "没有初始化式。程序不需要通过表达式访问该对象。这条声明本身不要求程序提供定义。",
+    "followUp": "若随后执行 return count 呢？",
+    "followUpAnswer": "这里实际读取 count，整个程序需要恰好一个对应的外部定义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.9 ¶5、§6.9.2 ¶1–2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=173",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.init",
+    "version": 1,
+    "type": "single",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.init"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "带初值的 extern"
+    ],
+    "prompt": "在文件作用域首次写出这一行，按 C11 它是什么？",
+    "expression": "extern int baud = 9600;",
+    "options": [
+      {
+        "id": "A",
+        "value": "具有外部链接的定义",
+        "reason": "文件作用域对象声明带初始化式，构成定义。"
+      },
+      {
+        "id": "B",
+        "value": "仅声明，不提供对象",
+        "reason": "有初始化式时这个判断不成立。"
+      },
+      {
+        "id": "C",
+        "value": "暂定定义",
+        "reason": "暂定定义不带初始化式。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "外层没有先前声明。即使写了 extern，这里仍提供定义。该外部链接对象已有初值。",
+    "followUp": "把这行放入多个源文件共同包含的头文件会怎样？",
+    "followUpAnswer": "多个翻译单元可能各自提供定义。通常头文件只声明，初始化定义放在一个源文件中。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.9.2 ¶1、示例 1，§6.2.2 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=177",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.private",
+    "version": 1,
+    "type": "multi",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.private"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同名静态对象"
+    ],
+    "prompt": "a.c 与 b.c 是两个翻译单元。哪些说法成立？",
+    "expression": "/* a.c */\nstatic int id = 2;\n/* b.c */\nstatic int id = 9;",
+    "options": [
+      {
+        "id": "A",
+        "value": "两个 id 代表不同对象",
+        "reason": "每个名字仅在所属翻译单元内部链接。"
+      },
+      {
+        "id": "B",
+        "value": "两个对象必须共享值",
+        "reason": "同名不等于共享。"
+      },
+      {
+        "id": "C",
+        "value": "两个对象均有静态存储期",
+        "reason": "文件作用域的这两个对象在程序执行期间存在。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "每个单元各有一个文件作用域定义。两个 id 互不指代。一份初始化为 2，另一份初始化为 9。",
+    "followUp": "如果把它们都移到同一个文件的同一作用域呢？",
+    "followUpAnswer": "同一翻译单元内同名内部链接对象不能有两份这样的初始化定义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.2 ¶2–3、§6.2.4 ¶3、§6.9 ¶3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=54",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.inherit",
+    "version": 1,
+    "type": "judge",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.inherit"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "extern 继承先前链接"
+    ],
+    "prompt": "在同一翻译单元依次声明后，第二行把 state 改成了外部链接。",
+    "expression": "static int state = 1;\nextern int state;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "不能只看最后一个关键字。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "后面的 extern 继承可见的既有内部链接。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "文件作用域名字 state 具有内部链接。新的 extern 声明继承原有链接。第二行没有对其他翻译单元开放该对象。",
+    "followUp": "如果删掉第一行，只留第二行呢？",
+    "followUpAnswer": "没有可见的先前声明时，此处的 extern 声明给出外部链接。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.2 ¶3–4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=55",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.tentative",
+    "version": 1,
+    "type": "single",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.tentative"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "暂定定义如何收尾"
+    ],
+    "prompt": "这是同一翻译单元内 total 的全部声明。程序开始时它是什么值？",
+    "expression": "int total;\nint total;\nextern int total;",
+    "options": [
+      {
+        "id": "A",
+        "value": "值不确定",
+        "reason": "不能照搬自动局部变量的规则。"
+      },
+      {
+        "id": "B",
+        "value": "一定产生三份对象",
+        "reason": "这些声明指向同一个对象。"
+      },
+      {
+        "id": "C",
+        "value": "0",
+        "reason": "同一翻译单元的暂定定义按零初始化规则处理。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "前两条都是暂定定义。单独的 extern 声明没有提供初始化式。翻译单元结束时按一个零初始化定义处理。",
+    "followUp": "如果最后再加 int total = 6 呢？",
+    "followUpAnswer": "已有带初值的定义，先前的暂定定义不会再补出零初始化对象。初值为 6。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.9.2 ¶2、§6.7.9 ¶10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=176",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.header",
+    "version": 1,
+    "type": "multi",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.header"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "头文件中的重复定义"
+    ],
+    "prompt": "a.c 和 b.c 都包含这个头文件。哪些修改能让两处共享同一个 rate？",
+    "expression": "/* config.h */\n#ifndef CONFIG_H\n#define CONFIG_H\nint rate = 5;\n#endif",
+    "options": [
+      {
+        "id": "A",
+        "value": "头文件仅声明 extern int rate，在 a.c 定义一次",
+        "reason": "两个翻译单元共享一份对象。"
+      },
+      {
+        "id": "B",
+        "value": "头文件仅声明 extern int rate，在 b.c 定义一次",
+        "reason": "定义也可放在 b.c。"
+      },
+      {
+        "id": "C",
+        "value": "把头文件中的定义改成 static int rate = 5",
+        "reason": "会产生两份独立对象。"
+      },
+      {
+        "id": "D",
+        "value": "保留原样，头文件保护宏已足够",
+        "reason": "保护宏不会跨翻译单元合并定义。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "保护宏在各自的翻译单元中生效。同一个外部链接对象出现了重复定义。头文件写 extern 声明，只在一个源文件中定义。",
+    "followUp": "为什么单个文件编译成功仍可能出问题？",
+    "followUpAnswer": "单独编译时可能只看到一份定义。组合目标文件时工具链才可能报告重复符号。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§5.1.1.1、§6.10.1、§6.10.2、§6.9 ¶5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=173",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.mismatch",
+    "version": 1,
+    "type": "judge",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.mismatch"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "跨文件类型不一致"
+    ],
+    "prompt": "只要链接器接受，以下两个文件对同一变量的声明就一定符合 C11。",
+    "expression": "/* a.c */\nint value = 1;\n/* b.c */\nextern double value;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "链接成功不证明 C 类型兼容。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "同一对象的所有声明必须具有兼容类型。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两处声明指向同一个对象。这两种类型不兼容。即使某次链接成功，也不能据此推断读取结果。",
+    "followUp": "怎样尽早暴露这种问题？",
+    "followUpAnswer": "将 extern 声明放在共享头文件中，定义文件也包含它，让冲突的声明在同一翻译单元中被检查。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.7 ¶2、§6.2.2 ¶2、§6.7 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=65",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.prototype",
+    "version": 1,
+    "type": "single",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.prototype"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "函数原型与函数体"
+    ],
+    "prompt": "仅看下面这行，它为程序提供了什么？",
+    "expression": "int sample(void);",
+    "options": [
+      {
+        "id": "A",
+        "value": "无参数、返回 int 的函数原型",
+        "reason": "只声明了函数接口。"
+      },
+      {
+        "id": "B",
+        "value": "返回 0 的函数实现",
+        "reason": "没有函数体不会自动生成返回值。"
+      },
+      {
+        "id": "C",
+        "value": "内部链接的函数定义",
+        "reason": "这里没有 static，也没有函数体。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "声明给出函数名称与返回类型。原型明确不接受参数。调用此函数还需要对应的函数定义。",
+    "followUp": "在 C11 下改写为 int sample() 会怎样？",
+    "followUpAnswer": "作为单独声明，空括号不提供参数个数和类型信息。使用 (void) 明确表示无参数。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶10、¶14，§6.9.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=151",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.link.local",
+    "version": 1,
+    "type": "multi",
+    "group": "声明、定义与链接",
+    "topicIds": [
+      "c.link.local"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "局部 static 的链接"
+    ],
+    "prompt": "以下哪些描述适用于函数中的 hits？",
+    "expression": "void hit(void) {\n  static int hits;\n  ++hits;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "hits 具有内部链接",
+        "reason": "块内对象的 static 不能照搬文件作用域的链接规则。"
+      },
+      {
+        "id": "B",
+        "value": "hits 具有静态存储期",
+        "reason": "该对象在整个程序执行期间存在。"
+      },
+      {
+        "id": "C",
+        "value": "标识符 hits 无链接",
+        "reason": "该块作用域对象没有使用 extern。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "hits 的名字具有块作用域。此处 static 使对象具有静态存储期。另一个函数中的同名局部变量不会自动关联到它。",
+    "followUp": "把声明移到函数外的文件作用域呢？",
+    "followUpAnswer": "文件作用域的 static int hits 使名字具有内部链接，对象仍具有静态存储期。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.2 ¶3、¶6，§6.2.4 ¶3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=55",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

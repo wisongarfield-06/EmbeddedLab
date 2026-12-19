@@ -524,7 +524,7 @@ nav .icon{height:17px;margin:0}
 .dmaCells [aria-current] small{color:inherit}
 .dmaLab aside h2{margin-top:10px}
 .dmaLab .listing div{font-size:13px}
-.quiz .scopeTabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0 0 10px}
+.quiz .scopeTabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0 0 10px}
 .scopeTabs button{font-size:clamp(12px,3.45vw,15px);min-height:44px;padding:3px 1px;font-weight:700}
 .quiz .walk output{font:700 16px/1.6 var(--mono)}
 .quiz .walk .segments [aria-pressed=true]{background:#2452cf;color:white}
@@ -558,3 +558,16 @@ nav .icon{height:17px;margin:0}
 .lifeControls button{flex:1;font-size:14px;background:white;color:#164eca;padding:4px}
 .lifeControls button:disabled{opacity:.55}
 @media(max-width:390px){.quiz .lifetime{padding:10px}.lifeChart{padding:12px 7px;font-size:12px}}
+.linkage .linkModes{grid-template-columns:repeat(4,1fr)}
+.linkage .segments{margin:10px 0}
+.linkage .segments button{font-size:14px;padding:3px}
+.linkBoard{background:linear-gradient(135deg,#152558,#2d3c82);color:white;border-radius:16px;padding:14px}
+.linkBoard>div{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}
+.linkBoard b{color:#87f5dc}
+.linkBoard samp{font:600 13px/1.5 var(--mono);overflow-wrap:anywhere}
+.quiz .linkBoard p{font-size:13px;color:#d1dcff;min-height:0;margin:10px 0}
+.linkBoard .objects span{flex:1;background:#ffffff16;padding:8px;border-radius:10px;color:#bed0ff;font:13px var(--mono)}
+.linkBoard .objects strong{font:600 14px/1.6 system-ui;letter-spacing:0;color:white}
+.linkBoard .valid{color:#86ffde}
+.linkBoard .conflict{color:#ffd39c}
+@media(max-width:390px){.quiz .linkage{padding:10px}.linkBoard{padding:10px}.linkBoard .objects strong{font-size:13px}.scopeTabs button{font-size:12px}}
