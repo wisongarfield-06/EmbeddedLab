@@ -524,7 +524,7 @@ nav .icon{height:17px;margin:0}
 .dmaCells [aria-current] small{color:inherit}
 .dmaLab aside h2{margin-top:10px}
 .dmaLab .listing div{font-size:13px}
-.quiz .scopeTabs{grid-template-columns:repeat(8,minmax(44px,1fr));overflow-x:auto;gap:1px;margin:0 0 10px}
+.quiz .scopeTabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);overflow-x:auto;gap:1px;margin:0 0 10px}
 .scopeTabs button{font-size:clamp(12px,3.45vw,15px);min-height:44px;padding:3px 1px;font-weight:700}
 .quiz .walk output{font:700 16px/1.6 var(--mono)}
 .quiz .walk .segments [aria-pressed=true]{background:#2452cf;color:white}
@@ -594,3 +594,12 @@ nav .icon{height:17px;margin:0}
 .arrayRead b{color:#164bb8}
 .arrayParams small{display:block;margin-top:6px;font-size:12px}
 @media(max-width:390px){.quiz .arrayParams{padding:10px}.arrayFacts samp,.arrayFacts b{font-size:11px}}
+.doublePointer .segments.modes{grid-template-columns:repeat(4,1fr)}
+.doublePointer .segments.modes button{font-size:13px;padding:0 2px;min-height:44px}
+.pointerLine{text-align:center;padding:10px;background:white;border-radius:12px;color:#243e94;font:600 15px var(--mono)}
+.doublePointer .arrayFacts b{font-size:15px}
+.doublePointer .targets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 10px;text-align:center}
+.targets>div{background:#fff;color:#354677;border-radius:13px;padding:9px;min-height:65px;border:2px solid transparent}
+.targets .active{border-color:#3458eb;background:#e0eaff;color:#133dbc}
+.targets samp{font:700 16px var(--mono)}
+.doublePointer .go{width:100%;margin-top:10px}

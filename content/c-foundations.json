@@ -8508,5 +8508,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.double.copy",
+    "version": 1,
+    "type": "single",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.copy"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "改的是哪份指针"
+    ],
+    "prompt": "调用 copy(p) 后，test 返回多少？",
+    "expression": "int x = 3, y = 9;\nvoid copy(int *q) { q = &y; }\nint test(void) {\n  int *p = &x;\n  copy(p);\n  return *p;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "9",
+        "reason": "q 改指向后，p 仍保存 x 的地址。"
+      },
+      {
+        "id": "B",
+        "value": "3",
+        "reason": "调用方的 p 没有被赋值。"
+      },
+      {
+        "id": "C",
+        "value": "无法确定",
+        "reason": "两个对象都有效，指向也已知。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "实参传入 x 的地址。形参 q 是独立的指针变量，赋值只改 q。返回后沿 p 仍读到 x。",
+    "followUp": "如果希望 p 指向 y，接口怎么改？",
+    "followUpAnswer": "把形参改为 int **pp，传 &p，再写 *pp = &y。也可返回 &y 并用 p 接收。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2 ¶4、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=99",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.redirect",
+    "version": 1,
+    "type": "single",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.redirect"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "从形参找到调用者"
+    ],
+    "prompt": "在函数中执行最后两行。哪条语句可以把 p 改为指向 y，同时保留 x 和 y 的值？",
+    "expression": "int x = 3, y = 9;\nint *p = &x;\nint **pp = &p;",
+    "options": [
+      {
+        "id": "A",
+        "value": "**pp = y;",
+        "reason": "这会把 9 写入 x。"
+      },
+      {
+        "id": "B",
+        "value": "pp = 0;",
+        "reason": "这只清空外层指针。"
+      },
+      {
+        "id": "C",
+        "value": "*pp = &y;",
+        "reason": "*pp 指的就是 p 这个变量。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "外层指针保存 p 的地址。一次间接访问找到一个 int * 对象。给这个对象写入 y 的地址，两个整数都未变。",
+    "followUp": "再执行 **pp = 7 会改谁？",
+    "followUpAnswer": "p 已经指向 y，所以 y 变为 7，x 仍为 3。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2 ¶3–4、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=107",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.write",
+    "version": 1,
+    "type": "multi",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.write"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "修改目标值"
+    ],
+    "prompt": "在同一函数中执行代码后，哪些表达式为真？",
+    "expression": "int x = 3, y = 9;\nint *p = &x;\nint **pp = &p;\n**pp = 7;",
+    "options": [
+      {
+        "id": "A",
+        "value": "p == &x",
+        "reason": "写入的是整数，指针没有改向。"
+      },
+      {
+        "id": "B",
+        "value": "y == 7",
+        "reason": "沿这条链访问不到 y。"
+      },
+      {
+        "id": "C",
+        "value": "x == 7",
+        "reason": "两次间接访问找到 x。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "两级指向已建立。先找到 p，再找到整数对象。赋值只改变 x 的内容。",
+    "followUp": "把 **pp = 7 换成 *pp = &y 呢？",
+    "followUpAnswer": "只改 p 的指向，x 保持 3，随后读取 **pp 得到 9。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2 ¶4、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=107",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.alias",
+    "version": 1,
+    "type": "judge",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.alias"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "共用目标与共用指针"
+    ],
+    "prompt": "以下代码执行完毕后，另一个指针 r 也会随 p 一起指向 y。",
+    "expression": "int x = 3, y = 9;\nint *p = &x, *r = p;\nint **pp = &p;\n*pp = &y;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "相同的初值不代表共用指针变量。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "r 独立保存了 x 的地址。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "初始化时拷贝地址。写 *pp 不会重新给 r 赋值。两者此时能访问不同的整数。",
+    "followUp": "改向之前经 *r 写入 5，能从 *p 读到吗？",
+    "followUpAnswer": "可以。改向之前两个指针都指向 x，经任一指针修改这个对象，另一个都能观察到。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2、§6.7.9 ¶11、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=107",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.outer",
+    "version": 1,
+    "type": "single",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.outer"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "外层为空"
+    ],
+    "prompt": "pp 为空指针。已包含 <stddef.h>。执行到 return 时会发生什么？",
+    "expression": "int valid(int **pp) {\n  return pp && *pp && **pp > 0;\n}\n/* 调用 valid(NULL) */",
+    "options": [
+      {
+        "id": "A",
+        "value": "返回 0",
+        "reason": "第一项为假，余下两项都被短路。"
+      },
+      {
+        "id": "B",
+        "value": "读取 *pp 后返回 0",
+        "reason": "外层为空时不会求值 *pp。"
+      },
+      {
+        "id": "C",
+        "value": "一定出现非法读取",
+        "reason": "逻辑与保证右侧按条件求值。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "第一项就为假。逻辑与左侧为假时不求值右侧。后续读取整数的表达式也被跳过。",
+    "followUp": "把第一项和第二项对调安全吗？",
+    "followUpAnswer": "不安全。pp 为空时先求值 *pp 会通过空指针访问对象，行为未定义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.13 ¶3–4、§6.5.3.2 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.inner",
+    "version": 1,
+    "type": "multi",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.inner"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "内层为空"
+    ],
+    "prompt": "以下声明位于函数内。哪些表达式可单独求值且为真？",
+    "expression": "int *p = 0;\nint **pp = &p;",
+    "options": [
+      {
+        "id": "A",
+        "value": "**pp == 0",
+        "reason": "空指针没有可读取的目标整数。"
+      },
+      {
+        "id": "B",
+        "value": "pp != 0",
+        "reason": "外层指向有效的 p 对象。"
+      },
+      {
+        "id": "C",
+        "value": "*pp == 0",
+        "reason": "可以读 p 中保存的空指针值。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "p 自身有存储位置。一次间接访问就能检查 p。内层没有指向整数对象。",
+    "followUp": "此时能给 *pp 写入新地址吗？",
+    "followUpAnswer": "可以。只要 p 可写，*pp = &x 就能保存一个有效对象的地址，无需先读取 **pp。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2 ¶4、§6.3.2.3 ¶3、§6.5.9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=107",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.guard",
+    "version": 1,
+    "type": "judge",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.guard"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "按访问层级检查"
+    ],
+    "prompt": "已知 pp 非空时总指向有效可写的 int * 变量。即使该变量原本为空，下面的函数也能让它指向 y。",
+    "expression": "int y = 9;\nvoid bind(int **pp) {\n  if (pp) *pp = &y;\n}\n/* 传入非空 pp */",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "只写指针变量，无需访问旧目标。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "只有要读写原目标时才需要它有效。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "调用者提供了指针变量。赋值覆盖该变量原来的内容。旧值为空也不妨碍赋值。",
+    "followUp": "把条件写成 pp && *pp 会怎样？",
+    "followUpAnswer": "会跳过原本为空的输出指针，导致函数无法完成首次绑定。非空检查也不能代替对象生命周期检查。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2、§6.5.16.1、§6.5.13",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=107",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.return",
+    "version": 1,
+    "type": "single",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.return"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "接住返回的地址"
+    ],
+    "prompt": "x、y 在文件作用域定义。执行 test 后返回多少？",
+    "expression": "int x = 3, y = 9;\nint *choose(void) { return &y; }\nint test(void) {\n  int *p = &x;\n  choose();\n  return *p;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "9",
+        "reason": "返回值没有赋给 p。"
+      },
+      {
+        "id": "B",
+        "value": "3",
+        "reason": "choose 不访问 p，p 仍指向 x。"
+      },
+      {
+        "id": "C",
+        "value": "行为未定义",
+        "reason": "允许丢弃普通函数返回值。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "局部变量 p 初始化为 x 的地址。表达式语句丢弃了这个返回值。p 没有接收地址。",
+    "followUp": "若改写为 p = choose()，为什么这里返回后能解引用？",
+    "followUpAnswer": "y 是文件作用域对象，具有静态存储期。若返回函数内普通自动局部变量的地址，该局部对象在函数退出后已结束生命周期。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.6.4、§6.8.3、§6.2.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.failure",
+    "version": 1,
+    "type": "multi",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.failure"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "输出参数的失败约定"
+    ],
+    "prompt": "在函数内令 int *p = &x，然后调用 pick(&p, 0)。哪些结论成立？",
+    "expression": "int x = 3, y = 9;\nint pick(int **out, int ok) {\n  if (!out || !ok) return 0;\n  *out = &y;\n  return 1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "返回值为 0",
+        "reason": "ok 为零，提前返回。"
+      },
+      {
+        "id": "B",
+        "value": "p 仍指向 x",
+        "reason": "写输出的代码没有执行。"
+      },
+      {
+        "id": "C",
+        "value": "p 自动变为空",
+        "reason": "失败分支没有清空 p。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "给出了有效输出位置。函数从保护分支返回。状态为失败，输出保持原值。",
+    "followUp": "调用者能直接用 p 非空判断成功吗？",
+    "followUpAnswer": "不能。旧指向可能仍然有效。先检查返回状态，再决定是否消费这次输出，并在接口中写明失败时的行为。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.14、§6.8.6.4、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.double.escape",
+    "version": 1,
+    "type": "single",
+    "group": "二级指针",
+    "topicIds": [
+      "c.double.escape"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "输出地址的有效期"
+    ],
+    "prompt": "调用者传入有效可写的 &p。希望函数返回后仍能安全读取 *p，哪种修改合适？",
+    "expression": "void get(int **out) {\n  int temp = 7;\n  *out = &temp;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "把 temp 改成 volatile int 并强转地址",
+        "reason": "限定访问方式无法延长生命周期。"
+      },
+      {
+        "id": "B",
+        "value": "保持代码不变",
+        "reason": "函数返回时普通局部对象的生命周期结束。"
+      },
+      {
+        "id": "C",
+        "value": "改成 static int temp = 7;",
+        "reason": "静态存储期覆盖函数返回后的访问。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "调用者提供的指针变量仍存在。写出地址不会延长对象的生存时间。目标对象在函数返回后仍然存在。",
+    "followUp": "使用静态对象有什么代价？",
+    "followUpAnswer": "多次调用共享同一对象。需要独立结果时，可让调用者提供存储空间，由函数写入整数值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、¶3、¶6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

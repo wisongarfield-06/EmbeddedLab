@@ -1,3 +1,4 @@
+import { DoublePointer } from "./DoublePointer"
 import { ArrayParams } from './ArrayParams'
 import { MacroWalk } from './MacroWalk'
 import { Linkage } from './Linkage'
@@ -7,13 +8,13 @@ import { Walk } from './CLesson'
 import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, paramTopic, filterBank, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, doubleTopic, paramTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
-const shortcuts = [[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
+const shortcuts = [[doubleTopic,'二级'],[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
   const guide=shortcuts.some(([group])=>group===q.group) && cLessons.find(l=>l.id===q.id)
   const source=q.sources[0]
@@ -36,6 +37,7 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     {q.id==='c.scope.calls' && <Lifetime/>}
     {q.id==='c.link.share' && <Linkage/>}
     {q.id==='c.macro.square' && <MacroWalk/>}
+    {q.group===doubleTopic && <DoublePointer key={q.id}/>}
     {q.group===paramTopic && <ArrayParams matrixStart={['c.param.matrix','c.param.stride'].includes(q.id)}/>}
     {q.id==='c.expr.or' && <ShortCircuit/>}
     <details><summary>面试追问</summary>
