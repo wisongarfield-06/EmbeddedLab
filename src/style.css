@@ -734,3 +734,11 @@ nav .icon{height:17px;margin:0}
 .flowControls button{border-radius:13px;background:#dfe7fb;color:#24417b;font-size:14px;min-height:44px;padding:4px}
 .flowControls button:last-child{background:#2452cf;color:white}
 .flowControls button:disabled{opacity:.6}
+
+.callLab .flowCode>div{min-height:21px}
+.callNote{font-size:14px;line-height:1.5;font-weight:650;margin:8px 0}
+.callFrames{display:grid;gap:5px;align-content:start;min-height:100px}
+.callFrames>div{display:grid;grid-template-columns:54px 1fr 43px;align-items:center;background:white;border-radius:11px;min-height:45px;padding:6px 8px;color:#364671}
+.callFrames>div.activeCall{background:#c9f6e9;color:#095b4f}
+.callFrames b,.callFrames samp{color:inherit;font:600 13px/1.5 var(--mono);overflow-wrap:anywhere}
+.callFrames small{color:inherit;font-size:12px;text-align:right}

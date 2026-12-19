@@ -14367,5 +14367,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.callread.nested",
+    "version": 1,
+    "type": "single",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.nested"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "内层返回后从哪继续"
+    ],
+    "prompt": "从 run() 开始，最终返回多少？",
+    "expression": "int inc(int x) {\n  return x + 1;\n}\nint twice(int x) {\n  int y = inc(x);\n  return y * 2;\n}\nint run(void) {\n  int x = 3;\n  int y = twice(x);\n  return x + y;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "这是 twice 返回的中间值。"
+      },
+      {
+        "id": "B",
+        "value": "11",
+        "reason": "run 中的 3 加上 twice 返回的 8。"
+      },
+      {
+        "id": "C",
+        "value": "12",
+        "reason": "inc 返回 4 并未把 run 的 x 改成 4。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "调用 twice 时将值 3 交给形参。inc 的返回值交给 twice 的 y，乘 2 后交还 run。run 的 y 为 8，第 11 行返回 3 加 8。",
+    "followUp": "两处 y 会不会互相覆盖？",
+    "followUpAnswer": "它们属于不同的函数调用。内层结果通过返回值传给外层，不能由同名推断两个变量共用存储。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2 ¶4、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=99",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.names",
+    "version": 1,
+    "type": "multi",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.names"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同名形参的副本"
+    ],
+    "prompt": "执行 run() 时，哪些判断正确？",
+    "expression": "int bump(int x) {\n  x += 3;\n  return x;\n}\nint run(void) {\n  int x = 3;\n  int y = bump(x);\n  return x * 10 + y;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "bump 返回 6",
+        "reason": "其形参从 3 变成 6。"
+      },
+      {
+        "id": "B",
+        "value": "run 的 x 也变成 6",
+        "reason": "形参是独立对象。"
+      },
+      {
+        "id": "C",
+        "value": "run 返回 36",
+        "reason": "外层 x 为 3，y 为 6。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "调用时复制整数 3。bump 运算后返回 6。run 计算 30 加 6。",
+    "followUp": "希望把新值保存在原变量里怎么办？",
+    "followUpAnswer": "调用者可显式执行 x = bump(x)。原变量的变化来自这次赋值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4、§6.5.2.2、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=57",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.swap",
+    "version": 1,
+    "type": "judge",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.swap"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "值传递能交换外层变量吗"
+    ],
+    "prompt": "run() 的返回值是 72。",
+    "expression": "void swap(int a, int b) {\n  int t = a;\n  a = b;\n  b = t;\n}\nint run(void) {\n  int a = 2, b = 7;\n  swap(a, b);\n  return a * 10 + b;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "这个结果使用了形参交换后的顺序。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "外层 a 和 b 仍为 2 与 7，返回 27。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "形参分别拿到两个整数的副本。临时量保存 2，形参最后变成 7 和 2。run 仍以 2 和 7 计算。",
+    "followUp": "要交换调用者的两个对象，接口要如何设计？",
+    "followUpAnswer": "可将两个可写对象的地址传入，通过解引用交换它们的值。还应明确空指针和同一地址的处理约定。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2 ¶4、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=99",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.record",
+    "version": 1,
+    "type": "single",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.record"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "结构体按值传入"
+    ],
+    "prompt": "run() 返回多少？",
+    "expression": "struct Box { int n; };\nint add(struct Box b) {\n  b.n++;\n  return b.n;\n}\nint run(void) {\n  struct Box b = {4};\n  int v = add(b);\n  return b.n * 10 + v;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "55",
+        "reason": "把形参成员的更新误当成外层更新。"
+      },
+      {
+        "id": "B",
+        "value": "44",
+        "reason": "忽略了 add 返回自增后的成员值。"
+      },
+      {
+        "id": "C",
+        "value": "45",
+        "reason": "外层成员仍为 4，v 为 5。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "按值传参，形参的 n 初始为 4。副本变成 5 并返回该值。最终结果为 40 加 5。",
+    "followUp": "如果结构体里包含指针，复制结构体也会复制目标对象吗？",
+    "followUpAnswer": "复制指针成员只复制指针值。两个指针仍可能指向同一个对象，通过其中一个写入可能被另一个观察到。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2、§6.5.2.3、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=100",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.chain",
+    "version": 1,
+    "type": "multi",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.chain"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "内外调用的先后"
+    ],
+    "prompt": "执行 run() 时，哪些说法正确？",
+    "expression": "int plus(int n) {\n  return n + 2;\n}\nint scale(int n) {\n  return n * 2;\n}\nint run(void) {\n  int x = 3;\n  return scale(plus(x));\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "plus 先返回 5",
+        "reason": "其结果是外层调用的实参。"
+      },
+      {
+        "id": "B",
+        "value": "scale 接收 5",
+        "reason": "因此返回 10。"
+      },
+      {
+        "id": "C",
+        "value": "先把 3 乘 2 再加 2",
+        "reason": "这对应另一种嵌套顺序。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "求外层实参需要完成 plus 调用。scale 以 5 为形参开始执行。run 将结果直接返回。",
+    "followUp": "能据此认为多个并列实参也一定从左到右求值吗？",
+    "followUpAnswer": "不能。这里有明确的数据依赖。对并列实参不应假定固定求值顺序，需要固定顺序时可以拆成多条语句。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2 ¶4、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=99",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.guard",
+    "version": 1,
+    "type": "single",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.guard"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "提前返回只结束当前函数"
+    ],
+    "prompt": "check 提前返回后，run() 最终返回什么？",
+    "expression": "int check(int n) {\n  if (n < 0)\n    return 0;\n  return n + 1;\n}\nint run(void) {\n  int x = -2;\n  int y = check(x);\n  return y + 6;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "6",
+        "reason": "check 返回 0，外层继续加 6。"
+      },
+      {
+        "id": "B",
+        "value": "0",
+        "reason": "这是内层的返回值。"
+      },
+      {
+        "id": "C",
+        "value": "5",
+        "reason": "错误地执行了未命中的 n 加 1。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "check 的条件成立。本次 check 不会再执行第 4 行。run 接收 0 后加 6。",
+    "followUp": "如何让外层也提前退出？",
+    "followUpAnswer": "需要调用者显式检查返回值并选择返回路径，或在合适的接口下直接返回内层的结果。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.1、§6.8.6.4、§6.5.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.repeat",
+    "version": 1,
+    "type": "judge",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.repeat"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "重复调用会保留局部量吗"
+    ],
+    "prompt": "run() 两次调用 step，第二次使用第一次调用遗留的 t，因此最终返回 10。",
+    "expression": "int step(int n) {\n  int t = 1;\n  t += n;\n  return t;\n}\nint run(void) {\n  int a = step(2);\n  int b = step(4);\n  return a + b;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "把普通局部量当成了持久状态。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "两次都从 1 开始，结果是 3 加 5。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "局部量 t 从 1 变成 3。t 从 1 变成 5。run 返回 8。",
+    "followUp": "若改成 static int t = 1 呢？",
+    "followUpAnswer": "若此前从未调用且顺序执行，第一次返回 3，第二次从 3 加到 7，最终返回 10。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4、§6.5.2.2、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=57",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.take",
+    "version": 1,
+    "type": "single",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.take"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "旧值返回与新值写回"
+    ],
+    "prompt": "run() 返回多少？",
+    "expression": "int take(int *p) {\n  int old = *p;\n  *p += 4;\n  return old;\n}\nint run(void) {\n  int x = 3;\n  int y = take(&x);\n  return y * 10 + x;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "77",
+        "reason": "返回的是写入前的旧值。"
+      },
+      {
+        "id": "B",
+        "value": "37",
+        "reason": "y 为 3，x 已写回为 7。"
+      },
+      {
+        "id": "C",
+        "value": "33",
+        "reason": "忽略了指针写回。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "old 保存读取时的整数 3。通过 p 把外层 x 更新为 7。run 用 30 加 7 得到 37。",
+    "followUp": "能否直接写成 take(&x) * 10 + x？",
+    "followUpAnswer": "不建议。外层读取 x 与函数执行的先后不能按加号左右位置确定。保留两条语句可以明确要求写回后再读。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2、§6.5.2.2、§6.5.16.1、§6.8 ¶4、§6.5.2.2 ¶10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=103",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.alias",
+    "version": 1,
+    "type": "multi",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.alias"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "两个形参指向同一对象"
+    ],
+    "prompt": "执行 run() 时，哪些判断正确？",
+    "expression": "void edit(int *a, int *b) {\n  *a += 2;\n  *b *= 2;\n}\nint run(void) {\n  int x = 3;\n  edit(&x, &x);\n  return x;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "两次写入互不影响",
+        "reason": "两个参数接收的是同一地址。"
+      },
+      {
+        "id": "B",
+        "value": "第二次运算读到 5",
+        "reason": "前一条语句已完成写入。"
+      },
+      {
+        "id": "C",
+        "value": "run 返回 10",
+        "reason": "同一对象先加 2 再乘 2。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "a 与 b 均指向 run 的 x。第二条从同一对象读取 5。外层最终读到 10。",
+    "followUp": "这里为什么可以按明确顺序推导？",
+    "followUpAnswer": "两个修改分属两条完整表达式，先后顺序明确。该接口没有使用 restrict，也没有要求两个地址互异。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2、§6.5.2.2、§6.5.16.1、§6.8 ¶4、§6.5.2.2 ¶10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=103",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callread.redirect",
+    "version": 1,
+    "type": "single",
+    "group": "函数调用读码",
+    "topicIds": [
+      "c.callread.redirect"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "修改指针副本后写入谁"
+    ],
+    "prompt": "run() 返回多少？",
+    "expression": "void put(int *p, int *q) {\n  p = q;\n  *p = 9;\n}\nint run(void) {\n  int x = 2, y = 4;\n  int *r = &x;\n  put(r, &y);\n  return *r * 10 + y;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "29",
+        "reason": "r 仍指向 x，y 被改为 9。"
+      },
+      {
+        "id": "B",
+        "value": "99",
+        "reason": "给形参 p 赋值不改变外层 r。"
+      },
+      {
+        "id": "C",
+        "value": "24",
+        "reason": "忽略了通过 p 对 y 的修改。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "q 指向 y，外层 r 也指向 x。p 改指向 y 后将其写成 9。解引用得到 2，结果为 29。",
+    "followUp": "怎样才能让外层 r 本身也改指向 y？",
+    "followUpAnswer": "可以返回新指针由调用者赋给 r，或通过合适的二级指针接收 r 的地址并写回。目标的生命周期必须覆盖后续使用。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2、§6.5.2.2、§6.5.16.1、§6.8 ¶4、§6.5.2.2 ¶10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=103",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

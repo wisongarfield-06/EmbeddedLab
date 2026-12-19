@@ -134,3 +134,7 @@ src/domain/buildCases.ts 保存头文件及两个源文件的固定示例与四�
 ## 2026-12-19 · EL-028 第 1 批（已验收）
 
 src/domain/flowTrace.ts 按固定题目 ID 生成高亮行执行后的 i、sum、说明及返回值。FlowTrace 直接使用原题代码，按步骤下标读取快照。回退与重置不写入练习记录，切题重新初始化。浏览器不编译 C。scripts/check_flow_gcc.py 从题库提取十个函数体，在主机临时目录编译并验证输出。
+
+## 2026-12-19 · EL-028 第 2 批（已验收）
+
+src/domain/callFrames.ts 为固定示例记录行号、动作、调用者和各级被调用者的逻辑快照。CallTrace 复用原题代码与单步推演样式，每次切题重置步骤下标。返回行显示返回值，下一步恢复调用者。网页不编译 C，不推断栈布局。scripts/check_call_gcc.py 按题独立编译 run()，核对两种优化等级下的结果。
