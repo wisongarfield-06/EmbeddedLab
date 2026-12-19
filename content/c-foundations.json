@@ -10873,5 +10873,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.qual.target",
+    "version": 1,
+    "type": "single",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.target"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "指针能换目标吗"
+    ],
+    "prompt": "在函数内执行以下声明。哪条语句可以单独接在后面，且符合 C11 赋值约束？",
+    "expression": "unsigned x = 3, y = 9;\nconst unsigned *p = &x;",
+    "options": [
+      {
+        "id": "A",
+        "value": "*p = 7;",
+        "reason": "通过 p 得到的左值带有 const 限定。"
+      },
+      {
+        "id": "B",
+        "value": "p = &y;",
+        "reason": "指针本身允许重新赋值。"
+      },
+      {
+        "id": "C",
+        "value": "++*p;",
+        "reason": "递增也需要写回目标。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "const 限制通过 p 修改所指对象。p 可改向，*p 可读但不能直接写入。改向后读取 *p 得到 9。",
+    "followUp": "此时可以直接执行 x = 7 吗？",
+    "followUpAnswer": "可以。x 定义为普通 unsigned，限制只针对经 p 的访问。若对象本身定义为 const，不能通过强制转换绕过它来写入。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.1 ¶1、§6.5.16 ¶2、§6.7.3 ¶6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=72",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.fixed",
+    "version": 1,
+    "type": "multi",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.fixed"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "固定的是地址还是值"
+    ],
+    "prompt": "以下操作独立判断。哪些符合 C11 约束？",
+    "expression": "unsigned x = 3, y = 9;\nunsigned *const p = &x;",
+    "options": [
+      {
+        "id": "A",
+        "value": "*p = 7;",
+        "reason": "所指对象是可写的 unsigned。"
+      },
+      {
+        "id": "B",
+        "value": "p = &y;",
+        "reason": "const 限制的是指针变量。"
+      },
+      {
+        "id": "C",
+        "value": "unsigned n = *p;",
+        "reason": "读取 x 不受限制。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "p 是一个不可重新赋值的指针。可以读写 x。写 *p 和写 p 是两种操作。",
+    "followUp": "如何表达固定地址且只允许读取目标？",
+    "followUpAnswer": "可以写成 const unsigned *const p = &x。若目标还具有 volatile 访问语义，需要在所指类型上保留 volatile。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.1、§6.3.2.1 ¶1、§6.5.16 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=148",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.both",
+    "version": 1,
+    "type": "single",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.both"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "双重限定与别名"
+    ],
+    "prompt": "下面的函数返回多少？",
+    "expression": "unsigned read_back(void) {\n  unsigned x = 3;\n  const unsigned *const p = &x;\n  x = 9;\n  return *p;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "3",
+        "reason": "指针不保存 x 的历史值。"
+      },
+      {
+        "id": "B",
+        "value": "x = 9 违反约束",
+        "reason": "x 本身定义为普通 unsigned。"
+      },
+      {
+        "id": "C",
+        "value": "9",
+        "reason": "p 仍指向 x，读取的是新值。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "不能给 p 改向，也不能通过 *p 写入。这里使用的是可修改的 x。只读访问不等于拍下快照。",
+    "followUp": "需要保留旧值时怎么做？",
+    "followUpAnswer": "在更新前用 unsigned saved = *p 复制整数值。之后读取 saved，而非再次访问 x。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶6、§6.5.3.2 ¶4、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.alias",
+    "version": 1,
+    "type": "judge",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.alias"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "typedef 隐藏的星号"
+    ],
+    "prompt": "这里的 const Handle 等价于 const unsigned *，所以最后一行违反约束。",
+    "expression": "typedef unsigned *Handle;\nunsigned x = 3;\nconst Handle h = &x;\n*h = 5;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "类型别名代表完整的指针类型，不能按文本替换理解。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "h 等价于 unsigned *const，所指对象允许修改。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "整个 unsigned * 被命名为 Handle。被固定的是 h 自身。执行后 x 等于 5。",
+    "followUp": "怎样定义只读访问的别名？",
+    "followUpAnswer": "可以单独声明 typedef const unsigned *ReadHandle。让调用者能从类型名分辨读写权限。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.8、§6.7.6.1、§6.7.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=148",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.slot",
+    "version": 1,
+    "type": "single",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.slot"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "哪一层具有 volatile 语义"
+    ],
+    "prompt": "若要求通过 p 访问的整数带有 volatile 限定，而 p 自身是普通指针，应选哪种声明？",
+    "expression": "volatile unsigned status = 3;",
+    "options": [
+      {
+        "id": "A",
+        "value": "volatile unsigned *p = &status;",
+        "reason": "限定符作用在目标整数。"
+      },
+      {
+        "id": "B",
+        "value": "unsigned *volatile p = &status;",
+        "reason": "限定的是指针，且初始化丢失目标的 volatile。"
+      },
+      {
+        "id": "C",
+        "value": "volatile unsigned *volatile p = &status;",
+        "reason": "两层都有限定，不符合普通指针的要求。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "status 是 volatile unsigned。星号后不应额外限定 p。通过 *p 访问时不会丢失 volatile。",
+    "followUp": "什么时候需要考虑指针本身也会变化？",
+    "followUpAnswer": "当保存地址的槽位本身也需要按 volatile 语义访问时，才考虑限定指针。多线程共享仍须独立考虑同步和对象寿命。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶6–7、§6.7.6.1、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.snapshot",
+    "version": 1,
+    "type": "multi",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.snapshot"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "一次采样与两次读取"
+    ],
+    "prompt": "按 C 抽象机分析，哪些说法正确？status 是可读的模拟状态对象。",
+    "expression": "volatile unsigned status = 3;\nunsigned snap = status;\nunsigned a = snap;\nunsigned b = status;",
+    "options": [
+      {
+        "id": "A",
+        "value": "给 a 赋值时会重新读取 status",
+        "reason": "右侧只引用了普通变量 snap。"
+      },
+      {
+        "id": "B",
+        "value": "snap 保存第一次读取的值",
+        "reason": "整数初始化复制当时取得的数值。"
+      },
+      {
+        "id": "C",
+        "value": "初始化 b 时再次求取 status 的值",
+        "reason": "右侧重新使用了 volatile 对象。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "分别在初始化 snap 和 b 时。它不会通过 snap 自动回到状态对象。具体的硬件访问方式由实现决定。",
+    "followUp": "若希望从同一时刻的状态提取两个字段呢？",
+    "followUpAnswer": "设备允许单次读取时，先读取到局部快照，再对快照做两次掩码提取。是否读后清零还需查设备手册。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶7、§5.1.2.3、§6.3.2.1 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.skip",
+    "version": 1,
+    "type": "judge",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.skip"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "短路时还会读取吗"
+    ],
+    "prompt": "enabled 为 0，此次判断仍必须读取 status，因为它被声明为 volatile。",
+    "expression": "volatile unsigned status = 3;\nint enabled = 0;\nint ready = enabled && (status != 0);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "volatile 不会强迫未选中的表达式求值。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "左侧为假，右侧不求值。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "逻辑与按从左到右的顺序判断。整个右操作数被跳过。此次判断没有求取 status 的值。",
+    "followUp": "可以把 && 换成单个 & 吗？",
+    "followUpAnswer": "按位与不提供短路语义。如果读取状态有副作用，替换运算符可能改变设备行为。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.13 ¶3–4、§6.7.3 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.status",
+    "version": 1,
+    "type": "multi",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.status"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "只读但可能变化的状态"
+    ],
+    "prompt": "对下面的接口声明，哪些操作在函数内符合 C 类型约束？假设状态对象有效且可读。",
+    "expression": "extern const volatile unsigned flags;",
+    "options": [
+      {
+        "id": "A",
+        "value": "unsigned v = flags;",
+        "reason": "可以读取一个快照。"
+      },
+      {
+        "id": "B",
+        "value": "const volatile unsigned *p = &flags;",
+        "reason": "同时保留了两个限定符。"
+      },
+      {
+        "id": "C",
+        "value": "flags = 0;",
+        "reason": "volatile 没有取消 const 的写入限制。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "不能通过 flags 直接赋值。对象仍有可能受程序以外的因素影响。保存地址时保留目标限定。",
+    "followUp": "这能证明硬件寄存器物理上只读吗？",
+    "followUpAnswer": "不能。声明描述 C 接口的访问约束。真实寄存器的写入效果、访问宽度和读副作用要另查芯片手册。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶7、¶11、§6.5.16 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.iface",
+    "version": 1,
+    "type": "single",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.iface"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "传参时保留访问限定"
+    ],
+    "prompt": "调用 read_status(&status) 时，要求不丢失 volatile，且函数不能直接通过形参写目标。哪个形参合适？",
+    "expression": "volatile unsigned status = 3;\n/* unsigned read_status(形参); */",
+    "options": [
+      {
+        "id": "A",
+        "value": "const unsigned *p",
+        "reason": "丢失目标的 volatile 限定。"
+      },
+      {
+        "id": "B",
+        "value": "volatile unsigned *const p",
+        "reason": "固定了指针，但依然允许 *p = 7。"
+      },
+      {
+        "id": "C",
+        "value": "const volatile unsigned *p",
+        "reason": "保留 volatile 并限制通过形参写入。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "转换时必须保留已有的目标限定。给目标类型增加 const。既保留访问语义，又表达只读用途。",
+    "followUp": "如果函数只需要一个已经采好的数值呢？",
+    "followUpAnswer": "可由调用者先读取状态，再按值传 unsigned。这样读取位置清晰，函数只处理这次快照。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.2 ¶2、§6.5.16.1 ¶1、§6.3.2.3 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=120",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.qual.nested",
+    "version": 1,
+    "type": "single",
+    "group": "嵌入式 C 限定符",
+    "topicIds": [
+      "c.qual.nested"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "二级指针的限定符陷阱"
+    ],
+    "prompt": "下面最后一行为什么违反 C11 约束？",
+    "expression": "unsigned x = 3;\nunsigned *p = &x;\nconst unsigned **out = &p;",
+    "options": [
+      {
+        "id": "A",
+        "value": "因为 p 没有初始化",
+        "reason": "p 已经持有 x 的地址。"
+      },
+      {
+        "id": "B",
+        "value": "内层指针类型不兼容",
+        "reason": "不能把一级指针增加目标 const 的规则直接套到二级。"
+      },
+      {
+        "id": "C",
+        "value": "只要把 out 自身设为 const 就能解决",
+        "reason": "限制最外层指针不能修复目标类型不匹配。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "取 p 的地址得到二级指针。unsigned * 和 const unsigned * 指向不同限定的整数，不能这样隐式转换。若要输出只读地址，调用者可先声明 const unsigned *view，再传 &view。",
+    "followUp": "为什么编译器要拒绝这种写法？",
+    "followUpAnswer": "若允许通过 out 将只读对象地址写入 p，之后便可能经可写的 p 修改只读对象。强转不会自动消除这一风险。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.16.1 ¶1、示例 3、§6.7.9 ¶11",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=121",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
