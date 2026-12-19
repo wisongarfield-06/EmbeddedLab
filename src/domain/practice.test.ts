@@ -44,10 +44,10 @@ it('keeps attempts distinct across the entire bank and checks content metadata',
     const draft=advance(initial,{type:'pick',id:'A'},item)
     keys.add(advance(draft,submit,item).result?.id)
   }
-  expect(keys.size).toBe(200)
+  expect(keys.size).toBe(210)
 })
 it('isolates C practice and partitions the new topic by level',()=>{
-  expect(filterBank(true)).toHaveLength(130)
+  expect(filterBank(true)).toHaveLength(140)
   const items=filterBank(true,integerTopic)
   expect(items).toHaveLength(10)
   expect(filterBank(true,'DMA')).toHaveLength(0)

@@ -611,3 +611,17 @@ nav .icon{height:17px;margin:0}
 .callbackTrace .go{width:100%;margin-top:10px}
 .callbackTrace .arrayRead{min-height:72px}
 @media(max-width:390px){.quiz .callbackTrace{padding:10px}}
+.stringBounds .segments,.byteActions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+.stringBounds button{font-size:14px;min-height:44px;padding:3px}
+.byteGrid{display:flex;gap:4px;margin:14px 0 6px}
+.byteGrid>div{flex:1;text-align:center;border-radius:10px;padding:6px 0;background:#223673;color:#fff}
+.byteGrid small,.byteGrid samp{display:block;font:600 12px/1.6 var(--mono)}
+.stringBounds .byteGrid small{color:inherit}
+.byteGrid samp{font-size:18px}
+.byteGrid .stale{background:#e1e6f5;color:#415179}
+.byteGrid .endByte{background:#006d60}
+.byteFence{text-align:right;border-top:2px dashed #ac4922;padding-top:5px;color:#903713;font-size:12px}
+.stringBounds .arrayRead{min-height:94px}
+.stringBounds .halted,.stringBounds .halted b{color:#913510;background:#fff2e3}
+.byteActions button:not(.go){background:white;color:#194cb7;border-radius:13px}
+@media(max-width:390px){.quiz .stringBounds{padding:10px}}

@@ -9454,5 +9454,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.bounds.full",
+    "version": 1,
+    "type": "single",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.full"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "四格能放下 UART 吗"
+    ],
+    "prompt": "按 C11 规则，下面的初始化完成后，哪个判断正确？",
+    "expression": "char rx[4] = \"UART\";",
+    "options": [
+      {
+        "id": "A",
+        "value": "编译时必须报错",
+        "reason": "C 允许字符数组恰好容纳字面量中的四个普通字符。"
+      },
+      {
+        "id": "B",
+        "value": "有四个字符，没有终止符",
+        "reason": "四个位置都已占用。"
+      },
+      {
+        "id": "C",
+        "value": "最后一格自动变成零",
+        "reason": "最后一格存放 T，不会自动截掉它。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "数组下标为 0 到 3。四个字符写满数组，没有位置再放终止符。此时 rx 不是以空字符结束的字符串。",
+    "followUp": "要保存完整文本，声明如何改？",
+    "followUpAnswer": "使用 char rx[5] = \"UART\"; 或省略数组长度让编译器推导。若只处理定长字段，可以保留四字节数组并显式传长度。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.9 ¶14、§7.1.1 ¶1、§7.24.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=158",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.pad",
+    "version": 1,
+    "type": "multi",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.pad"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "初始化留下的空间"
+    ],
+    "prompt": "已包含 <string.h>。哪些表达式为真？",
+    "expression": "char a[6] = \"OK\";",
+    "options": [
+      {
+        "id": "A",
+        "value": "a[5] == 0",
+        "reason": "未显式给出的剩余元素也会被置零。"
+      },
+      {
+        "id": "B",
+        "value": "strlen(a) == 5",
+        "reason": "字符串在下标 2 已经结束。"
+      },
+      {
+        "id": "C",
+        "value": "sizeof a == 6",
+        "reason": "数组包含六个 char。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "初始化写入 O、K 和空字符。剩余元素按静态存储期对象的初始化规则处理。strlen 只统计首个终止符前的字符。",
+    "followUp": "接收函数后来覆盖前两个字节，剩余字节还会自动清零吗？",
+    "followUpAnswer": "这次声明的初始化规则不会在后续写入时自动重做。应按接收接口约定检查实收长度和终止符。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.9 ¶21、¶10、§6.5.3.4、§7.24.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=159",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.short",
+    "version": 1,
+    "type": "single",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.short"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "提前结束文本"
+    ],
+    "prompt": "在函数内执行后，strlen(a) 与 sizeof a 分别是多少？已包含 <string.h>。",
+    "expression": "char a[6] = \"OK\";\na[1] = '\\0';",
+    "options": [
+      {
+        "id": "A",
+        "value": "1 和 6",
+        "reason": "首个零提前了，数组容量不变。"
+      },
+      {
+        "id": "B",
+        "value": "2 和 6",
+        "reason": "原来的 K 已被覆盖。"
+      },
+      {
+        "id": "C",
+        "value": "1 和 2",
+        "reason": "修改元素不能缩小数组。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "数组大小由声明决定。从开头只读到一个普通字符 O。改变内容只影响字符串长度。",
+    "followUp": "在敏感文本的首位写零，原内容就全部消失了吗？",
+    "followUpAnswer": "只覆盖了首字节，其余字节可能仍保留原数据。逻辑上的空字符串不代表整段缓冲区都已清空。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.6.3、§6.5.3.4、§7.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=390",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.append",
+    "version": 1,
+    "type": "single",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.append"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "追加时留出末尾一格"
+    ],
+    "prompt": "已包含 <string.h>。要使结果为 ABCD 且不越界，n 应取多少？",
+    "expression": "char d[5] = \"AB\";\nstrncat(d, \"CDE\", n);",
+    "options": [
+      {
+        "id": "A",
+        "value": "3",
+        "reason": "再写三个字符后将没有终止符的位置。"
+      },
+      {
+        "id": "B",
+        "value": "5",
+        "reason": "参数限制追加字符数，传总容量会允许写入整个源串。"
+      },
+      {
+        "id": "C",
+        "value": "2",
+        "reason": "剩余三格中必须留一格给终止符。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "追加从原终止符的位置开始。结果还要写一个终止符。追加 C 和 D，最后一格写零。",
+    "followUp": "使用 cap - strlen(d) - 1 前要保证什么？",
+    "followUpAnswer": "先确认 d 在容量内已有终止符，容量准确，且源和目标不重叠。否则可能在计算长度时越界或发生无符号下溢。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.3.2 ¶2、§7.24.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=382",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.exact",
+    "version": 1,
+    "type": "judge",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.exact"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "复制到恰好写满"
+    ],
+    "prompt": "已包含 <string.h>。执行后可以安全调用 strlen(d)。",
+    "expression": "char d[3];\nstrncpy(d, \"SPI\", 3);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "限制复制个数不保证目标有终止符。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "复制的三个字符是 S、P、I。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "本次最多复制三个字符。源的终止符不在本次复制范围内。应增大容量并保证末尾有零，或按固定长度处理。",
+    "followUp": "总在最后一格补零会有什么代价？",
+    "followUpAnswer": "容量非零时可在最后一格写零，但本例会覆盖 I，文本变成 SP。需要保留全部数据时应扩大空间或报告失败。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.2.4 ¶2–3、§7.24.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=381",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.padding",
+    "version": 1,
+    "type": "multi",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.padding"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "短源串的补零范围"
+    ],
+    "prompt": "已包含 <string.h>。执行后哪些说法正确？",
+    "expression": "char t[5] = \"####\";\nstrncpy(t, \"OK\", 4);",
+    "options": [
+      {
+        "id": "A",
+        "value": "t[3] 仍为 #",
+        "reason": "源串短于限制时会继续补零。"
+      },
+      {
+        "id": "B",
+        "value": "t[2] 和 t[3] 都为零",
+        "reason": "前两个位置复制 O 和 K，余下两个位置填零。"
+      },
+      {
+        "id": "C",
+        "value": "t[4] 保持原值",
+        "reason": "本次只写前四个字节。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "写入范围由第三个参数决定。源串较短，后面补零到四个字节。它原本就是初始化产生的终止符。",
+    "followUp": "为什么复制一个很短的名字也可能有大量写入？",
+    "followUpAnswer": "strncpy 在源串较短时会补零到指定数量。给很大的 n 时，要把这部分写入也计入开销。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.2.4 ¶2–3、§6.7.9 ¶14",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=382",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.format",
+    "version": 1,
+    "type": "single",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.format"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "识别格式化截断"
+    ],
+    "prompt": "已包含 <stdio.h>，假设没有编码错误。r 和 d 中的文本分别是什么？",
+    "expression": "char d[4];\nint r = snprintf(d, sizeof d,\n                 \"%s\", \"UART\");",
+    "options": [
+      {
+        "id": "A",
+        "value": "3 和 UAR",
+        "reason": "返回值反映未截断时的文本长度。"
+      },
+      {
+        "id": "B",
+        "value": "4 和 UAR",
+        "reason": "四格只能存三个普通字符和一个零。"
+      },
+      {
+        "id": "C",
+        "value": "4 和 UART",
+        "reason": "完整文本至少需要五格。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "最多写入三个普通字符再加终止符。完整输出本应有四个普通字符。返回值不含终止符，达到容量说明发生截断。",
+    "followUp": "怎样把错误与截断区分开？",
+    "followUpAnswer": "先判断 r < 0 处理编码错误。否则再把 r 转为 size_t 与容量比较，大于或等于容量时输出空间不足。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.21.6.5 ¶2–3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=343",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.frame",
+    "version": 1,
+    "type": "multi",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.frame"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "只在本帧内找零"
+    ],
+    "prompt": "已包含 <string.h>。仅前三字节属于本帧，后面是旧数据。哪些判断正确？",
+    "expression": "char b[6] = {'O','K','!','X',0,0};\nsize_t n = 3;",
+    "options": [
+      {
+        "id": "A",
+        "value": "memchr(b, 0, n) 返回空指针",
+        "reason": "前三字节没有零。"
+      },
+      {
+        "id": "B",
+        "value": "strlen(b) 返回 4",
+        "reason": "数组内有零，但扫描会经过旧字符 X。"
+      },
+      {
+        "id": "C",
+        "value": "本帧字符串长度必为 3",
+        "reason": "帧内没有终止符，帧长不能代替字符串契约。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "数组容量和实收长度要分开记录。限定范围内找不到零。下标 4 才是零，得到 4，不能代表本帧长度。",
+    "followUp": "若协议要求帧内必须有终止符，应该如何处理？",
+    "followUpAnswer": "验证 n 不大于可读容量，再用 memchr 限定到 n 字节。找不到就按协议拒绝或等待后续字节，不能拿旧数据凑成一帧。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.5.1、§7.24.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=385",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.precision",
+    "version": 1,
+    "type": "judge",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.precision"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "限定日志读取范围"
+    ],
+    "prompt": "已包含 <stdio.h>，假设没有编码错误。raw 没有终止符，这次格式化仍能安全得到 ABC。",
+    "expression": "char raw[4] = {'A','B','C','D'};\nchar out[4];\nsnprintf(out, sizeof out,\n         \"%.3s\", raw);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "精度把源读取限制到三个字节，目标还可容纳终止符。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "这里的精度没有超过源数组的可读范围。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "源数组有四个有效字符。本例在精度范围内不要求源另有终止符。目标空间恰好足够。",
+    "followUp": "把 %.3s 改成 %3s 呢？",
+    "followUpAnswer": "字段宽度 3 只指定最小输出宽度，不会限制扫描源的长度。这里没有终止符，不能用这种写法。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.21.6.1 ¶8（s）、§7.21.6.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=332",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.bounds.guard",
+    "version": 1,
+    "type": "single",
+    "group": "字符串边界",
+    "topicIds": [
+      "c.bounds.guard"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "接收后安全补零"
+    ],
+    "prompt": "n 为 size_t，可能等于缓冲区容量。要保留全部接收字节，只有在能安全补零时才写，条件选哪个？",
+    "expression": "char rx[4];\n/* 已接收 n 个字节 */\nif (条件) rx[n] = '\\0';",
+    "options": [
+      {
+        "id": "A",
+        "value": "n <= sizeof rx",
+        "reason": "n 为 4 时会写到尾后位置。"
+      },
+      {
+        "id": "B",
+        "value": "n > 0",
+        "reason": "排除了可写的空帧，却允许写满时越界。"
+      },
+      {
+        "id": "C",
+        "value": "n < sizeof rx",
+        "reason": "只允许下标 0 到 3。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n 是实收字节数。写满时下一格已不属于数组。没有空间时保留原始字节并单独处理。",
+    "followUp": "若硬件总是接收四字节而上层要当文本用，怎么设计？",
+    "followUpAnswer": "可将数据复制到至少五字节的独立缓冲区，再在下标 4 补零。若可能含有内嵌零，还需用显式长度保留完整帧语义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1 ¶2、§6.5.6 ¶8、§6.5.3.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
