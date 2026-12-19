@@ -625,3 +625,12 @@ nav .icon{height:17px;margin:0}
 .stringBounds .halted,.stringBounds .halted b{color:#913510;background:#fff2e3}
 .byteActions button:not(.go){background:white;color:#194cb7;border-radius:13px}
 @media(max-width:390px){.quiz .stringBounds{padding:10px}}
+.allocation .segments{grid-template-columns:repeat(3,1fr);margin:10px 0}
+.allocation button{min-height:44px;padding:3px;font-size:13px}
+.allocation .byteGrid small{color:inherit}
+.allocation .byteGrid{margin:8px 0 12px}
+.allocation .halted,.allocation .halted b{background:#fff1e1;color:#913510}
+.heapControls{display:flex;gap:8px;margin:10px 0}
+.heapControls button:first-child{background:white;color:#194cb7;flex:1;border-radius:13px}
+.heapControls .go{flex:2}
+@media(max-width:390px){.quiz .allocation{padding:10px}}

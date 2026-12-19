@@ -9927,5 +9927,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.heap.size",
+    "version": 1,
+    "type": "single",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.size"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "为三个整数申请空间"
+    ],
+    "prompt": "已包含 <stdlib.h>。假设 int 占 4 B、指针占 8 B。哪种写法恰好为三个 int 申请空间？",
+    "expression": "int *p = NULL;",
+    "options": [
+      {
+        "id": "A",
+        "value": "p = malloc(3);",
+        "reason": "参数是字节数，3 B 放不下三个 int。"
+      },
+      {
+        "id": "B",
+        "value": "p = malloc(3 * sizeof *p);",
+        "reason": "按目标元素类型计算，共 12 B。"
+      },
+      {
+        "id": "C",
+        "value": "p = malloc(3 * sizeof p);",
+        "reason": "按指针大小申请了 24 B。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "malloc 的参数以字节计。这里操作数不是变长数组，sizeof 不会实际解引用空指针。按目标元素的大小申请，使用前仍要检查返回值。",
+    "followUp": "若数量来自外部输入，还要检查什么？",
+    "followUpAnswer": "先确认数量在业务允许范围内，再检查乘法结果能否由 size_t 表示。不要等结果已经回绕才交给 malloc。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.4、§6.5.3.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=367",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.zero",
+    "version": 1,
+    "type": "multi",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.zero"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "分清分配与初始化"
+    ],
+    "prompt": "已包含 <stdlib.h>，两次分配都成功。哪些说法有 C11 保证？",
+    "expression": "unsigned char *a = malloc(4);\nunsigned char *b = calloc(4, 1);",
+    "options": [
+      {
+        "id": "A",
+        "value": "b 的四个字节都为零",
+        "reason": "calloc 将分配空间初始化为全零位。"
+      },
+      {
+        "id": "B",
+        "value": "a 的四个字节也一定为零",
+        "reason": "malloc 不提供清零保证。"
+      },
+      {
+        "id": "C",
+        "value": "两块都需要分别释放",
+        "reason": "这是两个独立的成功分配。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "calloc 的两个参数分别给出数量和单个对象的大小。malloc 返回的对象内容不确定。用完后对 a、b 各释放一次。",
+    "followUp": "calloc 得到的指针数组一定全是空指针吗？",
+    "followUpAnswer": "不一定。全零位模式并不保证表示空指针。要按指针语义初始化时可逐项赋 NULL。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.2 ¶2、注 296、§7.22.3.4、§7.22.3.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.check",
+    "version": 1,
+    "type": "single",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.check"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "申请失败时的第一步"
+    ],
+    "prompt": "已包含 <stdlib.h>。如果 malloc 返回空指针，下面哪个位置最先出现问题？",
+    "expression": "int *p = malloc(sizeof *p);\n*p = 7;\nfree(p);",
+    "options": [
+      {
+        "id": "A",
+        "value": "sizeof *p",
+        "reason": "这里仅根据 int 类型计算大小。"
+      },
+      {
+        "id": "B",
+        "value": "*p = 7",
+        "reason": "不能通过空指针写入整数。"
+      },
+      {
+        "id": "C",
+        "value": "free(p)",
+        "reason": "传空指针本身不会释放任何对象。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "申请失败时 p 得到空指针。不存在可供写入的目标对象。在空指针分支返回错误，成功分支才写入。",
+    "followUp": "失败分支需要 free(p) 吗？",
+    "followUpAnswer": "本次没有获得新对象，无须释放它。如果之前还持有别的资源，需要按各自的所有权约定清理。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.4 ¶3、§6.5.3.2 ¶4、§7.22.3.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=367",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.grow",
+    "version": 1,
+    "type": "multi",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.grow"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "扩容成功保留哪些内容"
+    ],
+    "prompt": "已包含 <stdlib.h>。p 指向动态分配的 4 B，依次写有 UART 四个字符。扩容成功后哪些说法正确？",
+    "expression": "unsigned char *tmp = realloc(p, 6);",
+    "options": [
+      {
+        "id": "A",
+        "value": "新增两字节自动为零",
+        "reason": "扩容新增区域的值不确定。"
+      },
+      {
+        "id": "B",
+        "value": "tmp 的前四字节仍为 UART",
+        "reason": "新旧大小较小者范围内的内容保留。"
+      },
+      {
+        "id": "C",
+        "value": "旧分配对象已结束生命周期",
+        "reason": "现在应通过返回的新指针管理新对象。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "本题明确申请成功。新增两字节需要自行初始化。即便地址数值相同，旧对象也已失效。",
+    "followUp": "能否立即把 tmp 当字符串调用 strlen？",
+    "followUpAnswer": "不能保证有终止符。若要得到 UART 文本，先在 tmp[4] 写入零，再用适当的字符指针接口读取。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.5 ¶2–4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=367",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.fail",
+    "version": 1,
+    "type": "single",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.fail"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "扩容失败后谁持有旧块"
+    ],
+    "prompt": "已包含 <stdlib.h>。p 原来指向有效的 4 B 动态缓冲区，扩容失败时应怎样处理？",
+    "expression": "unsigned char *tmp = realloc(p, 6);\nif (!tmp) { /* 失败 */ }",
+    "options": [
+      {
+        "id": "A",
+        "value": "原块仍由 p 持有，可以继续用原容量",
+        "reason": "非零大小的扩容失败不会释放旧块。"
+      },
+      {
+        "id": "B",
+        "value": "原块已经被自动释放",
+        "reason": "申请失败时原块保持不变。"
+      },
+      {
+        "id": "C",
+        "value": "可按 6 B 继续写入",
+        "reason": "失败没有改变容量。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "返回空指针表示本次扩容失败。旧内容未变，容量也没变。可以稍后重试或在不用时释放。",
+    "followUp": "什么时候更新记录容量的变量？",
+    "followUpAnswer": "只在成功分支接收新指针并更新容量。失败时保持原指针和原容量一致。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.5 ¶3–4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=367",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.lost",
+    "version": 1,
+    "type": "judge",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.lost"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "覆盖唯一的地址"
+    ],
+    "prompt": "已包含 <stdlib.h>。p 是原动态块唯一的指针。若本次扩容失败，再执行 free(p) 就能释放原块。",
+    "expression": "p = realloc(p, 6);\nfree(p);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "原指针值已被空指针覆盖。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "free(NULL) 不会找回原块。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "请求大小为非零值。直接赋值会丢失旧块地址。先用临时指针接收结果，成功后再更新 p。",
+    "followUp": "用临时指针后，失败时可以直接从当前函数返回吗？",
+    "followUpAnswer": "要看所有权。如果只有当前函数持有旧块，应先释放或把所有权交回调用者。若调用者仍持有并负责清理，则可报告失败。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.5 ¶3、§7.22.3.3 ¶2、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=367",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.base",
+    "version": 1,
+    "type": "single",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.base"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "释放必须从哪里开始"
+    ],
+    "prompt": "已包含 <stdlib.h>。p 是 malloc(8) 成功返回的 unsigned char 指针。哪一行能合法释放整块空间？",
+    "expression": "unsigned char *cursor = p + 2;",
+    "options": [
+      {
+        "id": "A",
+        "value": "free(cursor);",
+        "reason": "指向块内部，不是分配函数返回的起始位置。"
+      },
+      {
+        "id": "B",
+        "value": "free(&p);",
+        "reason": "这是指针变量自己的地址。"
+      },
+      {
+        "id": "C",
+        "value": "free(p);",
+        "reason": "它仍然保存有效的分配起始地址。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "cursor 只用于定位其中的字节。内部位置不是可单独释放的分配块。释放后不能再读取 cursor 指向的数据。",
+    "followUp": "遍历缓冲区时如何降低丢失起点的风险？",
+    "followUpAnswer": "单独保留负责释放的基址，用下标或临时游标遍历。遍历结束后只由所有者释放一次。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.3 ¶2、§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.alias",
+    "version": 1,
+    "type": "judge",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.alias"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "清空一个变量不影响别名"
+    ],
+    "prompt": "已包含 <stdlib.h>，假设分配成功。把 p 清空后，最后一行也能安全执行。",
+    "expression": "void *p = malloc(4);\nvoid *q = p;\nfree(p);\np = NULL;\nfree(q);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "p 和 q 是两个独立的变量，清空 p 不会联动清空 q。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "同一个分配对象不能经别名再次释放。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "复制指针不会创建第二块内存。指向该对象的旧指针值变为不确定。赋 NULL 只改变 p，不能让 q 再次合法可用。",
+    "followUp": "把 q 也直接赋 NULL 可以吗？",
+    "followUpAnswer": "可以覆盖 q 而不读取旧值。但更重要的是指定唯一释放者，避免其他持有者在释放后继续使用。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.3 ¶2、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.null",
+    "version": 1,
+    "type": "multi",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.null"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "空指针清理路径"
+    ],
+    "prompt": "已包含 <stdlib.h>，p 初始指向一个有效动态块。哪些说法正确？",
+    "expression": "free(p);\np = NULL;\nfree(p);",
+    "options": [
+      {
+        "id": "A",
+        "value": "第一行释放原对象",
+        "reason": "此时 p 是合法的分配起始指针。"
+      },
+      {
+        "id": "B",
+        "value": "最后一行再次释放了原对象",
+        "reason": "传进去的已经是空指针。"
+      },
+      {
+        "id": "C",
+        "value": "最后一行不做任何操作",
+        "reason": "free 对空指针不执行操作。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "第一次 free 释放它。此时 p 保存空指针。没有第二次释放同一个对象。",
+    "followUp": "如果中间没有 p = NULL 呢？",
+    "followUpAnswer": "第二次释放已失效的指针会导致未定义行为。不能依赖分配器是否给出错误提示。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3.3 ¶2、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.heap.cleanup",
+    "version": 1,
+    "type": "single",
+    "group": "动态分配与释放",
+    "topicIds": [
+      "c.heap.cleanup"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "两次申请的失败清理"
+    ],
+    "prompt": "已包含 <stdlib.h>。a、b 是函数内唯一持有这些分配的变量。若第二次申请失败，返回前应补哪一句？",
+    "expression": "void *a = malloc(4);\nif (!a) return -1;\nvoid *b = malloc(8);\nif (!b) {\n  /* 在此清理 */\n  return -1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "只调用 free(b);",
+        "reason": "b 为空，a 仍未释放。"
+      },
+      {
+        "id": "B",
+        "value": "free(a);",
+        "reason": "释放已成功取得且不再使用的对象。"
+      },
+      {
+        "id": "C",
+        "value": "a = NULL;",
+        "reason": "覆盖唯一的地址会泄漏原块。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "已获得一块 4 B 空间。没有新的 8 B 对象需要释放。局部指针离开作用域不会自动释放动态块。",
+    "followUp": "如果两次都成功，函数把 b 返回给调用者呢？",
+    "followUpAnswer": "明确约定由调用者释放 b。若 a 只是临时工作区，当前函数在返回前释放 a，避免对已转交的 b 再次释放。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3 ¶1、§7.22.3.3、§7.22.3.4、§6.2.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
