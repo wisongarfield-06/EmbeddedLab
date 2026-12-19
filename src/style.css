@@ -660,3 +660,16 @@ nav .icon{height:17px;margin:0}
 .regRow:first-child{color:#b7caff;font-size:12px}
 .regRow .selectedBit{background:#385297;color:#91ffe0;border-radius:5px}
 .regLab p{font-size:14px;line-height:1.6;margin:10px 0}
+
+.sharedLab .segments{margin:10px 0}
+.sharedLab .pair{grid-template-columns:1fr 1fr}
+.sharedLab button{min-height:44px;padding:3px;font-size:14px}
+.sharedLab p{font-size:14px;line-height:1.6;margin:10px 0}
+.sharedLab .timelineBox{margin-top:12px;padding:10px 12px;border-radius:16px;background:#172954;color:#f9fbff;font-size:13px}
+.sharedLab .timelineBox>div{display:flex;align-items:center;gap:8px;min-height:38px}
+.sharedLab .timelineBox>div:first-child{justify-content:space-between;color:#b9caff;min-height:24px}
+.sharedLab .timelineBox>div+div{border-top:1px solid #ffffff26}
+.sharedLab .timelineBox b{color:inherit}
+.sharedLab .timelineBox>div+div b{min-width:44px;color:#9af5df}
+.sharedLab .timelineBox>div.isrEvent b{color:#ffd092}
+.sharedLab .timelineBox strong{margin-left:auto;padding-right:6px;font:700 18px var(--mono);color:white}

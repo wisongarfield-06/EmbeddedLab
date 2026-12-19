@@ -11833,5 +11833,514 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.share.lost",
+    "version": 1,
+    "type": "single",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.lost"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "两次加一去了哪里"
+    ],
+    "prompt": "单核模拟，初值为 4。主循环读完后，中断先加一并返回，主循环再用旧值写回。最终计数是多少？",
+    "expression": "unsigned n = 4;\nunsigned tmp = n;\nn += 1;  /* 模拟中断 */\nn = tmp + 1;",
+    "options": [
+      {
+        "id": "A",
+        "value": "4",
+        "reason": "主循环会写入 5。"
+      },
+      {
+        "id": "B",
+        "value": "5",
+        "reason": "两次写入的都是 5。"
+      },
+      {
+        "id": "C",
+        "value": "6",
+        "reason": "主循环未重新读取中断写入的值。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "主循环把 4 存进 tmp。这次改动不会更新 tmp。主循环也写入 5，少计一次。",
+    "followUp": "给 n 加 volatile 就能解决吗？",
+    "followUpAnswer": "不能。即使每次访问都实际发生，读和写之间仍可插入更新。要按平台约定保护整个读改写过程，或选用适用的原子操作。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶7、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "Arm · CMSIS-Core CPU Registers",
+        "version": "CMSIS 6",
+        "sections": "__disable_irq / __get_PRIMASK / __set_PRIMASK",
+        "url": "https://arm-software.github.io/CMSIS_6/main/Core/group__Core__Register__gr.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.snapshot",
+    "version": 1,
+    "type": "multi",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.snapshot"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同一份状态快照"
+    ],
+    "prompt": "按单核模拟顺序执行，哪两项正确？中间的赋值代表一次外部更新。",
+    "expression": "volatile unsigned status = 1;\nunsigned snap = status;\nstatus = 2;\nunsigned a = snap & 1u;\nunsigned b = snap >> 1;",
+    "options": [
+      {
+        "id": "A",
+        "value": "a 为 1",
+        "reason": "使用的是旧快照的最低位。"
+      },
+      {
+        "id": "B",
+        "value": "b 为 1",
+        "reason": "这需要从新状态 2 取值。"
+      },
+      {
+        "id": "C",
+        "value": "两个结果来自同一次取样",
+        "reason": "后两行只读 snap。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "把整数 1 复制到 snap。原对象变化不修改已有副本。a 为 1，b 为 0。",
+    "followUp": "一份快照是否总能保证一致？",
+    "followUpAnswer": "先确认产生快照的读取本身完整有效。若硬件分多次读取或有读副作用，仍需按设备规定处理。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶7、§6.5.7、§6.5.10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.pair",
+    "version": 1,
+    "type": "single",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.pair"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "两个字段拼成旧新混合值"
+    ],
+    "prompt": "单核模拟。有效采样对只有 (2,20) 与 (3,30)。主循环读序号后，中断完整替换了采样对。主循环最后拿到什么？",
+    "expression": "unsigned seq = 2, data = 20;\nunsigned a = seq;\nseq = 3; data = 30; /* 模拟中断 */\nunsigned b = data;",
+    "options": [
+      {
+        "id": "A",
+        "value": "(2,20)",
+        "reason": "读取 data 时更新已经完成。"
+      },
+      {
+        "id": "B",
+        "value": "(3,30)",
+        "reason": "a 没有重新取值。"
+      },
+      {
+        "id": "C",
+        "value": "(2,30)",
+        "reason": "两次读取跨越了更新。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "a 保存旧序号 2。此时 data 已变成 30。b 为 30，组合不属于任何完整样本。",
+    "followUp": "若每个字段都能一次读完，是否足够？",
+    "followUpAnswer": "单字段完整不保证两个字段属于同一版本。可在同一保护范围内复制整对字段，再在范围外处理副本。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8 ¶4、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=121",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "Arm · CMSIS-Core CPU Registers",
+        "version": "CMSIS 6",
+        "sections": "__disable_irq / __get_PRIMASK / __set_PRIMASK",
+        "url": "https://arm-software.github.io/CMSIS_6/main/Core/group__Core__Register__gr.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.race",
+    "version": 1,
+    "type": "judge",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.race"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "可见性与线程同步"
+    ],
+    "prompt": "C11 两个线程并发执行，只有图示访问，二者没有同步关系。volatile 足以保证读线程得到 0 或 1 之一。",
+    "expression": "volatile unsigned ready = 0;\n/* 线程 A */ ready = 1;\n/* 线程 B */ unsigned v = ready;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "非原子冲突访问缺少先行关系。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "发生数据竞争，不能枚举为两个确定结果。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两个线程的访问冲突。volatile 未把对象变为原子对象。此处不能用单核顺序模拟推断 C 线程结果。",
+    "followUp": "若只需传递这一个标志呢？",
+    "followUpAnswer": "在支持 C11 原子的实现上可用原子标志值配合原子存取。若还要发布其他数据，应另外确认发布与获取之间的同步关系。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§5.1.2.4 ¶25、§6.7.3 ¶7、§7.17.7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=38",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.bits",
+    "version": 1,
+    "type": "single",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.bits"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "不同位也会互相覆盖"
+    ],
+    "prompt": "普通控制字初始为 0。主循环计划置 bit 0，中断先置 bit 1。按模拟顺序执行后控制字是多少？",
+    "expression": "unsigned word = 0, tmp = word;\nword |= 2u; /* 模拟中断 */\nword = tmp | 1u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "写回的是旧副本与 1 的按位或。"
+      },
+      {
+        "id": "B",
+        "value": "2",
+        "reason": "忽略了主循环最后的写入。"
+      },
+      {
+        "id": "C",
+        "value": "3",
+        "reason": "需要把 bit 0 合并到更新后的值中。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "tmp 没有记录任何置位。控制字的 bit 1 暂时为 1。bit 1 随之被覆盖。",
+    "followUp": "不同任务各管一位，为什么还需要协调？",
+    "followUpAnswer": "逻辑上分属不同位，实际写入的却是同一个字。可考虑单一写入者或平台明确支持的逐位更新机制。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.12、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "Arm · CMSIS-Core CPU Registers",
+        "version": "CMSIS 6",
+        "sections": "__disable_irq / __get_PRIMASK / __set_PRIMASK",
+        "url": "https://arm-software.github.io/CMSIS_6/main/Core/group__Core__Register__gr.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.consume",
+    "version": 1,
+    "type": "multi",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.consume"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "取走计数再清零"
+    ],
+    "prompt": "单核模拟，初始积压 3 个事件，期间新增 1 个。下列判断哪些正确？",
+    "expression": "unsigned pending = 3;\nunsigned batch = pending;\npending++; /* 模拟中断 */\npending = 0;",
+    "options": [
+      {
+        "id": "A",
+        "value": "batch 包含 4 个事件",
+        "reason": "复制时只有 3 个。"
+      },
+      {
+        "id": "B",
+        "value": "新事件未计入 batch 也未保留",
+        "reason": "最后清零覆盖了新增计数。"
+      },
+      {
+        "id": "C",
+        "value": "应把取值与清零作为整体保护",
+        "reason": "避免中断在两步之间修改计数。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "复制时尚无新事件。batch 仍为 3。已取走与剩余的总数比预期少 1。",
+    "followUp": "能否把耗时处理也放进保护区？",
+    "followUpAnswer": "若只需保护交接，可先完成取值和清零，退出后再处理本地批次，减少对其他工作的阻塞。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.4、§6.5.16.1、§7.17.7.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=300",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "Arm · CMSIS-Core CPU Registers",
+        "version": "CMSIS 6",
+        "sections": "__disable_irq / __get_PRIMASK / __set_PRIMASK",
+        "url": "https://arm-software.github.io/CMSIS_6/main/Core/group__Core__Register__gr.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.split",
+    "version": 1,
+    "type": "judge",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.split"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "两次原子操作之间"
+    ],
+    "prompt": "实现支持 C11 原子。按以下顺序执行，所有共享访问都是原子的，所以最终 n 必然等于 6。",
+    "expression": "#include <stdatomic.h>\n/* 函数内 */\natomic_uint n = 4;\nunsigned t = atomic_load(&n);\natomic_fetch_add(&n, 1u);\natomic_store(&n, t + 1u);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "单次操作原子不等于整个序列原子。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "最后使用旧值写入 5。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "局部 t 不会自动变化。共享值变成 5。再次写入 5。这里没有数据竞争，仍丢了更新。",
+    "followUp": "应该怎样表达一个不可拆分的加一？",
+    "followUpAnswer": "支持对应原子操作时，两次更新都可使用 atomic_fetch_add。是否可用于特定中断上下文还需平台保证。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.17.7.1–2、§7.17.7.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=302",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.guard",
+    "version": 1,
+    "type": "single",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.guard"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "保护范围从哪里开始"
+    ],
+    "prompt": "单核模型。只有一个中断能干扰主循环，保护期间其请求会推迟到退出后处理。哪个最小连续区间能保证这次加一不覆盖中断更新？",
+    "expression": "1. t = n\n2. t = t + 1\n3. n = t\n4. 显示本地 t",
+    "options": [
+      {
+        "id": "A",
+        "value": "只保护第 3 步",
+        "reason": "读取后仍可插入中断。"
+      },
+      {
+        "id": "B",
+        "value": "只保护第 1 步",
+        "reason": "退出后到写回前仍有空隙。"
+      },
+      {
+        "id": "C",
+        "value": "从第 1 步前到第 3 步完成",
+        "reason": "完整覆盖读取和写回。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "先阻止这一中断进入。挂起的请求随后可以服务。不必把显示也纳入本次计数保护。",
+    "followUp": "如果调用者进来前就屏蔽了该中断呢？",
+    "followUpAnswer": "应保存并恢复进入前的屏蔽状态，避免退出时意外解除外层保护。具体屏蔽范围与恢复方式查平台文档。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.3 ¶7、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=140",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "Arm · CMSIS-Core CPU Registers",
+        "version": "CMSIS 6",
+        "sections": "__disable_irq / __get_PRIMASK / __set_PRIMASK",
+        "url": "https://arm-software.github.io/CMSIS_6/main/Core/group__Core__Register__gr.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.fetch",
+    "version": 1,
+    "type": "multi",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.fetch"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "原子加一返回哪个值"
+    ],
+    "prompt": "支持 C11 原子，无其他访问。哪些结论正确？",
+    "expression": "#include <stdatomic.h>\n/* 函数内 */\natomic_uint n = 4;\nunsigned a = atomic_fetch_add(&n, 1u);\nunsigned b = atomic_fetch_add(&n, 1u);",
+    "options": [
+      {
+        "id": "A",
+        "value": "a 为 4，b 为 5",
+        "reason": "每次返回更新前的值。"
+      },
+      {
+        "id": "B",
+        "value": "最后 n 为 6",
+        "reason": "执行了两次完整的原子加一。"
+      },
+      {
+        "id": "C",
+        "value": "a 为 5，b 为 6",
+        "reason": "混淆了返回值和新值。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "返回 4，同时写入 5。返回 5，同时写入 6。区分函数返回值和对象的新值。",
+    "followUp": "可以用返回值给任务分配唯一序号吗？",
+    "followUpAnswer": "在同一计数器没有回绕或重置且所有分配都使用原子加一时，可用旧值区分各次分配。还要设计耗尽后的处理方式。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.17.7.1–2、§7.17.7.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=303",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.share.platform",
+    "version": 1,
+    "type": "multi",
+    "group": "共享变量与中断",
+    "topicIds": [
+      "c.share.platform"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "原子操作能直接放进中断吗"
+    ],
+    "prompt": "将计数更新移到真实中断之前，以下哪些判断合理？实现支持 C11 原子。",
+    "expression": "#include <stdatomic.h>\natomic_uint events;\n/* 候选操作 */\natomic_fetch_add(&events, 1u);",
+    "options": [
+      {
+        "id": "A",
+        "value": "核对目标实现是否无锁",
+        "reason": "原子语义本身没有保证所有类型都无锁。"
+      },
+      {
+        "id": "B",
+        "value": "只要通过编译就证明响应时间有界",
+        "reason": "编译结果不能证明最坏执行时间。"
+      },
+      {
+        "id": "C",
+        "value": "核对中断上下文限制与时延要求",
+        "reason": "平台适用性仍需单独验证。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "不指定中断的调度细节。可用 atomic_is_lock_free 查询对象的无锁属性。无锁也不能单独证明该操作满足时延上限。",
+    "followUp": "评审时希望看到哪些证据？",
+    "followUpAnswer": "列出目标芯片和工具链、原子操作的实际实现、平台对中断调用的限制，以及高负载时延测量。单次主机运行不能替代这些证据。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.17.5.1、§7.17.7.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=298",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

@@ -92,7 +92,7 @@ with TemporaryDirectory() as temp, sync_playwright() as p:
     page.locator('[aria-label="bit 2"]').tap()
     expect(page.locator('output')).to_contain_text('= 0x12')
     tap('统计')
-    expect(page.locator('.totals dd')).to_have_text(['1 次','1 次','1 / 250'])
+    expect(page.locator('.totals dd')).to_have_text(['1 次','1 次','1 / 260'])
     page.context.close()
     print('offline touch, layout and cold restarts passed')
 
@@ -103,7 +103,7 @@ with TemporaryDirectory() as temp, sync_playwright() as p:
     chooser.value.set_files(path)
     expect(page.locator('.preview dd')).to_have_text(['1','0','0','1','0'])
     tap('确认恢复')
-    expect(page.locator('.totals dd')).to_have_text(['1 次','0 次','1 / 250'])
+    expect(page.locator('.totals dd')).to_have_text(['1 次','0 次','1 / 260'])
     page.context.close()
     page=launch('migration')
     tap('复习')

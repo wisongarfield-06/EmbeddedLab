@@ -19,9 +19,9 @@ with sync_playwright() as p:
         def count(n):
             expect(picker.locator('option')).to_have_count(n)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        count(250)
-        tap('C 专项 180')
-        count(180)
+        count(260)
+        tap('C 专项 190')
+        count(190)
         tap('整型 10')
         count(10)
         level=page.get_by_label('难度',exact=True)
@@ -55,8 +55,8 @@ with sync_playwright() as p:
             page.screenshot(path=Path(capture)/f'EL022-{w}.png')
         tap('看结论')
         expect(page.locator('.walk output')).to_contain_text('→ 0')
-        tap('全部 250')
-        count(250)
+        tap('全部 260')
+        count(260)
         tap('复习')
         expect(page.locator('.reviewTabs')).to_contain_text('历史 1')
         assert not errors,errors
