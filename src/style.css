@@ -703,3 +703,19 @@ nav .icon{height:17px;margin:0}
 .byteLane strong{font-size:18px;line-height:22px}
 .endianLab p{font-size:14px;line-height:1.6;margin:10px 0}
 .endianLab .retryLayout{width:100%;border-radius:14px;background:#e0e7f8;color:#345186}
+
+.buildLab .segments{grid-template-columns:repeat(4,1fr);margin:8px 0}
+.buildLab button{min-height:44px;padding:4px;font-size:14px}
+.buildLab p{font-size:14px;line-height:1.55;margin:10px 0}
+.buildLab .sourcePanel{padding:5px 10px 12px;border-radius:16px;background:#172954}
+.sourcePanel>div{display:flex;gap:4px}
+.sourcePanel button{flex:1;color:#c7d8ff;font:600 13px var(--mono);border-radius:12px}
+.sourcePanel [aria-pressed=true]{background:#344e90;color:white}
+.buildLab pre,.buildLab samp{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:600 12px/1.55 var(--mono);padding:0;margin:8px 0;background:transparent;color:#f0f6ff}
+.buildLab samp{border-top:1px solid #ffffff36;padding-top:8px;margin-bottom:0;color:#91ffe0}
+.buildPicks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.buildPicks button,.buildRetry{width:100%;background:#dfe7fc;color:#213f80;border-radius:13px}
+.buildTrace{background:white;border-radius:14px;padding:12px;font-size:14px}
+.buildTrace b{display:block;color:#254fbc}
+.buildTrace pre{color:#182e5b}
+.buildTrace small{display:block;margin-bottom:10px}

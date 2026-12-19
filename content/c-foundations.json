@@ -13351,5 +13351,548 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.build.flag",
+    "version": 1,
+    "type": "single",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.flag"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "宏关闭后还剩什么"
+    ],
+    "prompt": "pin.h 只有下列声明。给 pin.c 传 -DMODE=0，GCC 预处理后还剩哪些与 read_pin 有关的内容？",
+    "expression": "/* pin.h */\nint read_pin(void);\n/* pin.c */\n#include \"pin.h\"\n#if MODE == 1\nint read_pin(void) { return 7; }\n#endif",
+    "options": [
+      {
+        "id": "A",
+        "value": "声明与定义都在",
+        "reason": "条件为假，函数体被移除。"
+      },
+      {
+        "id": "B",
+        "value": "仅有声明",
+        "reason": "头文件位于条件块外。"
+      },
+      {
+        "id": "C",
+        "value": "两者都消失",
+        "reason": "条件块只控制函数体。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "声明不受下方条件控制。条件为假，跳过函数定义。调用处可见原型不代表已提供实现。",
+    "followUp": "怎样确认是宏把实现裁掉了？",
+    "followUpAnswer": "沿用实际编译参数执行 gcc -DMODE=0 -E -P pin.c，对比 MODE=1 的输出，检查函数体是否出现。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.1、§6.10.2、§6.10.3.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=180",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Preprocessor Options",
+        "version": "GCC 在线手册",
+        "sections": "-D、-U",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.units",
+    "version": 1,
+    "type": "judge",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.units"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "两个文件两套配置"
+    ],
+    "prompt": "分别编译两个源文件，之前未定义 MODE。main.c 中的宏会让 pin.c 自动选中 fast 分支。",
+    "expression": "/* main.c */\n#define MODE 1\n/* pin.c */\n#if MODE == 1\nint fast;\n#else\nint slow;\n#endif",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "混淆了编译顺序和宏的可见范围。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "pin.c 独立预处理，未定义的 MODE 在此条件中按 0 处理。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "main.c 的定义不会传到另一次独立预处理。条件相当于 0 == 1。先编译哪个文件都不改变结论。",
+    "followUp": "共享配置如何避免不一致？",
+    "followUpAnswer": "让两个文件在使用前包含同一配置头，或核对构建系统传给各文件的宏参数。修改配置后重编受影响的源文件。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§5.1.1.1–2、§6.10.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=28",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Preprocessor Options",
+        "version": "GCC 在线手册",
+        "sections": "-D、-U",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.late",
+    "version": 1,
+    "type": "multi",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.late"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "包含之后再改配置"
+    ],
+    "prompt": "config.h 只在所示位置包含一次。哪些判断正确？",
+    "expression": "/* config.h */\n#if MODE\nint enabled;\n#endif\n/* main.c */\n#define MODE 0\n#include \"config.h\"\n#undef MODE\n#define MODE 1\nint now = MODE;",
+    "options": [
+      {
+        "id": "A",
+        "value": "不会出现 enabled 声明",
+        "reason": "处理头文件时 MODE 为 0。"
+      },
+      {
+        "id": "B",
+        "value": "后面的定义会重新处理头文件",
+        "reason": "宏修改不会追溯之前的指令。"
+      },
+      {
+        "id": "C",
+        "value": "now 的初始值是 1",
+        "reason": "这次宏使用发生在重新定义之后。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "进入头文件时 MODE 仍为 0。后续取消旧定义并重新定义。now 得到 1，前面的分支不再变化。",
+    "followUp": "配置值与预期不符时先检查哪里？",
+    "followUpAnswer": "按预处理输出核对实际包含的头文件、包含顺序和命令行宏，再看配置首次被使用的位置。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.1、§6.10.2、§6.10.3.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=180",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Preprocessor Options",
+        "version": "GCC 在线手册",
+        "sections": "-D、-U",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.stop",
+    "version": 1,
+    "type": "single",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.stop"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "主动阻止非法配置"
+    ],
+    "prompt": "在 GCC C11 下，哪一步最先报告 bad_mode？",
+    "expression": "/* pin.c，传入 -DMODE=3 */\n#if MODE == 3\n#error bad_mode\n#endif\nint pin;",
+    "options": [
+      {
+        "id": "A",
+        "value": "预处理",
+        "reason": "选中的 #error 产生诊断。"
+      },
+      {
+        "id": "B",
+        "value": "链接",
+        "reason": "此时还没有可供链接的新目标文件。"
+      },
+      {
+        "id": "C",
+        "value": "程序运行",
+        "reason": "没有运行时条件判断。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "3 == 3 成立。预处理器报告 bad_mode。先核对配置来源，再重新编译。",
+    "followUp": "为什么不用普通 if 代替？",
+    "followUpAnswer": "普通 if 表达程序执行时的选择。要阻止不支持的构建配置进入后续步骤，可以在条件指令中使用 #error。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.5、§5.1.1.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=192",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Preprocessor Options",
+        "version": "GCC 在线手册",
+        "sections": "-D、-U",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.assert",
+    "version": 1,
+    "type": "judge",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.assert"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "预处理通过仍会编译失败"
+    ],
+    "prompt": "假设 sizeof(int) 为 4。仅执行 gcc -std=c11 -E check.c 就会因这条断言失败而退出。",
+    "expression": "#define N 2\n_Static_assert(sizeof(int) == N, \"width\");",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "预处理器只完成这里的宏替换。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "断言的约束检查属于后续编译。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "预处理输出中比较值为 2。题设 4 与 2 不相等。单独 -E 不执行该检查。",
+    "followUp": "为什么不把 sizeof 写进 #if？",
+    "followUpAnswer": "预处理条件不按 C 类型系统计算 sizeof。可用 _Static_assert 检查依赖类型大小的编译期条件。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.10、§5.1.1.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=163",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Overall Options",
+        "version": "GCC 在线手册",
+        "sections": "-E、-c、-o",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.conflict",
+    "version": 1,
+    "type": "single",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.conflict"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "原型与实现不同"
+    ],
+    "prompt": "在同一个 pin.c 中看到以下预处理结果。GCC C11 在哪一步发现问题？",
+    "expression": "int read_pin(void);\nint read_pin(int n) { return n; }",
+    "options": [
+      {
+        "id": "A",
+        "value": "预处理",
+        "reason": "这不是条件包含或宏展开错误。"
+      },
+      {
+        "id": "B",
+        "value": "链接",
+        "reason": "冲突声明已在同一作用域可见。"
+      },
+      {
+        "id": "C",
+        "value": "编译",
+        "reason": "一个原型不接收参数，另一个要求 int。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "函数定义也声明了类型。void 与一个 int 不兼容。检查实现与公共头的原型是否一致。",
+    "followUp": "为什么建议实现文件也包含公共头？",
+    "followUpAnswer": "让编译器在同一翻译单元核对接口。若只在不同文件分别出现，普通链接成功也不能证明声明兼容。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7 ¶4、§6.7.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=129",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Overall Options",
+        "version": "GCC 在线手册",
+        "sections": "-E、-c、-o",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.object",
+    "version": 1,
+    "type": "multi",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.object"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "有目标文件就能运行吗"
+    ],
+    "prompt": "main.c 调用已声明的 read_pin，pin.c 提供匹配定义。两条 GCC 命令都成功，哪些判断成立？",
+    "expression": "gcc -c main.c\ngcc -c pin.c",
+    "options": [
+      {
+        "id": "A",
+        "value": "已有 main.o 和 pin.o",
+        "reason": "每个源文件分别生成目标文件。"
+      },
+      {
+        "id": "B",
+        "value": "还需链接才能得到本次可执行文件",
+        "reason": "两条命令都带 -c。"
+      },
+      {
+        "id": "C",
+        "value": "已经生成可直接运行的 app",
+        "reason": "没有执行链接命令。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "两次命令都要求编译到目标文件。目标文件允许存在待解析的外部引用。执行 gcc main.o pin.o -o app。",
+    "followUp": "改了 pin.c 但忘了重新编译会怎样？",
+    "followUpAnswer": "若直接链接旧的 pin.o，程序仍可能使用旧实现。应核对构建依赖、输入文件和实际构建日志。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§5.1.1.1–2、§6.10.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=28",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Overall Options",
+        "version": "GCC 在线手册",
+        "sections": "-E、-c、-o",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.missing",
+    "version": 1,
+    "type": "single",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.missing"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "目标文件没有进入链接"
+    ],
+    "prompt": "只有 pin.o 定义 read_pin，main.o 调用它。使用普通 GCC 和 GNU 链接器，不存在其他提供者。怎样直接解决本次未定义引用？",
+    "expression": "gcc main.o -o app\n/* undefined reference to read_pin */",
+    "options": [
+      {
+        "id": "A",
+        "value": "在头文件中再写一次相同原型",
+        "reason": "新增声明无法补上缺失定义。"
+      },
+      {
+        "id": "B",
+        "value": "把 pin.o 加入链接",
+        "reason": "提供者已经存在，只是没有参与链接。"
+      },
+      {
+        "id": "C",
+        "value": "只把输出名改成 pin",
+        "reason": "文件名不参与符号解析。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "main.o 留有对 read_pin 的引用。实际只列了 main.o。使用 gcc main.o pin.o -o app。",
+    "followUp": "如果 pin.o 已在命令中，还应查什么？",
+    "followUpAnswer": "先看符号表中是否确有该全局定义，再查条件编译、内部链接、拼写和是否误用了旧目标文件。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.9 ¶5、§6.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=173",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Overall Options",
+        "version": "GCC 在线手册",
+        "sections": "-E、-c、-o",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.symbols",
+    "version": 1,
+    "type": "multi",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.symbols"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "读懂目标文件符号"
+    ],
+    "prompt": "在本例普通 ELF 目标文件中使用 GNU nm。哪些说法成立？",
+    "expression": "main.o:  U read_pin\npin.o:   00000000 T read_pin",
+    "options": [
+      {
+        "id": "A",
+        "value": "main.o 仍需解析 read_pin",
+        "reason": "U 表示该符号在本目标文件中未定义。"
+      },
+      {
+        "id": "B",
+        "value": "T 证明所有函数参数都匹配",
+        "reason": "该标记不提供完整的 C 类型检查。"
+      },
+      {
+        "id": "C",
+        "value": "pin.o 提供全局代码符号",
+        "reason": "这里的 T 是全局文本段符号。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "U 表示等待其他输入提供定义。pin.o 中的大写 T 对应全局代码符号。同时保留公共头检查函数类型。",
+    "followUp": "看到小写 t 该如何排查？",
+    "followUpAnswer": "在此类普通 ELF 文件里，小写 t 通常表示局部代码符号。检查函数是否被声明为 static，不能只看名称相同。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.9 ¶5、§6.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=173",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GNU Binutils · nm",
+        "version": "GNU nm",
+        "sections": "Symbol types U, T, t",
+        "url": "https://sourceware.org/binutils/docs/binutils/nm.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.build.duplicate",
+    "version": 1,
+    "type": "single",
+    "group": "宏与编译链接综合",
+    "topicIds": [
+      "c.build.duplicate"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "同一个实现链接了两次"
+    ],
+    "prompt": "pin.o 含普通强全局函数定义 read_pin。默认 GNU 链接器报告重复定义，首先应检查什么？",
+    "expression": "gcc main.o pin.o pin.o -o app",
+    "options": [
+      {
+        "id": "A",
+        "value": "输入列表中 pin.o 重复",
+        "reason": "两个输入都提供同一个强定义。"
+      },
+      {
+        "id": "B",
+        "value": "头文件缺少第二个声明",
+        "reason": "重复声明无法消除强定义。"
+      },
+      {
+        "id": "C",
+        "value": "main 函数必须改名",
+        "reason": "报错指向 read_pin。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "pin.o 已提供函数实现。同一目标文件参与链接两次。只保留一个实现并重新链接。",
+    "followUp": "头文件保护宏能阻止这种错误吗？",
+    "followUpAnswer": "不能。它限制同一翻译单元内的重复包含，不负责去重链接命令中的目标文件。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.9 ¶5、§6.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=173",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "GCC · Overall Options",
+        "version": "GCC 在线手册",
+        "sections": "-E、-c、-o",
+        "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
