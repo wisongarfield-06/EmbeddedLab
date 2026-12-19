@@ -12815,5 +12815,541 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.endian.little",
+    "version": 1,
+    "type": "single",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.little"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "最低地址放哪个字节"
+    ],
+    "prompt": "小端机器上，从低地址到高地址读到哪组十六进制字节？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "uint32_t v = 0x12345678u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "12 34 56 78",
+        "reason": "这是题中数值的大端排列。"
+      },
+      {
+        "id": "B",
+        "value": "78 56 34 12",
+        "reason": "最低有效字节 78 在最低地址。"
+      },
+      {
+        "id": "C",
+        "value": "87 65 43 21",
+        "reason": "移动单位是字节，不能逐个十六进制数字反转。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "从高位到低位拆成 12、34、56、78。偏移 0 存 78，偏移 1 存 56。内存顺序变化不改变整数本身。",
+    "followUp": "调试器的字窗口和字节窗口为何看起来不同？",
+    "followUpAnswer": "字窗口可能已经按目标字节序组合为整数。先确认显示单位、起始地址以及调试器的字节序设置。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.6.1、§7.20.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=62",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "ST · STM32 Cortex-M4 programming manual",
+        "version": "PM0214 Rev 10",
+        "sections": "Little-endian format · Figure 10",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=34",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.big",
+    "version": 1,
+    "type": "single",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.big"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "从大端字节还原数值"
+    ],
+    "prompt": "按大端读取下面两个字节，得到的 16 位整数是什么？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "地址递增 →  80 01",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x0180",
+        "reason": "这是小端解释。"
+      },
+      {
+        "id": "B",
+        "value": "0x8000",
+        "reason": "遗漏最低字节 01。"
+      },
+      {
+        "id": "C",
+        "value": "0x8001",
+        "reason": "80 位于高八位，01 位于低八位。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "最高位是 1。把首字节的值乘以 256。无符号值为 32769。",
+    "followUp": "如果字节顺序保持不变，只改变解释规则呢？",
+    "followUpAnswer": "按小端解释为 0x0180。改变的是各位置的权重，内存中的字节没有移动。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.6.1、§7.20.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=62",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "IETF · Internet Protocol",
+        "version": "RFC 791",
+        "sections": "Appendix B · Data Transmission Order",
+        "url": "https://www.rfc-editor.org/rfc/rfc791.html#appendix-B",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.zero",
+    "version": 1,
+    "type": "judge",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.zero"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "全零能判断端序吗"
+    ],
+    "prompt": "只观察下列整数的四个字节，就能区分大端和小端。（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "uint32_t v = 0;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "四个字节无法提供顺序差异。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "两种排列都只有零。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "没有一个位置可作标记。两种布局都得到 00 00 00 00。换用可区分位置的值。",
+    "followUp": "测试序列化为什么不能只用零和全 1？",
+    "followUpAnswer": "两者反转后都不变。可加上 0x01020304 检查顺序，再用 0x80000001 检查高位处理。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.6.1、§7.20.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=62",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "ST · STM32 Cortex-M4 programming manual",
+        "version": "PM0214 Rev 10",
+        "sections": "Little-endian format · Figure 10",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=34",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.offset",
+    "version": 1,
+    "type": "multi",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.offset"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "按地址定位有效字节"
+    ],
+    "prompt": "小端存放时，以下哪些判断正确？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "uint32_t v = 0xA1B2C3D4u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "偏移 1 是 C3",
+        "reason": "偏移 0 是 D4，下一字节是 C3。"
+      },
+      {
+        "id": "B",
+        "value": "偏移 2 是 C3",
+        "reason": "偏移 2 存 B2。"
+      },
+      {
+        "id": "C",
+        "value": "偏移 3 是 A1",
+        "reason": "最高有效字节在最高地址。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "从最高到最低依次是 A1、B2、C3、D4。依次是 D4、C3、B2、A1。偏移 1 和 3 分别对应 C3 和 A1。",
+    "followUp": "右移八位再取低八位是否也依赖端序？",
+    "followUpAnswer": "对这里的整数值做无符号移位和掩码，结果为 0xC3。它描述数值的位权，和按地址索引不同。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.6.1、§7.20.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=62",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "ST · STM32 Cortex-M4 programming manual",
+        "version": "PM0214 Rev 10",
+        "sections": "Little-endian format · Figure 10",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=34",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.send",
+    "version": 1,
+    "type": "single",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.send"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "主机顺序与发送顺序"
+    ],
+    "prompt": "主机为小端，协议规定 16 位长度字段高字节先发。线上应先后发送哪两个字节？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "uint16_t length = 0x012Cu;",
+    "options": [
+      {
+        "id": "A",
+        "value": "01 2C",
+        "reason": "按协议从高位发出。"
+      },
+      {
+        "id": "B",
+        "value": "2C 01",
+        "reason": "这是主机的地址递增顺序。"
+      },
+      {
+        "id": "C",
+        "value": "12 0C",
+        "reason": "没有按八位划分字节。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "高字节为 01，低字节为 2C。小端内存是 2C 01，协议要求高字节先发。按字段规则构造输出。",
+    "followUp": "对端若是大端，发送代码要跟着变吗？",
+    "followUpAnswer": "协议没有变化时，线上顺序保持固定。双方分别负责本地数值与协议字节之间的转换。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.6.1、§7.20.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=62",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "ST · STM32 Cortex-M4 programming manual",
+        "version": "PM0214 Rev 10",
+        "sections": "Little-endian format · Figure 10",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=34",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "IETF · Internet Protocol",
+        "version": "RFC 791",
+        "sections": "Appendix B · Data Transmission Order",
+        "url": "https://www.rfc-editor.org/rfc/rfc791.html#appendix-B",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.pack",
+    "version": 1,
+    "type": "multi",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.pack"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "拆出协议低字节"
+    ],
+    "prompt": "协议要求低字节先发，以下哪些表达式可独立求出首字节的数值？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "uint16_t v = 0xCAFEu;",
+    "options": [
+      {
+        "id": "A",
+        "value": "v >> 8",
+        "reason": "这得到高字节 0xCA。"
+      },
+      {
+        "id": "B",
+        "value": "v & 0xFFu",
+        "reason": "掩码保留低八位。"
+      },
+      {
+        "id": "C",
+        "value": "(uint8_t)v",
+        "reason": "转为八位无符号数会保留低八位。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "低位在这个协议中先发送。掩码与无符号窄化都得到 254。右移八位后的 CA 应排在第二位。",
+    "followUp": "若高字节先发，是否要翻转每个字节里的位？",
+    "followUpAnswer": "不需要。这里仅改变两个字节的先后次序，单个字节内部的位值不变。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.7、§6.5.10、§6.5.12、§6.3.1.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=113",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.wide",
+    "version": 1,
+    "type": "single",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.wide"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "先扩宽再移位"
+    ],
+    "prompt": "假设 int 为 32 位，uint32_t 为 unsigned int。哪个表达式能安全得到 0x80000000？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "uint8_t b = 0x80u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "(uint32_t)(b << 24)",
+        "reason": "移位前提升到有符号 int，结果不可表示，外层转换太晚。"
+      },
+      {
+        "id": "B",
+        "value": "(uint32_t)b << 24",
+        "reason": "先转为 32 位无符号数再移位。"
+      },
+      {
+        "id": "C",
+        "value": "(uint32_t)b << 32",
+        "reason": "移位计数等于操作数宽度。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "在题设中可以被 int 完整表示。128 乘 2 的 24 次方超出 32 位有符号 int 的正数范围。再移 24 位，将 80 放入最高字节。",
+    "followUp": "拼装四字节字段还需检查什么？",
+    "followUpAnswer": "先检查缓冲区剩余长度至少四字节，按协议确认各字节权重，再逐个扩宽、移位和合并。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.7、§6.5.10、§6.5.12、§6.3.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=113",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.copy",
+    "version": 1,
+    "type": "judge",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.copy"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "复制字节会转换端序吗"
+    ],
+    "prompt": "已包含必要头文件。小端主机执行后，v 等于 0x1234。（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "unsigned char src[2] = {0x12,0x34};\nuint16_t v;\nmemcpy(&v, src, sizeof v);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "复制操作不了解协议字段。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "小端主机把 12 解释为最低字节。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "按地址顺序逐字节复制。小端主机将其赋予最低权重。复制没有交换字节。",
+    "followUp": "为什么有时仍选择 memcpy？",
+    "followUpAnswer": "它可把足够长的字节区复制到正确对齐的目标对象。还需要根据协议与主机的顺序决定是否转换。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.24.2.1、§6.2.6.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=380",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "ST · STM32 Cortex-M4 programming manual",
+        "version": "PM0214 Rev 10",
+        "sections": "Little-endian format · Figure 10",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=34",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.unaligned",
+    "version": 1,
+    "type": "multi",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.unaligned"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "偏移一字节的报文头"
+    ],
+    "prompt": "已知 buf 起点四字节对齐，uint32_t 要求四字节对齐。报文从偏移 1 起存放四字节大端字段。哪些判断正确？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "unsigned char buf[5] = {0,1,2,3,4};\n/* 候选 */ (uint32_t *)(buf + 1)",
+    "options": [
+      {
+        "id": "A",
+        "value": "该指针转换不满足对齐要求",
+        "reason": "偏移 1 后不再满足四字节对齐。"
+      },
+      {
+        "id": "B",
+        "value": "可从四个字节分别扩宽再按位组合",
+        "reason": "按高字节在前解得 0x01020304。"
+      },
+      {
+        "id": "C",
+        "value": "强转会自动完成大端转换",
+        "reason": "指针转换不重新排列字节。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "偏移 1 至 4 都在数组内。偏移 1 处不符合所需对齐，题示转换本身即有未定义行为。将 01、02、03、04 分别放入由高到低的四个字节位置。",
+    "followUp": "如果起始地址刚好对齐就可以强转读取吗？",
+    "followUpAnswer": "还需满足有效类型等访问约束。字符数组并不会因此成为 uint32_t 对象，仍可使用逐字节解析。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.3 ¶7、§6.5 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=74",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "IETF · Internet Protocol",
+        "version": "RFC 791",
+        "sections": "Appendix B · Data Transmission Order",
+        "url": "https://www.rfc-editor.org/rfc/rfc791.html#appendix-B",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.endian.inspect",
+    "version": 1,
+    "type": "single",
+    "group": "字节序与协议",
+    "topicIds": [
+      "c.endian.inspect"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "用字符指针观察对象"
+    ],
+    "prompt": "小端主机上，哪个表达式可按 C11 规则观察 v 的最低地址字节？（每字节 8 位，整数为无填充的无符号数。）",
+    "expression": "uint16_t v = 0xABCDu;",
+    "options": [
+      {
+        "id": "A",
+        "value": "*(float *)&v",
+        "reason": "类型不兼容，还可能违反对齐或范围要求。"
+      },
+      {
+        "id": "B",
+        "value": "((unsigned char *)&v)[2]",
+        "reason": "对象只有两个字节，索引 2 越界。"
+      },
+      {
+        "id": "C",
+        "value": "((unsigned char *)&v)[0]",
+        "reason": "字符类型允许访问对象表示，得到 0xCD。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "可用偏移为 0 与 1。指向对象最低地址的字节。小端布局下为 CD。",
+    "followUp": "这种访问许可可以反向套用吗？",
+    "followUpAnswer": "不能。允许用字符类型观察整数对象，不表示任意字符缓冲区都能通过整数指针直接解引用。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.3 ¶7、§6.5 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=74",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "ST · STM32 Cortex-M4 programming manual",
+        "version": "PM0214 Rev 10",
+        "sections": "Little-endian format · Figure 10",
+        "url": "https://www.st.com/resource/en/programming_manual/DM00046982-.pdf#page=34",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

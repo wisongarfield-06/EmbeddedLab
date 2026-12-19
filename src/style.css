@@ -688,3 +688,18 @@ nav .icon{height:17px;margin:0}
 .byteMap .cell-间隙,.byteMap .cell-尾补{background:#283e6b;color:#dae5ff;border:1px dashed #92abd6;font-size:12px}
 .structLab p{font-size:14px;line-height:1.6;margin:10px 0}
 .structLab .retryLayout{width:100%;border-radius:14px;background:#e0e7f8;color:#345186}
+
+.endianLab .segments{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin:9px 0}
+.endianLab button{min-height:44px;padding:3px;font-size:14px}
+.endianLab .segments[aria-label="十六进制数值"] button,.endianLab .segments[aria-label="预测接收值"] button{font:600 13px var(--mono)}
+.byteLanes{background:#172954;border-radius:16px;padding:12px}
+.byteLane+.byteLane{margin-top:10px}
+.byteLane b{color:#edf3ff;font-size:13px}
+.byteLane>div{display:flex;gap:5px;margin-top:5px}
+.byteLane span{flex:1;border-radius:9px;background:#cfdeff;text-align:center;padding:5px}
+.byteLane .lowByte{background:#97f4d7}
+.byteLane .highByte{background:#ffdb9a}
+.byteLane i,.byteLane strong{display:block;font:600 11px/16px var(--mono);color:#13204b}
+.byteLane strong{font-size:18px;line-height:22px}
+.endianLab p{font-size:14px;line-height:1.6;margin:10px 0}
+.endianLab .retryLayout{width:100%;border-radius:14px;background:#e0e7f8;color:#345186}
