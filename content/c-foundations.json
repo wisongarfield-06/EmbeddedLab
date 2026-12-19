@@ -12342,5 +12342,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.align.id",
+    "version": 1,
+    "type": "single",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.id"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "寻找第一个对齐位置"
+    ],
+    "prompt": "id 从偏移几开始？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct A {\n  u8 tag;\n  u32 id;\n  u16 len;\n};",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "这是 tag 后第一个空位，但没有对齐到 4。"
+      },
+      {
+        "id": "B",
+        "value": "4",
+        "reason": "4 是不小于 1 的最小 4 的倍数。"
+      },
+      {
+        "id": "C",
+        "value": "8",
+        "reason": "偏移 4 已能容纳 id，无需再跳四字节。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "首成员占一个字节。偏移 1、2、3 留空。它占据偏移 4 到 7。",
+    "followUp": "如何在自己的工具链上验证？",
+    "followUpAnswer": "包含 stddef.h 后用 offsetof(struct A, id) 取字节偏移。先用目标平台的真实类型定义示例别名。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4、§7.19 offsetof",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=306",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.len",
+    "version": 1,
+    "type": "judge",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.len"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "已经对齐还要补吗"
+    ],
+    "prompt": "len 从偏移 10 开始，因为每个 u16 前都要补两个字节。题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct A {\n  u8 tag;\n  u32 id;\n  u16 len;\n};",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "对齐规定起点的倍数，不规定固定补几个字节。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "偏移 8 本身就满足两字节对齐。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "tag 占 0，id 占 4 至 7。8 可以被 2 整除。它之前无需再填充。",
+    "followUp": "为什么 sizeof 仍可能是 12？",
+    "followUpAnswer": "末成员结束后下一空位是 10，整体要补到 4 的倍数，因此尾部另有 2 字节。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.chars",
+    "version": 1,
+    "type": "multi",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.chars"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "数组成员后的空隙"
+    ],
+    "prompt": "哪些判断正确？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct D { u8 a[3]; u16 b; };",
+    "options": [
+      {
+        "id": "A",
+        "value": "a[2] 在偏移 2",
+        "reason": "数组元素连续，每个占一个字节。"
+      },
+      {
+        "id": "B",
+        "value": "b 在偏移 3",
+        "reason": "3 不满足两字节对齐。"
+      },
+      {
+        "id": "C",
+        "value": "b 在偏移 4",
+        "reason": "偏移 3 是填充。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "数组元素从偏移 0 连续排到 2。将 3 向上补到偶数 4。b 占 4 和 5，结束处已对齐。",
+    "followUp": "把 a 扩到四个字节会怎样？",
+    "followUpAnswer": "原本的间隙变成 a[3] 的存储。b 的偏移和整体大小都不变。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.offset",
+    "version": 1,
+    "type": "single",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.offset"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "偏移与字段末端"
+    ],
+    "prompt": "已包含 stddef.h。哪个表达式表示 len 后第一个字节相对结构体开头的偏移？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct A {\n  u8 tag;\n  u32 id;\n  u16 len;\n};\nstruct A x;",
+    "options": [
+      {
+        "id": "A",
+        "value": "sizeof x",
+        "reason": "12 包含了尾部填充。"
+      },
+      {
+        "id": "B",
+        "value": "offsetof(struct A, len)",
+        "reason": "8 指向 len 开头。"
+      },
+      {
+        "id": "C",
+        "value": "offsetof(struct A, len) + sizeof x.len",
+        "reason": "起点 8 加长度 2 得到 10。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "sizeof x.len 只计成员自身。offsetof 返回相对结构体开头的字节偏移。偏移 10 与 11 都是尾部填充。",
+    "followUp": "能这样求位域的位置吗？",
+    "followUpAnswer": "不能直接套用。C11 对位域使用 offsetof 的行为未定义，也不允许对位域表达式使用 sizeof。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4、§7.19 offsetof",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=306",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.tail",
+    "version": 1,
+    "type": "multi",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.tail"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "区分内部和尾部填充"
+    ],
+    "prompt": "哪些数值符合题设？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct A {\n  u8 tag;\n  u32 id;\n  u16 len;\n};",
+    "options": [
+      {
+        "id": "A",
+        "value": "内部填充 3 字节",
+        "reason": "位于 tag 和 id 之间。"
+      },
+      {
+        "id": "B",
+        "value": "尾部填充 2 字节",
+        "reason": "位于 len 之后。"
+      },
+      {
+        "id": "C",
+        "value": "sizeof 为 7",
+        "reason": "7 只统计了字段本身。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "三个宽度分别为 1、4、2。len 结束后已用到偏移 9。还要补齐偏移 10 和 11。",
+    "followUp": "已知 sizeof 能否直接推断内部填充位置？",
+    "followUpAnswer": "不能。总大小只说明所占空间，还需成员偏移与宽度才能定位间隙。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=108",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.array",
+    "version": 1,
+    "type": "single",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.array"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "数组的实际占用"
+    ],
+    "prompt": "以下数组本身占多少字节？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct A {\n  u8 tag;\n  u32 id;\n  u16 len;\n};\nstruct A rows[3];",
+    "options": [
+      {
+        "id": "A",
+        "value": "36",
+        "reason": "每个元素都完整占用 12 字节。"
+      },
+      {
+        "id": "B",
+        "value": "34",
+        "reason": "最后一个元素也包含尾部填充。"
+      },
+      {
+        "id": "C",
+        "value": "21",
+        "reason": "不能只乘成员净长度。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "包含内部 3 字节与尾部 2 字节填充。元素起点为 0、12、24。末元素也保留完整对象大小。",
+    "followUp": "如果 rows 是函数的数组形参呢？",
+    "followUpAnswer": "普通数组形参会调整为指针，在函数内对该形参做 sizeof 得到的是指针大小。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4、§6.2.5 ¶20",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=108",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.next",
+    "version": 1,
+    "type": "single",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.next"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "跨元素定位字段"
+    ],
+    "prompt": "rows[1].id 相对整个数组起点偏移多少字节？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct A {\n  u8 tag;\n  u32 id;\n  u16 len;\n};\nstruct A rows[2];",
+    "options": [
+      {
+        "id": "A",
+        "value": "4",
+        "reason": "这是第一个元素内 id 的偏移。"
+      },
+      {
+        "id": "B",
+        "value": "14",
+        "reason": "把首元素的尾部填充漏掉了。"
+      },
+      {
+        "id": "C",
+        "value": "16",
+        "reason": "跨过一个 12 字节的元素，再加 4。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "每个 A 的大小包含填充。其内部布局与第一个相同。元素起点加上成员相对偏移 4。",
+    "followUp": "怎样推广到第 i 个元素？",
+    "followUpAnswer": "在有效下标范围内，相对偏移等于 i 乘元素大小，再加目标成员的 offsetof。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4、§7.19 offsetof、§6.2.5 ¶20",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=306",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.order",
+    "version": 1,
+    "type": "multi",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.order"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "比较两种成员顺序"
+    ],
+    "prompt": "从 A 改为 B，哪些说法成立？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct A {\n  u8 tag;\n  u32 id;\n  u16 len;\n};\nstruct B { u32 id; u16 len; u8 tag; };",
+    "options": [
+      {
+        "id": "A",
+        "value": "所有成员偏移都不变",
+        "reason": "例如 id 从偏移 4 移到 0。"
+      },
+      {
+        "id": "B",
+        "value": "B 的大小为 8 字节",
+        "reason": "字段连续用掉七字节，尾部补一。"
+      },
+      {
+        "id": "C",
+        "value": "每个对象节省 4 字节",
+        "reason": "A 占 12，B 占 8。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "仅改变声明次序。三个成员之间无间隙。整体为 8，比 A 少 4。",
+    "followUp": "已有二进制接口能直接重排吗？",
+    "followUpAnswer": "不要只看容量。旧代码若依赖偏移或对象大小，需要先核对接口约定并协调版本。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.nested",
+    "version": 1,
+    "type": "judge",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.nested"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "嵌套结构的尾部"
+    ],
+    "prompt": "外层的 c 可以放在内层 E 的尾部填充处，即相对 F 偏移 5。题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct E { u16 a; u8 b; };\nstruct F { u8 x; struct E e; u8 c; };",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "内层尾部填充属于 e 的对象空间。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "e 起于 2 且占 4 字节，c 最早在 6。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "a 占两字节，b 占一字节，再补一字节。外层 x 后补一字节，e 覆盖 2 至 5。外层末尾再补一字节，F 总大小为 8。",
+    "followUp": "怎样确定 e.b 在外层的偏移？",
+    "followUpAnswer": "把 e 在 F 内的偏移 2 加上 b 在 E 内的偏移 2，得到 4。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.align.alternate",
+    "version": 1,
+    "type": "single",
+    "group": "结构体布局推导",
+    "topicIds": [
+      "c.align.alternate"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "不按大小降序也能紧凑吗"
+    ],
+    "prompt": "以下 C 与 B 的 sizeof 分别是多少？题设中 u8、u16、u32 的大小与对齐分别为 1、2、4 字节。各成员取最近可用对齐位置，整体按最大对齐补齐。",
+    "expression": "struct C { u8 tag; u16 len; u32 id; };\nstruct B { u32 id; u16 len; u8 tag; };",
+    "options": [
+      {
+        "id": "A",
+        "value": "8 和 8",
+        "reason": "两者都只浪费一个字节。"
+      },
+      {
+        "id": "B",
+        "value": "12 和 8",
+        "reason": "C 的 len 结束时已对齐到 4。"
+      },
+      {
+        "id": "C",
+        "value": "7 和 7",
+        "reason": "成员净长度不等于整体大小。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "偏移 1 留空，len 占 2、3。C 总大小为 8。C 的间隙在内部，B 的间隙在尾部。",
+    "followUp": "如何证明这个大小已达到下限？",
+    "followUpAnswer": "题设中三个普通成员合计 7 字节，整体大小必须是 4 的倍数，因此至少为 8。达到下限的顺序可以不止一种。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.8、§6.7.2.1 ¶14–17、§6.5.3.4 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=133",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

@@ -1,3 +1,4 @@
+import { StructLayout } from './StructLayout'
 import { SharedCounter } from './SharedCounter'
 import { RegisterMask } from './RegisterMask'
 import { Qualifiers } from './Qualifiers'
@@ -15,13 +16,13 @@ import { Walk } from './CLesson'
 import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, sharedTopic, registerTopic, qualifierTopic, lifeTopic, allocationTopic, boundsTopic, callbackTopic, doubleTopic, paramTopic, filterBank, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, layoutTopic, sharedTopic, registerTopic, qualifierTopic, lifeTopic, allocationTopic, boundsTopic, callbackTopic, doubleTopic, paramTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
-const shortcuts = [[sharedTopic,'共享'],[registerTopic,'掩码'],[qualifierTopic,'限定符'],[lifeTopic,'生存期'],[allocationTopic,'分配'],[boundsTopic,'边界'],[callbackTopic,'回调'],[doubleTopic,'二级'],[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
+const shortcuts = [[layoutTopic,'对齐'],[sharedTopic,'共享'],[registerTopic,'掩码'],[qualifierTopic,'限定符'],[lifeTopic,'生存期'],[allocationTopic,'分配'],[boundsTopic,'边界'],[callbackTopic,'回调'],[doubleTopic,'二级'],[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
   const guide=shortcuts.some(([group])=>group===q.group) && cLessons.find(l=>l.id===q.id)
   return <div className="analysis">
@@ -43,6 +44,7 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     {q.id==='c.scope.calls' && <Lifetime/>}
     {q.id==='c.link.share' && <Linkage/>}
     {q.id==='c.macro.square' && <MacroWalk/>}
+    {q.group===layoutTopic && <StructLayout key={q.id}/>}
     {q.group===sharedTopic && <SharedCounter key={q.id}/>}
     {q.group===registerTopic && <RegisterMask key={q.id} flags={['c.reg.ack','c.reg.rmw'].includes(q.id)}/>}
     {q.group===qualifierTopic && <Qualifiers key={q.id}/>}

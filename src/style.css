@@ -673,3 +673,18 @@ nav .icon{height:17px;margin:0}
 .sharedLab .timelineBox>div+div b{min-width:44px;color:#9af5df}
 .sharedLab .timelineBox>div.isrEvent b{color:#ffd092}
 .sharedLab .timelineBox strong{margin-left:auto;padding-right:6px;font:700 18px var(--mono);color:white}
+
+.structLab .segments{margin:10px 0}
+.structLab button{min-height:44px;padding:3px;font-size:14px}
+.fieldOrder{display:flex;gap:4px;margin:10px 0}
+.fieldOrder span{flex:1;padding:10px 0;border-radius:11px;background:white;text-align:center;font:600 13px var(--mono)}
+.byteMap{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:12px;border-radius:16px;background:#172954}
+.byteMap>div{grid-column:1/-1;display:flex;justify-content:space-between;margin-bottom:4px}
+.byteMap>div b{font-size:13px;color:white}
+.byteMap span{border-radius:8px;padding:5px;text-align:center;font:700 14px var(--mono);color:#13204b;background:#c3d6ff}
+.byteMap i{display:block;text-align:left;font:600 11px var(--mono)}
+.byteMap .cell-tag{background:#91f2d6}
+.byteMap .cell-len{background:#ffda99}
+.byteMap .cell-间隙,.byteMap .cell-尾补{background:#283e6b;color:#dae5ff;border:1px dashed #92abd6;font-size:12px}
+.structLab p{font-size:14px;line-height:1.6;margin:10px 0}
+.structLab .retryLayout{width:100%;border-radius:14px;background:#e0e7f8;color:#345186}
