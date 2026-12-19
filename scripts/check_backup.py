@@ -78,7 +78,7 @@ with sync_playwright() as p:
     upload(data)
     with page.expect_navigation(wait_until='load'):
         click('确认恢复')
-    expect(page.locator('.totals dd')).to_have_text(['3 次','1 次','3 / 310'])
+    expect(page.locator('.totals dd')).to_have_text(['3 次','1 次','3 / 320'])
     click('复习')
     for text in ['错题本 1','历史 3','收藏 1','已掌握 1']:
         expect(page.locator('.reviewTabs')).to_contain_text(text)
@@ -103,7 +103,7 @@ with sync_playwright() as p:
     upload(data)
     expect(page.locator('.preview dd')).to_have_text(['2','0','1','0','1'])
     click('确认恢复')
-    expect(page.locator('.totals dd')).to_have_text(['3 次','2 次','3 / 310'])
+    expect(page.locator('.totals dd')).to_have_text(['3 次','2 次','3 / 320'])
     page.close()
     page=fresh()
     page.goto(file.as_uri())

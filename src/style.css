@@ -742,3 +742,10 @@ nav .icon{height:17px;margin:0}
 .callFrames>div.activeCall{background:#c9f6e9;color:#095b4f}
 .callFrames b,.callFrames samp{color:inherit;font:600 13px/1.5 var(--mono);overflow-wrap:anywhere}
 .callFrames small{color:inherit;font-size:12px;text-align:right}
+
+.memoryCells {display:flex;gap:6px;margin:10px 0}
+.memoryCells>div {flex:1;text-align:center;border:1px solid #dde3f1;background:#f6f8fd;border-radius:13px;padding:7px 0;color:#536281}
+.memoryCells strong {display:block;font:700 23px/1.4 monospace}
+.memoryCells .reading {background:#e2f1ff;border-color:#5197f6;color:#144fba}
+.memoryCells .writing {background:#fff1db;border-color:#ea983c;color:#904000}
+.memoryCells small {color:inherit;font-weight:600}

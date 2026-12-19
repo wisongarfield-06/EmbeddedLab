@@ -138,3 +138,7 @@ src/domain/flowTrace.ts 按固定题目 ID 生成高亮行执行后的 i、sum�
 ## 2026-12-19 · EL-028 第 2 批（已验收）
 
 src/domain/callFrames.ts 为固定示例记录行号、动作、调用者和各级被调用者的逻辑快照。CallTrace 复用原题代码与单步推演样式，每次切题重置步骤下标。返回行显示返回值，下一步恢复调用者。网页不编译 C，不推断栈布局。scripts/check_call_gcc.py 按题独立编译 run()，核对两种优化等级下的结果。
+
+## 2026-12-19 · EL-028 第 3 批（已验收）
+
+src/domain/memoryTrace.ts 按固定题号生成行号、读写下标和数组快照。写入使用新数组，旧步骤保持原值。MemoryTrace 只保存当前步号，切题重置，回放不产生作答记录。scripts/check_memory_gcc.py 从题库提取独立函数，分别用主机 GCC 两种优化等级对照返回值。

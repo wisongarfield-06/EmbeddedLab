@@ -14840,5 +14840,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.memread.sum",
+    "version": 1,
+    "type": "single",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.sum"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "累加一帧采样值"
+    ],
+    "prompt": "三次采样全部累加后，run() 返回多少？",
+    "expression": "int run(void) {\n  int a[] = {2, 5, 4};\n  int total = 0;\n  for (int i=0;i<3;i++) {\n    total += a[i];\n  }\n  return total;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "7",
+        "reason": "只加了前两项。"
+      },
+      {
+        "id": "B",
+        "value": "11",
+        "reason": "2 加 5 再加 4。"
+      },
+      {
+        "id": "C",
+        "value": "9",
+        "reason": "漏掉了下标 0。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "total 初值为 0，首个下标为 0。累计值依次变为 2、7、11。i 等于 3 时条件失败，返回 11。",
+    "followUp": "为什么不把条件改成 i <= 3？",
+    "followUpAnswer": "数组只有三项，下标 3 已在末项之后。多执行一次就会越界读取。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.8.5.3、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.stride",
+    "version": 1,
+    "type": "multi",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.stride"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "从交织采样中抽取一路"
+    ],
+    "prompt": "偶数、奇数下标分别存放两路数据。哪些说法成立？",
+    "expression": "int run(void) {\n  int a[] = {4, 7, 6, 3};\n  int s = 0;\n  for (int i=1;i<4;i+=2) {\n    s += a[i];\n  }\n  return s;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "先读 7",
+        "reason": "首个下标为 1。"
+      },
+      {
+        "id": "B",
+        "value": "第二次读 6",
+        "reason": "步长是 2，跳过下标 2。"
+      },
+      {
+        "id": "C",
+        "value": "返回 10",
+        "reason": "7 与 3 相加。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "首项读取 a[1] 的 7。下一个下标为 3，累加 3。条件失败，返回 10。",
+    "followUp": "若还要取另一路，如何改动？",
+    "followUpAnswer": "从下标 0 开始，步长保持 2。会读 4 和 6，恰好也得 10，所以仅核对总和无法发现选错通道。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.8.5.3、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.offset",
+    "version": 1,
+    "type": "single",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.offset"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "相对下标换算为数组下标"
+    ],
+    "prompt": "指针从第二个元素出发，run() 返回多少？",
+    "expression": "int run(void) {\n  int a[] = {8, 3, 6, 9};\n  int *p = a + 1;\n  return p[2];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "6",
+        "reason": "把 p 当成了 a。"
+      },
+      {
+        "id": "B",
+        "value": "3",
+        "reason": "这是 p[0] 的值。"
+      },
+      {
+        "id": "C",
+        "value": "9",
+        "reason": "实际下标为 1 加 2。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "形成指针时还没有读取元素。p[2] 指向的元素是 a[3]。该项值为 9。",
+    "followUp": "p[3] 可以读吗？",
+    "followUpAnswer": "不可以。它尝试读取 a[4]，尾后位置不属于有效元素。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8、§6.5.2.1、§6.5.3.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.last",
+    "version": 1,
+    "type": "judge",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.last"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "从尾后位置回看末项"
+    ],
+    "prompt": "end 指向尾后位置，因此这里的 end[-1] 一定越界。",
+    "expression": "int run(void) {\n  int a[] = {3, 8, 5};\n  int *end = a + 3;\n  return end[-1];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "读取前先退回了一项。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "实际读取 a[2]。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "end 表示 a 加 3，尚未解引用。end 减 1 指向 a[2]。返回 5，没有访问 a[3]。",
+    "followUp": "如果逻辑长度为 0，能照搬此写法吗？",
+    "followUpAnswer": "不能。若 end 等于数组起点，再向前退一步就不在允许范围内。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8、§6.5.2.1、§6.5.3.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.forward",
+    "version": 1,
+    "type": "single",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.forward"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "向右搬运时覆盖源数据"
+    ],
+    "prompt": "这两次赋值完成后，run() 返回多少？",
+    "expression": "int run(void) {\n  int a[] = {2, 5, 8};\n  a[1] = a[0];\n  a[2] = a[1];\n  return a[2];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "2",
+        "reason": "第二次读取的是刚写入的 2。"
+      },
+      {
+        "id": "B",
+        "value": "5",
+        "reason": "假设第二次仍读到旧值。"
+      },
+      {
+        "id": "C",
+        "value": "8",
+        "reason": "末项已被改写。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "目标区间与源区间重叠。第一次赋值后数组为 2、2、8。取到更新后的 2，返回 2。",
+    "followUp": "怎样让末项得到原来的 5？",
+    "followUpAnswer": "先把 a[1] 复制到 a[2]，再改写 a[1]。也可以提前暂存原来的 5。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.16.1、§6.8 ¶4、§6.5.2.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=120",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.backward",
+    "version": 1,
+    "type": "multi",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.backward"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "反向搬运保留原始样本"
+    ],
+    "prompt": "先搬后面的元素，哪些说法成立？",
+    "expression": "int run(void) {\n  int a[] = {2, 5, 8};\n  a[2] = a[1];\n  a[1] = a[0];\n  return a[2];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "a[0] 变为 5",
+        "reason": "没有写下标 0。"
+      },
+      {
+        "id": "B",
+        "value": "末项保留原来的中间值",
+        "reason": "先复制了 5。"
+      },
+      {
+        "id": "C",
+        "value": "最终数组为 2、2、5",
+        "reason": "第二次赋值只更新中间项。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "源为下标 0 和 1，目标为 1 和 2。第一步后得到 2、5、5。最后得到 2、2、5，返回 5。",
+    "followUp": "如果把数据向左搬一格，应从哪边开始？",
+    "followUpAnswer": "同样的重叠情形下，先把下标 1 复制到 0，再把 2 复制到 1，避免覆盖未读的源。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.16.1、§6.8 ¶4、§6.5.2.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=120",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.saved",
+    "version": 1,
+    "type": "single",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.saved"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "缓存旧值再交换"
+    ],
+    "prompt": "交换前两项后，run() 返回多少？",
+    "expression": "int run(void) {\n  int a[] = {4, 9};\n  int old = a[0];\n  a[0] = a[1];\n  a[1] = old;\n  return a[1];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "9",
+        "reason": "忽略了最后一次写入。"
+      },
+      {
+        "id": "B",
+        "value": "4",
+        "reason": "old 保存原来的首项。"
+      },
+      {
+        "id": "C",
+        "value": "0",
+        "reason": "保存的值并非下标。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "old 取得 a[0] 的副本。数组变为 9、9，old 仍是 4。数组成为 9、4，返回 4。",
+    "followUp": "把 old 换成指向首项的指针再读取会怎样？",
+    "followUpAnswer": "通过指针重新读取首项会得到更新后的 9。要保留原值，需要在覆盖前复制数值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.16.1、§6.8 ¶4、§6.5.2.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=120",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.empty",
+    "version": 1,
+    "type": "judge",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.empty"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "有效长度为零"
+    ],
+    "prompt": "缓冲区有容量，但这次执行不会读取任何数组元素。",
+    "expression": "int run(void) {\n  int a[] = {7, 8};\n  int n = 0;\n  if (n == 0) return -1;\n  return a[n-1];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "提前返回，跳过读操作。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "初始化数组不等于执行末项读取。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "数组有两格，有效长度为 0。条件成立，立即返回 -1。末行不会执行。",
+    "followUp": "只检查 n 等于 0 能处理任意外部长度吗？",
+    "followUpAnswer": "不能。对这里的有符号长度应在读取前确认 1 到 2 的范围，防止负数或过长。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.1、§6.8.6.4、§6.5.2.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.one",
+    "version": 1,
+    "type": "multi",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.one"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "单元素缓冲区的末项"
+    ],
+    "prompt": "唯一一个元素有效，哪些判断正确？",
+    "expression": "int run(void) {\n  int a[] = {6};\n  int n = 1;\n  if (n == 0) return -1;\n  return a[n-1];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "没有提前返回",
+        "reason": "长度为 1。"
+      },
+      {
+        "id": "B",
+        "value": "读下标 1",
+        "reason": "长度还要减 1。"
+      },
+      {
+        "id": "C",
+        "value": "返回 6",
+        "reason": "下标 0 是唯一有效位置。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "可以通过空缓冲区检查。最后一项的下标为 0。首项也是末项，返回 6。",
+    "followUp": "测试获取末项的接口，应覆盖哪些长度？",
+    "followUpAnswer": "覆盖空、单元素、恰好满容量及超容量。非法长度应在读取前被拒绝。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.1、§6.8.6.4、§6.5.2.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.memread.reject",
+    "version": 1,
+    "type": "single",
+    "group": "内存访问读码",
+    "topicIds": [
+      "c.memread.reject"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "拒绝等于长度的下标"
+    ],
+    "prompt": "请求的下标正好等于有效长度，run() 返回多少？",
+    "expression": "int run(void) {\n  int a[] = {3, 5, 7};\n  unsigned i = 3, n = 3;\n  if (i >= n) return -1;\n  return a[i];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "7",
+        "reason": "7 的下标为 2。"
+      },
+      {
+        "id": "B",
+        "value": "0",
+        "reason": "没有默认补零读取。"
+      },
+      {
+        "id": "C",
+        "value": "-1",
+        "reason": "上界检查拒绝该请求。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "长度与请求下标均为 3。条件成立，返回 -1。整个过程没有读取 a[3]。",
+    "followUp": "如果把 >= 写成 >，哪个最小输入能暴露问题？",
+    "followUpAnswer": "保持长度 3，传入下标 3。错误检查会放行尾后下标，不能为越界读取预测一个数值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.1、§6.8.6.4、§6.5.2.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
