@@ -10400,5 +10400,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.life.block",
+    "version": 1,
+    "type": "single",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.block"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "指针还在，目标还在吗"
+    ],
+    "prompt": "下面的代码位于函数内。离开内层块后执行最后一行，哪项判断正确？",
+    "expression": "int *p;\n{\n  int x = 3;\n  p = &x;\n}\nint r = *p;",
+    "options": [
+      {
+        "id": "A",
+        "value": "r 保证为 3",
+        "reason": "旧字节是否还在不能决定访问是否合法。"
+      },
+      {
+        "id": "B",
+        "value": "行为未定义",
+        "reason": "x 的生命周期已结束，不能再通过 p 读取它。"
+      },
+      {
+        "id": "C",
+        "value": "p 自动变成空指针",
+        "reason": "退出块不负责清空外层指针。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两个对象有不同的生命周期。自动对象 x 失效，指向它的指针值变得不确定。不能给 r 推断一个具体值。",
+    "followUp": "只需要这次采样值，如何修复？",
+    "followUpAnswer": "在外层声明 int r，在 x 仍有效时执行 r = x。之后读取 r，不再保存局部对象地址。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、¶6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.borrow",
+    "version": 1,
+    "type": "single",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.borrow"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "函数返回的是谁的地址"
+    ],
+    "prompt": "调用 test() 的结果是什么？",
+    "expression": "int *borrow(int *p) { return p; }\nint test(void) {\n  int n = 3;\n  int *q = borrow(&n);\n  *q = 9;\n  return n;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "3",
+        "reason": "写入的是 n 本身。"
+      },
+      {
+        "id": "B",
+        "value": "行为未定义",
+        "reason": "结束生命周期的是形参变量，n 仍由调用者持有。"
+      },
+      {
+        "id": "C",
+        "value": "9",
+        "reason": "返回的指针指向 test 内仍存活的 n。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "形参 p 只是地址的副本。p 的生命周期结束，n 所在的函数仍在执行。test 返回更新后的 n。",
+    "followUp": "如果 test 又把 q 返回给上层呢？",
+    "followUpAnswer": "test 返回时 n 的生命周期结束，上层不能再通过这个地址访问 n。可改为上层提供对象，或直接返回数值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、¶6、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.loop",
+    "version": 1,
+    "type": "multi",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.loop"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "循环中的跨轮借用"
+    ],
+    "prompt": "循环结束后还需要最后一次的值。哪些改法能让后续读取有效？",
+    "expression": "int *last;\nfor (int i = 0; i < 2; ++i) {\n  int sample = i;\n  last = &sample;\n}\n/* 希望在这里取得 1 */",
+    "options": [
+      {
+        "id": "A",
+        "value": "改用外层整数，每轮复制 sample 的值",
+        "reason": "副本活到循环之后。"
+      },
+      {
+        "id": "B",
+        "value": "保留 last，因为两轮可能使用同一地址",
+        "reason": "地址复用不延长对象生命周期。"
+      },
+      {
+        "id": "C",
+        "value": "把 sample 的定义移到循环外，每轮赋值并更新 last",
+        "reason": "目标对象在读取时仍然存活。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "每轮进入循环体都会产生新的自动对象。该轮 sample 的生命周期结束。复制值或把目标对象放在外层。",
+    "followUp": "若要保留每轮的样本呢？",
+    "followUpAnswer": "在外层准备足够大的数组，逐项写入数值并记录有效数量。保存同一个变量的多个地址无法保留历史值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶6、§6.8.5 ¶5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.literal",
+    "version": 1,
+    "type": "judge",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.literal"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "块内复合字面量"
+    ],
+    "prompt": "按 C11，在同一函数块内执行以下两行，r 能得到 6。",
+    "expression": "int *p = (int[]){3, 6};\nint r = p[1];",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "这里的匿名数组与所在块关联。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "复合字面量创建的数组在本例中不会随第一行分号失效。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "复合字面量创建实际对象。它具有与该块关联的自动存储期。读取第二个元素得到 6。",
+    "followUp": "如果复合字面量写在内层块中，p 定义在外层呢？",
+    "followUpAnswer": "离开内层块时该数组失效。外层指针变量仍在，但不能继续使用保存的旧地址。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.5 ¶5、§6.2.4 ¶6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=104",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.file",
+    "version": 1,
+    "type": "single",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.file"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "文件作用域的匿名配置"
+    ],
+    "prompt": "以下 cfg 在函数外定义。哪种说法正确？",
+    "expression": "const int *cfg = (const int[]){3, 6};\nint read_cfg(void) {\n  return cfg[1];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "匿名数组具有静态存储期",
+        "reason": "复合字面量出现在函数体外。"
+      },
+      {
+        "id": "B",
+        "value": "数组只活到初始化语句结束",
+        "reason": "此处对象的生命周期覆盖整个程序执行期。"
+      },
+      {
+        "id": "C",
+        "value": "必须在读取后调用 free",
+        "reason": "没有动态申请内存。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "初始化发生在文件作用域。对应对象具有静态存储期。只要 cfg 未改向，本例返回 6。",
+    "followUp": "存储期是由 const 决定的吗？",
+    "followUpAnswer": "不是。这里由复合字面量所在位置决定。const 对元素的修改施加限制，不能让块内的自动对象活得更久。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.5 ¶5、§6.2.4 ¶3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=104",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.temp",
+    "version": 1,
+    "type": "multi",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.temp"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "返回结构体中的数组"
+    ],
+    "prompt": "read_frame 按值返回已初始化的 Frame。以下片段各自独立，哪些读取有效？",
+    "expression": "typedef struct { int data[2]; } Frame;\nFrame read_frame(void);",
+    "options": [
+      {
+        "id": "A",
+        "value": "int x = read_frame().data[0];",
+        "reason": "在同一完整表达式内取值。"
+      },
+      {
+        "id": "B",
+        "value": "Frame f = read_frame(); int x = f.data[0];",
+        "reason": "读取的是持久到当前块结束的局部副本。"
+      },
+      {
+        "id": "C",
+        "value": "int *p = read_frame().data; int x = *p;",
+        "reason": "临时对象已经在前一个完整表达式结束时失效。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "调用表达式产生具有临时生命周期的对象。临时对象失效，单独保存元素地址不能延长其寿命。两者都能在有效期内取得数据。",
+    "followUp": "这和直接在块里写 (int[]){3,6} 有何区别？",
+    "followUpAnswer": "后者是与所在块关联的复合字面量。这里的函数返回值是包含数组成员的非左值结构体表达式，适用临时生命周期规则。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶8、§6.8 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=57",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.reuse",
+    "version": 1,
+    "type": "single",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.reuse"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "有效指针为何读到新值"
+    ],
+    "prompt": "单线程依次调用，test 返回什么？",
+    "expression": "const int *sample(int x) {\n  static int slot;\n  slot = x;\n  return &slot;\n}\nint test(void) {\n  const int *p = sample(3);\n  sample(9);\n  return *p;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "3",
+        "reason": "p 没有复制第一次调用时的整数。"
+      },
+      {
+        "id": "B",
+        "value": "9",
+        "reason": "第二次调用更新了同一个静态对象。"
+      },
+      {
+        "id": "C",
+        "value": "行为未定义",
+        "reason": "slot 在函数返回后仍然有效。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两次调用访问同一个对象。对象仍然存活，旧内容已被覆盖。指针有效不代表能保留历史值。",
+    "followUp": "要保留第一次的值，应该在哪一步复制？",
+    "followUpAnswer": "在第二次调用之前用 int saved = *p 保存整数。若接口返回整个缓冲区，应在复用前复制需要的有效数据。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2–3、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.arraycopy",
+    "version": 1,
+    "type": "judge",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.arraycopy"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "结构体内嵌数组的副本"
+    ],
+    "prompt": "执行后，b.data[0] 也变为 9。",
+    "expression": "struct Frame { int data[2]; };\nstruct Frame a = {{3, 6}};\nstruct Frame b = a;\na.data[0] = 9;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "数组直接属于结构体，复制后各有一份。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "b 的第一个元素仍为 3。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "每个结构体都拥有自己的元素。结构体值包含数组成员的内容。读取 b.data[0] 仍得到 3。",
+    "followUp": "为什么这里可以复制数组内容？",
+    "followUpAnswer": "这里用整个结构体的值初始化另一个同类型结构体。它不要求也不允许直接对数组名做普通赋值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.9 ¶13、§6.5.16.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=158",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.view",
+    "version": 1,
+    "type": "multi",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.view"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "指针成员的浅复制"
+    ],
+    "prompt": "代码位于同一函数块内。哪些说法正确？",
+    "expression": "int n = 3;\nstruct View { int *data; };\nstruct View a = {&n}, b = a;\nn = 9;",
+    "options": [
+      {
+        "id": "A",
+        "value": "b 拥有独立的整数副本",
+        "reason": "复制的是指针值。"
+      },
+      {
+        "id": "B",
+        "value": "*b.data 为 9",
+        "reason": "两个成员都指向 n。"
+      },
+      {
+        "id": "C",
+        "value": "把 a.data 设为空不会清空 b.data",
+        "reason": "成员变量彼此独立。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "结构体内没有存放 n 的副本。n 被更新为 9。修改一个成员的指向不改变另一个成员。",
+    "followUp": "把 b 放进延迟处理队列前要检查什么？",
+    "followUpAnswer": "确认消费者读取时目标仍存活，且内容不会提前被复用。若无法保证，复制所需数据或约定明确的所有权转移。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.9 ¶13、§6.2.4 ¶2、§6.5.3.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=158",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.life.snapshot",
+    "version": 1,
+    "type": "single",
+    "group": "对象生命周期",
+    "topicIds": [
+      "c.life.snapshot"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "队列里的采样快照"
+    ],
+    "prompt": "同一函数内，设备按顺序复用 rx，消费时 rx 仍然有效。哪种方式能保留第一次收到的两个字节？",
+    "expression": "unsigned char rx[2] = {3, 6};\n/* 在这里保存 */\nrx[0] = 9;\nrx[1] = 12;",
+    "options": [
+      {
+        "id": "A",
+        "value": "保存 const unsigned char *p = rx;",
+        "reason": "只限制经 p 写入，不会冻结 rx。"
+      },
+      {
+        "id": "B",
+        "value": "保存 rx 的地址和长度 2",
+        "reason": "只记录位置与范围，内容仍会改变。"
+      },
+      {
+        "id": "C",
+        "value": "在外层数组中分别复制 rx[0] 和 rx[1]",
+        "reason": "独立存储能保留原始值。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "初始内容为 3 和 6。数组存活，字节已经更新。副本仍为 3 和 6。",
+    "followUp": "不能复制大块数据时还有什么做法？",
+    "followUpAnswer": "可以轮换多个缓冲区，生产者只写空闲块，消费者处理完再归还。需要明确每一块何时可复用，避免覆盖尚未处理的帧。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2、§6.5.16.1、§6.7.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

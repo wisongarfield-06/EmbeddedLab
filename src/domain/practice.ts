@@ -54,7 +54,8 @@ export const doubleTopic = '二级指针'
 export const callbackTopic = '函数指针与回调'
 export const boundsTopic = '字符串边界'
 export const allocationTopic = '动态分配与释放'
-const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic,scopeTopic,linkTopic,macroTopic,paramTopic,doubleTopic,callbackTopic,boundsTopic,allocationTopic])
+export const lifeTopic = '对象生命周期'
+const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic,scopeTopic,linkTopic,macroTopic,paramTopic,doubleTopic,callbackTopic,boundsTopic,allocationTopic,lifeTopic])
 export const cBank = questions.filter(q=>cGroups.has(q.group))
 export function filterBank(cOnly:boolean,topic='',level=''){
   return (cOnly?cBank:questions).filter(q=>

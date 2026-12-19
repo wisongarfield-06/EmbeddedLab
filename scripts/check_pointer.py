@@ -55,7 +55,7 @@ with sync_playwright() as p:
     tap('下一步')
     state(3,12,12)
     tap('统计')
-    expect(page.locator('.totals dd')).to_have_text(['0 次','0 次','0 / 220'])
+    expect(page.locator('.totals dd')).to_have_text(['0 次','0 次','0 / 230'])
     tap('随手练')
     page.get_by_label('选题',exact=True).select_option('c.ptr.value')
     page.locator('.choice').last.tap()
