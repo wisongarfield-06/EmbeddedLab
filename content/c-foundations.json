@@ -8040,5 +8040,473 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.param.size",
+    "version": 1,
+    "type": "single",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.size"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同一数组，两处大小"
+    ],
+    "prompt": "假设 int 占 4 字节，int * 占 8 字节。x 和 y 分别是多少？",
+    "expression": "int bytes(int a[4]) {\n  return sizeof a;\n}\nvoid test(void) {\n  int v[4] = {3,6,9,12};\n  int x = sizeof v;\n  int y = bytes(v);\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "16 和 16",
+        "reason": "形参声明中的 4 不会让函数获得数组副本。"
+      },
+      {
+        "id": "B",
+        "value": "16 和 8",
+        "reason": "先量完整数组，再量指针。"
+      },
+      {
+        "id": "C",
+        "value": "8 和 8",
+        "reason": "在 sizeof v 中，v 保留数组类型。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "调用处 sizeof v 计算整个数组大小。参数位置的数组声明会调整为指针声明。四个 int 共 16 字节，形参指针按题设占 8 字节。",
+    "followUp": "如果改成 4 字节的 int 指针，两个值如何变化？",
+    "followUpAnswer": "在 int 仍占 4 字节时，x 仍为 16，y 变为 4。要传元素个数，可在调用处计算并作为独立参数传入。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.1 ¶3、§6.5.3.4、§6.7.6.3 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=151",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.adjust",
+    "version": 1,
+    "type": "multi",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.adjust"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "等价的形参声明"
+    ],
+    "prompt": "下面哪些声明与给出的函数类型兼容？",
+    "expression": "void fill(int data[6]);",
+    "options": [
+      {
+        "id": "A",
+        "value": "void fill(int *data);",
+        "reason": "数组形参调整为指向元素的指针。"
+      },
+      {
+        "id": "B",
+        "value": "void fill(int **data);",
+        "reason": "多了一层指针。"
+      },
+      {
+        "id": "C",
+        "value": "void fill(int data[]);",
+        "reason": "省略数组界限不改变调整后的类型。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "这里是函数形参列表。元素类型为 int，调整后形参为指向 int 的指针。两种数组写法得到相同的参数类型。",
+    "followUp": "这里的 6 能保证调用者一定传入六个元素吗？",
+    "followUpAnswer": "不能依赖普通方括号中的数字检查长度。C11 可用 static 6 表达最低要求，但仍要由调用者满足。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶7、¶15",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=151",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.write",
+    "version": 1,
+    "type": "single",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.write"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "改元素和改形参"
+    ],
+    "prompt": "调用 demo 时，函数返回前 v 的前两项是什么？",
+    "expression": "void edit(int a[]) {\n  ++a;\n  *a = 7;\n}\nvoid demo(void) {\n  int v[] = {3,6,9};\n  edit(v);\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "3 和 6",
+        "reason": "写入的是调用者数组中的元素。"
+      },
+      {
+        "id": "B",
+        "value": "7 和 6",
+        "reason": "写入前指针已移动一格。"
+      },
+      {
+        "id": "C",
+        "value": "3 和 7",
+        "reason": "a 从首元素移动到第二个元素后写入。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "实参给出首元素地址。改变的是函数内指针形参的值。通过新地址写入会修改原数组。",
+    "followUp": "如果只执行 ++a 不执行写入，原数组会变吗？",
+    "followUpAnswer": "不会。仅移动指针形参，并不修改它指向的元素。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.1 ¶3、§6.5.2.2 ¶4、§6.5.6 ¶8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=72",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.qual",
+    "version": 1,
+    "type": "judge",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.qual"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "方括号里的 const"
+    ],
+    "prompt": "函数体中的 a[0] = 9 因 const 而违反约束。假定实参指向可写元素。",
+    "expression": "void set(int a[const 4]) {\n  a[0] = 9;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "这里 const 位于方括号内，没有限定 int 元素。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "形参是常量指针，所指元素可以修改。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "观察 const 写在方括号内。它限定调整后的指针本身。不能给 a 重新赋地址，但可通过它修改可写元素。",
+    "followUp": "改成 const int a[4] 有什么不同？",
+    "followUpAnswer": "调整后为 const int *a，指针本身可重新赋值，但不能通过它写入元素。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶7、§6.3.2.1 ¶1、§6.5.16",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=151",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.ratio",
+    "version": 1,
+    "type": "judge",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.ratio"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "误用 sizeof 求长度"
+    ],
+    "prompt": "已知 int 占 4 字节，int * 占 8 字节。传入十个 int 的数组会得到 10。",
+    "expression": "int count(int a[]) {\n  return sizeof a / sizeof a[0];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "数组长度没有随指针传入。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "按题设计算的是 8 除以 4。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "它被调整为 int 指针。分子是指针大小 8，分母是元素大小 4。这个比值与实际数组长度无关。",
+    "followUp": "为什么用两个元素测试时可能没有发现错误？",
+    "followUpAnswer": "在这个平台上比值恰好是 2。改用其他长度测试，就能暴露问题。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.4 ¶2、¶4，§6.7.6.3 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=108",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.matrix",
+    "version": 1,
+    "type": "single",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.matrix"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "二维形参的真实类型"
+    ],
+    "prompt": "下列形参调整后是什么类型？",
+    "expression": "void scan(int m[][3]);",
+    "options": [
+      {
+        "id": "A",
+        "value": "int (*m)[3]",
+        "reason": "m 指向一行，每行有三个 int。"
+      },
+      {
+        "id": "B",
+        "value": "int **m",
+        "reason": "连续的二维数组不是行指针数组。"
+      },
+      {
+        "id": "C",
+        "value": "int *m",
+        "reason": "这种写法丢失了行类型。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "每个元素都是一个含三个 int 的数组。形参调整为指向行的指针。列数 3 保留在所指类型中。",
+    "followUp": "为什么不能直接用 int ** 代替？",
+    "followUpAnswer": "int ** 解引用后需要一个 int 指针对象。这里各行是连续的 int 数组，不存放行指针。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶7、§6.5.2.1 ¶3–4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=151",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.stride",
+    "version": 1,
+    "type": "multi",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.stride"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "行指针的步长"
+    ],
+    "prompt": "m 指向两行三列 int 数组的首行。int 占 4 字节。哪些说法正确？",
+    "expression": "void walk(int m[][3]) {\n  int (*next)[3] = m + 1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "m + 1 跨过 4 字节",
+        "reason": "这里一次跨过一行。"
+      },
+      {
+        "id": "B",
+        "value": "sizeof *m 为 12",
+        "reason": "所指对象是一行三个 int。"
+      },
+      {
+        "id": "C",
+        "value": "next 指向第二行",
+        "reason": "指针加一前进一个行对象。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "行是当前指针运算的单位。sizeof *m 计算整行。m 加一使地址前进一整行。",
+    "followUp": "next - m 的结果是多少？",
+    "followUpAnswer": "同一数组内的行指针相减按行计数，结果为 1，不是字节差 12。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8–9、§6.5.3.4、§6.7.6.3 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.whole",
+    "version": 1,
+    "type": "single",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.whole"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "传入整个数组的地址"
+    ],
+    "prompt": "int 占 4 字节。调用 read_bytes(&v) 返回多少？",
+    "expression": "int v[4];\nint read_bytes(int (*p)[4]) {\n  return sizeof *p;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "4",
+        "reason": "解引用后得到的类型是完整数组。"
+      },
+      {
+        "id": "B",
+        "value": "一定等于指针大小",
+        "reason": "这里没有计算 sizeof p。"
+      },
+      {
+        "id": "C",
+        "value": "16",
+        "reason": "四个 int 共占 16 字节。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "取地址得到指向整个数组的指针。sizeof 的直接操作数保留数组类型。按题设计算整组元素的大小。",
+    "followUp": "v 与 &v 在指针加一时有什么差别？",
+    "followUpAnswer": "在加法表达式中 v 转为首元素指针，加一跨一个 int。&v 加一跨整个数组，只能到达尾后位置，不能在那里解引用。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.1 ¶3、§6.5.3.4、§6.5.6 ¶7–8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=108",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.contract",
+    "version": 1,
+    "type": "multi",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.contract"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "形参的最少元素数"
+    ],
+    "prompt": "以下数组均为实际对象。哪些调用满足函数声明中的最低长度要求？",
+    "expression": "void use(int a[static 4]);\nint x[3], y[4], z[6];",
+    "options": [
+      {
+        "id": "A",
+        "value": "use(x)",
+        "reason": "仅有三个元素，未达到最低要求。"
+      },
+      {
+        "id": "B",
+        "value": "use(y)",
+        "reason": "恰好四个元素。"
+      },
+      {
+        "id": "C",
+        "value": "use(z)",
+        "reason": "允许多于四个元素。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "这里的 static 位于数组形参方括号中。调用者必须提供满足该条件的数组首元素访问。三个元素的 x 不满足调用要求。",
+    "followUp": "函数会自动得到一个长度参数吗？",
+    "followUpAnswer": "不会。static 给出调用约束，不生成隐藏长度参数，也不保证运行时检查。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=151",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.param.limit",
+    "version": 1,
+    "type": "judge",
+    "group": "数组与形参",
+    "topicIds": [
+      "c.param.limit"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "传入子区间的长度"
+    ],
+    "prompt": "若 clear_n 只写前 n 项，下面的调用不会越界。已包含 <stddef.h>。",
+    "expression": "void clear_n(int *a, size_t n);\nint v[5];\n/* 在函数中调用 */\nclear_n(v + 2, 5);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "完整数组的长度不能直接用作子区间长度。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "从下标 2 起只剩三项。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "五个元素的有效下标是 0 至 4。从当前地址起只剩三个元素。写第四项时就会访问尾后位置。",
+    "followUp": "起点由变量 offset 给出时，如何避免长度计算下溢？",
+    "followUpAnswer": "先验证 offset 不大于总元素数，再计算总数减 offset。若允许空范围，长度为零时不应解引用尾后指针。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8、§6.5.2.1 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
