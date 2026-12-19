@@ -7572,5 +7572,473 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.macro.square",
+    "version": 1,
+    "type": "single",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.square"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "平方宏的括号"
+    ],
+    "prompt": "按 C11，下面的整数 r 是多少？",
+    "expression": "#define SQR(x) x * x\nint r = 36 / SQR(1 + 2);",
+    "options": [
+      {
+        "id": "A",
+        "value": "4",
+        "reason": "这需要保护参数和整个乘积。"
+      },
+      {
+        "id": "B",
+        "value": "40",
+        "reason": "展开为 36 / 1 + 2 * 1 + 2。"
+      },
+      {
+        "id": "C",
+        "value": "36",
+        "reason": "仅给每次出现的参数加括号才得到此结果。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "预处理器将参数的记号代入两处 x。宏展开不会自动补括号，先做除法和乘法。最后做加法得到 40。",
+    "followUp": "只改成 (x) * (x) 就能得到 4 吗？",
+    "followUpAnswer": "不能。展开后乘除同级，按左结合分组得到 36。需要写成 ((x) * (x)) 才能把整个乘积作为除数。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.3.1、§6.5.5、§6.5.6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=186",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.object",
+    "version": 1,
+    "type": "single",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.object"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "对象式宏与优先级"
+    ],
+    "prompt": "数组 buf 有多少个元素？",
+    "expression": "#define LEN 2 + 3\nint buf[LEN * 2];",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "展开后的乘法先结合。"
+      },
+      {
+        "id": "B",
+        "value": "10",
+        "reason": "没有括号时不能先算 2 + 3。"
+      },
+      {
+        "id": "C",
+        "value": "5",
+        "reason": "宏后面还有乘以 2 的部分。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "对象式宏会替换为记号序列。乘法优先于加法。数组长度为 8。",
+    "followUp": "要让 LEN 作为一个整体参与乘法，可以怎样改？",
+    "followUpAnswer": "把宏定义写成 #define LEN (2 + 3)，或在这里使用 (LEN) * 2。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.3、§6.5.5、§6.5.6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=184",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.twice",
+    "version": 1,
+    "type": "multi",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.twice"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "参数被重复求值"
+    ],
+    "prompt": "在函数内使用下列宏，哪些判断正确？",
+    "expression": "#define TWICE(x) ((x) + (x))\nint i = 2;\nint r = TWICE(i++);",
+    "options": [
+      {
+        "id": "A",
+        "value": "展开后有两次 i++",
+        "reason": "参数记号出现在两个位置。"
+      },
+      {
+        "id": "B",
+        "value": "r 一定等于 5",
+        "reason": "两次修改没有先后约束，不能推算固定结果。"
+      },
+      {
+        "id": "C",
+        "value": "行为未定义",
+        "reason": "加号没有给两个自增建立先后关系。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "外层括号只控制表达式分组。同一对象被两次修改，两个操作数之间没有先后约束。行为未定义，不能给出固定的 r 或 i。",
+    "followUp": "怎样使自增只执行一次？",
+    "followUpAnswer": "先用单独语句保存 int t = i++，再计算 TWICE(t)。也可改用只接收一个实参的函数。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.3.1、§6.5 ¶2–3、§6.5.2.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=94",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.max",
+    "version": 1,
+    "type": "single",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.max"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "条件宏中的副作用"
+    ],
+    "prompt": "函数内执行后，m 与 i 分别是多少？",
+    "expression": "#define MAX(a,b) ((a) > (b) ? (a) : (b))\nint i = 3;\nint m = MAX(i++, 2);",
+    "options": [
+      {
+        "id": "A",
+        "value": "3、4",
+        "reason": "被选中的分支还会再次自增。"
+      },
+      {
+        "id": "B",
+        "value": "行为未定义",
+        "reason": "条件与选中分支之间有先后关系。"
+      },
+      {
+        "id": "C",
+        "value": "4、5",
+        "reason": "比较取旧值 3，真分支再取旧值 4。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "比较使用旧值 3。进入真分支前，i 已变成 4。选中分支再次自增，表达式取这次的旧值。",
+    "followUp": "如果 i 从 1 开始呢？",
+    "followUpAnswer": "比较结果为假，只执行一次自增。假分支给出 2，最终 m 和 i 都是 2。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.3.1、§6.5.15 ¶4、§6.5.2.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=118",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.ifdef",
+    "version": 1,
+    "type": "judge",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.ifdef"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "定义为零的开关"
+    ],
+    "prompt": "下列代码在预处理后保留 int log_on = 1。",
+    "expression": "#define DEBUG 0\n#ifdef DEBUG\nint log_on = 1;\n#else\nint log_on = 0;\n#endif",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "DEBUG 已定义，即使它的值为零。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "这里没有用 #if DEBUG 测试数值。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "替换列表为 0。这里只判断是否已定义。保留第一个分支。",
+    "followUp": "如果改成 #if DEBUG 呢？",
+    "followUpAnswer": "DEBUG 展开成 0，条件为假，这时保留 else 分支。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.1 ¶3–6",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=181",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.unknown",
+    "version": 1,
+    "type": "judge",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.unknown"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "条件中的未知名字"
+    ],
+    "prompt": "假设 BOARD_REV 未定义为宏。预处理时会保留第一支。",
+    "expression": "#if BOARD_REV >= 2\nint pins = 8;\n#else\nint pins = 4;\n#endif",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "未定义名字不会自动匹配某个板卡版本。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "条件中剩余的标识符按 0 处理。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "这里只讨论 #if 的控制表达式。宏展开和 defined 处理后，剩余普通标识符按 0 处理。保留 else 分支。",
+    "followUp": "如何避免版本号漏配时静默进入默认分支？",
+    "followUpAnswer": "用 #ifndef BOARD_REV 检查配置，缺失时用 #error 给出编译期诊断。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.1 ¶4、§6.10.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=181",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.guard",
+    "version": 1,
+    "type": "multi",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.guard"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "保护宏的生效范围"
+    ],
+    "prompt": "同一 .c 文件连续包含此头文件两次。首次包含前 LAB_PORT_H 未定义，期间未取消定义。哪些说法正确？",
+    "expression": "/* port.h */\n#ifndef LAB_PORT_H\n#define LAB_PORT_H\nstruct Port { int id; };\n#endif",
+    "options": [
+      {
+        "id": "A",
+        "value": "首次包含会定义 LAB_PORT_H",
+        "reason": "第一次条件成立。"
+      },
+      {
+        "id": "B",
+        "value": "第二次包含跳过结构体定义",
+        "reason": "此时保护宏已定义。"
+      },
+      {
+        "id": "C",
+        "value": "其他 .c 也一律跳过",
+        "reason": "各翻译单元单独预处理。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "保护宏尚未定义。第一次保留结构体定义。同一预处理过程中，宏仍处于已定义状态。",
+    "followUp": "两个无关头文件使用同一个保护宏会怎样？",
+    "followUpAnswer": "先包含的头文件会定义该宏，后一个头文件的内容可能被意外跳过。应使用各自唯一的保护宏名。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.1、§6.10.2、§6.10.3.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=181",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.string",
+    "version": 1,
+    "type": "single",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.string"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "字符串化的两层展开"
+    ],
+    "prompt": "s 指向哪个字符串？",
+    "expression": "#define PIN 7\n#define STR(x) #x\n#define SHOW(x) STR(x)\nconst char *s = SHOW(PIN);",
+    "options": [
+      {
+        "id": "A",
+        "value": "\"PIN\"",
+        "reason": "SHOW 会先展开普通参数。"
+      },
+      {
+        "id": "B",
+        "value": "\"7\"",
+        "reason": "外层展开 PIN，内层再字符串化。"
+      },
+      {
+        "id": "C",
+        "value": "\"STR(7)\"",
+        "reason": "重扫描时还会调用 STR。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "SHOW 的参数没有直接用于 # 或 ##。外层先展开 PIN，结果重扫描后调用 STR。内层 # 将收到的记号字符串化。",
+    "followUp": "直接调用 STR(PIN) 会得到什么？",
+    "followUpAnswer": "会得到 \"PIN\"。形参在 STR 中直接用于 #，此处不会先展开 PIN。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.3.1、§6.10.3.2、§6.10.3.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=186",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.paste",
+    "version": 1,
+    "type": "judge",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.paste"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "记号拼接与重扫描"
+    ],
+    "prompt": "下面的 r 在预处理后初始化为 12。",
+    "expression": "#define CH2 12\n#define CAT(a,b) a ## b\nint r = CAT(CH,2);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "拼成 CH2 后还要重扫描。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "拼接结果仍可触发已有宏。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "两个参数分别紧邻 ##。拼接生成一个有效的标识符记号。重扫描时 CH2 作为对象式宏展开。",
+    "followUp": "若拼接的结果不是有效的预处理记号，C11 如何规定？",
+    "followUpAnswer": "行为未定义。不能把某个工具链的报错文本当成唯一标准结果。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.3.3、§6.10.3.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=187",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.macro.undef",
+    "version": 1,
+    "type": "multi",
+    "group": "预处理与宏",
+    "topicIds": [
+      "c.macro.undef"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "取消定义与重新定义"
+    ],
+    "prompt": "本段预处理完成后，哪些说法正确？",
+    "expression": "#define N 4\nint a = N;\n#undef N\n#define N 8\nint b = N;",
+    "options": [
+      {
+        "id": "A",
+        "value": "a 和 b 都初始化为 8",
+        "reason": "后续重定义不追溯修改已经展开的代码。"
+      },
+      {
+        "id": "B",
+        "value": "a 初始化为 4",
+        "reason": "首次使用时宏的值为 4。"
+      },
+      {
+        "id": "C",
+        "value": "b 初始化为 8",
+        "reason": "再次定义后使用新的替换列表。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "第一次使用时 N 展开成 4。旧宏定义在这里结束。重新定义只影响其后的使用。",
+    "followUp": "如果宏写在函数体中的某一行，离开大括号会自动失效吗？",
+    "followUpAnswer": "不会。宏定义通常持续到对应的 #undef 或预处理翻译单元结束，不由 C 的块作用域控制。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.10.3.5",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=188",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

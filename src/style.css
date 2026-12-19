@@ -524,7 +524,7 @@ nav .icon{height:17px;margin:0}
 .dmaCells [aria-current] small{color:inherit}
 .dmaLab aside h2{margin-top:10px}
 .dmaLab .listing div{font-size:13px}
-.quiz .scopeTabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0 0 10px}
+.quiz .scopeTabs{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto;gap:1px;margin:0 0 10px}
 .scopeTabs button{font-size:clamp(12px,3.45vw,15px);min-height:44px;padding:3px 1px;font-weight:700}
 .quiz .walk output{font:700 16px/1.6 var(--mono)}
 .quiz .walk .segments [aria-pressed=true]{background:#2452cf;color:white}
@@ -571,3 +571,11 @@ nav .icon{height:17px;margin:0}
 .linkBoard .valid{color:#86ffde}
 .linkBoard .conflict{color:#ffd39c}
 @media(max-width:390px){.quiz .linkage{padding:10px}.linkBoard{padding:10px}.linkBoard .objects strong{font-size:13px}.scopeTabs button{font-size:12px}}
+@media(max-width:390px){.quiz .scopeTabs{margin-inline:-10px;padding-inline:2px}}
+.macroWalk .segments{margin:10px 0}
+.macroWalk .segments button{font-size:14px}
+.macroBoard{background:linear-gradient(135deg,#142552,#2f408c);color:#c8d7fe;padding:14px;border-radius:16px;font-size:13px}
+.macroBoard div{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff35}
+.macroBoard samp,.quiz .macroBoard output{display:block;text-align:left;font:600 14px/1.6 var(--mono);color:white;overflow-wrap:anywhere;margin:3px 0;padding:0}
+.macroBoard b,.quiz .macroBoard output{color:#8bf6dc}
+@media(max-width:390px){.quiz .macroWalk{padding:10px}.macroBoard{padding:12px}.macroBoard samp,.quiz .macroBoard output{font-size:13px}}

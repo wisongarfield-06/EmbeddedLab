@@ -78,3 +78,7 @@ scopeTopic 归入 C 专项。c.scope.calls 答后挂载 Lifetime，tickTrace 生
 ## EL-023 第 3 批
 
 linkTopic 加入 C 专项与快捷筛选。c.link.share 提交后显示 Linkage。linkCases 维护共享、缺定义、重复、独立四种教学情景；每种按源文件、编译、链接逐步显示。仅追踪 level，省略实际优化与入口。组件状态不写入学习库。GCC 对照检查在宿主机的临时目录完成，不向网页引入编译器。
+
+## EL-023 第 4 批
+
+macroTopic 纳入 C 专项与快捷筛选。首题 c.macro.square 答后显示 MacroWalk，使用三个固定的 SQR 定义，分别展示原式、记号替换和运算分组。切换定义时保留步骤，演示不写入学习库。页面不执行输入代码。GCC 在开发环境核对展开式与有定义的结果。

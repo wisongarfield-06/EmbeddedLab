@@ -1,3 +1,4 @@
+import { MacroWalk } from './MacroWalk'
 import { Linkage } from './Linkage'
 import { Lifetime } from './Lifetime'
 import { ShortCircuit } from './ShortCircuit'
@@ -5,13 +6,13 @@ import { Walk } from './CLesson'
 import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, filterBank, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
-const shortcuts = [[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接']] as const
+const shortcuts = [[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
   const guide=shortcuts.some(([group])=>group===q.group) && cLessons.find(l=>l.id===q.id)
   const source=q.sources[0]
@@ -33,6 +34,7 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     {guide ? <Walk steps={guide.steps}/> : <p>{q.explanation}</p>}
     {q.id==='c.scope.calls' && <Lifetime/>}
     {q.id==='c.link.share' && <Linkage/>}
+    {q.id==='c.macro.square' && <MacroWalk/>}
     {q.id==='c.expr.or' && <ShortCircuit/>}
     <details><summary>面试追问</summary>
       <p>{q.followUp}</p><details><summary>查看参考思路</summary><p>{q.followUpAnswer}</p></details>
