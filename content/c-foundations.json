@@ -13894,5 +13894,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.flow.sum",
+    "version": 1,
+    "type": "single",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.sum"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "末项也要累加吗"
+    ],
+    "prompt": "以下是 int 函数体。返回值是多少？",
+    "expression": "int i = 1, sum = 0;\nwhile (i <= 3) {\n  sum += i;\n  i++;\n}\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "3",
+        "reason": "遗漏了 i 等于 3 的最后一轮。"
+      },
+      {
+        "id": "B",
+        "value": "6",
+        "reason": "循环累加了 1、2、3。"
+      },
+      {
+        "id": "C",
+        "value": "10",
+        "reason": "i 到 4 时已经退出。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "累加器 sum 初值为 0。三轮后 sum 依次是 1、3、6。条件不再成立，返回 6。",
+    "followUp": "改成 i < 3 会怎样？",
+    "followUpAnswer": "只累加 1 和 2，得到 3。可以专门用末项非零的样例检查边界。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.5.1–3、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=169",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.ladder",
+    "version": 1,
+    "type": "single",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.ladder"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "阈值刚好相等"
+    ],
+    "prompt": "以下是 int 函数体。i 恰好为 8 时返回多少？",
+    "expression": "int i = 8, sum = 0;\nif (i > 8)\n  sum = 4;\nelse if (i >= 5)\n  sum = 2;\nelse\n  sum = 1;\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "4",
+        "reason": "第一项是严格大于。"
+      },
+      {
+        "id": "B",
+        "value": "1",
+        "reason": "第二项已经匹配。"
+      },
+      {
+        "id": "C",
+        "value": "2",
+        "reason": "8 不大于 8，但大于等于 5。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "先比较 8 与 8。进入中间分支。sum 变成 2，不再进入 else。",
+    "followUp": "如何选择最小的一组阈值测试？",
+    "followUpAnswer": "用 4、5、8、9 覆盖两个切换位置两侧。它们分别应得到 1、2、2、4。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.1、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=166",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.twice",
+    "version": 1,
+    "type": "multi",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.twice"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "两个独立判断"
+    ],
+    "prompt": "以下是 int 函数体。哪些说法正确？",
+    "expression": "int i = 2, sum = 0;\nif (i == 2)\n  i++;\nif (i == 3)\n  sum = 5;\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "两个分支体都执行",
+        "reason": "第二个判断使用更新后的 i。"
+      },
+      {
+        "id": "B",
+        "value": "第二个条件仍读取 2",
+        "reason": "前一个自增已完成。"
+      },
+      {
+        "id": "C",
+        "value": "返回 5",
+        "reason": "第二个判断为真。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "第一个条件成立。第二个 if 重新求值。sum 被赋值为 5。",
+    "followUp": "把第二个 if 改成 else if 呢？",
+    "followUpAnswer": "第一项已经命中，第二项不会求值。i 仍会变成 3，但 sum 保持 0。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.1、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=166",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.switch",
+    "version": 1,
+    "type": "single",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.switch"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "匹配后继续执行"
+    ],
+    "prompt": "以下是 int 函数体。从 case 1 进入，最终返回多少？",
+    "expression": "int i = 1, sum = 0;\nswitch (i) {\ncase 1:\n  sum += 2;\n  /* fall through */\ncase 2:\n  sum += 5;\n  break;\ndefault:\n  sum = 9;\n}\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "7",
+        "reason": "执行两次累加后遇到 break。"
+      },
+      {
+        "id": "B",
+        "value": "2",
+        "reason": "case 标签不会自动终止上一段。"
+      },
+      {
+        "id": "C",
+        "value": "9",
+        "reason": "break 已经退出 switch。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "从该标签后的语句开始执行。加 2 后继续加 5。跳过 default，返回 7。",
+    "followUp": "怎样明确只执行 case 1 的动作？",
+    "followUpAnswer": "在第一次累加后加入 break。若确实需要连续执行，应明确记录有意贯穿，并测试两个入口。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.2、§6.8.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=167",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.zero",
+    "version": 1,
+    "type": "judge",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.zero"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "一次都不进入"
+    ],
+    "prompt": "以下是 int 函数体。循环体一次都不执行，函数返回 9。",
+    "expression": "int i = 0, sum = 9;\nwhile (i > 0) {\n  sum += i;\n  i--;\n}\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "入口处条件即为假。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "while 在进入循环体之前检查条件。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "i 起始为 0。两个更新都不会执行。sum 仍为 9。",
+    "followUp": "仅看返回值能证明执行次数吗？",
+    "followUpAnswer": "不能。本题若误执行一次加零，sum 也不变。可以同时观察 i 或在循环体内记录执行次数。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.5.1–3、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=169",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.once",
+    "version": 1,
+    "type": "single",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.once"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "先执行再检查"
+    ],
+    "prompt": "以下是 int 函数体。返回值是多少？",
+    "expression": "int i = 0, sum = 1;\ndo {\n  sum += 2;\n  i++;\n} while (i < 1);\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "误认为先判断再执行。"
+      },
+      {
+        "id": "B",
+        "value": "5",
+        "reason": "第一轮结束时条件已经为假。"
+      },
+      {
+        "id": "C",
+        "value": "3",
+        "reason": "从 1 加 2，恰好执行一轮。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "do 直接进入循环体。sum 为 3，i 为 1。不再执行第二次。",
+    "followUp": "把尾部条件改成 i < 0 会怎样？",
+    "followUpAnswer": "仍执行第一轮，再因 1 小于 0 为假而退出。若要求允许零次执行，可把判断放到循环体前。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.5.1–3、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=169",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.stride",
+    "version": 1,
+    "type": "multi",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.stride"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "步长与退出值"
+    ],
+    "prompt": "以下是 int 函数体。哪些说法正确？",
+    "expression": "int i = 0, sum = 0;\nfor (; i < 5; i += 2)\n  sum += i;\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "循环体执行两次",
+        "reason": "i 为 4 时仍会进入。"
+      },
+      {
+        "id": "B",
+        "value": "退出时 i 为 6",
+        "reason": "末轮后仍要加 2。"
+      },
+      {
+        "id": "C",
+        "value": "返回 6",
+        "reason": "加数依次为 0、2、4。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "初始化已在循环前完成。依次处理 0、2、4。循环体执行三次，返回 6。",
+    "followUp": "为什么把退出判断改为 i != 5 有风险？",
+    "followUpAnswer": "这个步长会跨过 5。继续运行可能触发有符号溢出，不能据此推断一个固定的回绕结果。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.5.1–3、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=169",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.skip",
+    "version": 1,
+    "type": "single",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.skip"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "跳过一轮的剩余部分"
+    ],
+    "prompt": "以下是 int 函数体。遇到 continue 后，最终返回多少？",
+    "expression": "int i = 1, sum = 0;\nfor (; i <= 3; i++) {\n  if (i == 2)\n    continue;\n  sum += i;\n}\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "1",
+        "reason": "continue 不会结束整个循环。"
+      },
+      {
+        "id": "B",
+        "value": "4",
+        "reason": "只累加 1 与 3。"
+      },
+      {
+        "id": "C",
+        "value": "6",
+        "reason": "第二轮的累加被跳过。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "sum 变为 1。跳过累加，仍执行 for 的 i++。得到 4，下一次条件检查失败。",
+    "followUp": "换成 while 时，直接把 i++ 放在循环体末尾可以吗？",
+    "followUpAnswer": "若 continue 绕过了唯一的递增语句，i 可能一直停在 2。需要保证每条继续路径都能推进循环。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.5.3、§6.8.6.2–3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=171",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.stop",
+    "version": 1,
+    "type": "judge",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.stop"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "退出时还会递增吗"
+    ],
+    "prompt": "以下是 int 函数体。break 执行后还会做一次 for 的 i++，所以退出时 i 是 4。",
+    "expression": "int i = 1, sum = 0;\nfor (; i <= 4; i++) {\n  if (i == 3)\n    break;\n  sum += i;\n}\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "break 不会跳往更新表达式。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "直接离开循环，i 保持 3。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "1 加 2 得到 3。break 跳过本轮累加及更新。i 和 sum 都是 3。",
+    "followUp": "若改为 continue，返回值是多少？",
+    "followUpAnswer": "只跳过 3，还会累加 4，结果为 7。最后更新到 5 才退出。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.5.3、§6.8.6.2–3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=171",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.flow.early",
+    "version": 1,
+    "type": "multi",
+    "group": "分支与循环读码",
+    "topicIds": [
+      "c.flow.early"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "错误路径提前返回"
+    ],
+    "prompt": "以下是 int 函数体。哪些判断正确？",
+    "expression": "int i = 0, sum = 0;\nwhile (i < 3) {\n  if (i == 1)\n    return -1;\n  sum += 2;\n  i++;\n}\nreturn sum;",
+    "options": [
+      {
+        "id": "A",
+        "value": "返回 -1",
+        "reason": "第二次进入时命中错误路径。"
+      },
+      {
+        "id": "B",
+        "value": "返回前 sum 为 2",
+        "reason": "只有第一轮完成累加。"
+      },
+      {
+        "id": "C",
+        "value": "最后仍会执行 return sum",
+        "reason": "前面的 return 已结束整个函数。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "sum 变为 2，i 变为 1。此时尚未执行本轮累加。返回 -1，保留的局部值不等于返回值。",
+    "followUp": "若这里还持有需要释放的资源，应注意什么？",
+    "followUpAnswer": "检查所有提前退出路径是否都有对应清理。可在同一函数内统一处理清理并保留错误码。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.8.4.1、§6.8.5.1、§6.8.6.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=172",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

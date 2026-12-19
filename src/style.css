@@ -719,3 +719,18 @@ nav .icon{height:17px;margin:0}
 .buildTrace b{display:block;color:#254fbc}
 .buildTrace pre{color:#182e5b}
 .buildTrace small{display:block;margin-bottom:10px}
+
+.flowLab .flowCode{background:#152750;border-radius:16px;padding:9px 6px;margin:10px 0}
+.flowCode>div{display:grid;grid-template-columns:27px 1fr;align-items:center;border-left:3px solid transparent;border-radius:6px;min-height:25px;color:#e2eaff}
+.flowCode span{text-align:center;color:#b0c1e4;font:500 12px var(--mono)}
+.flowCode samp{font:600 13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}
+.flowCode [aria-current=step]{background:#2c507a;border-color:#7ff5d7;color:#a1ffe4}
+.flowCode [aria-current=step] span{color:white}
+.flowNote{font-size:14px;line-height:1.55;min-height:3.1em;font-weight:650}
+.flowVars,.flowControls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.flowVars>div{border-radius:13px;text-align:center;background:white;color:#425278;padding:7px 0;font-size:12px}
+.flowVars strong{display:block;font:700 21px/1.4 var(--mono);color:inherit}
+.flowVars .updated{background:#ccf7ed;color:#095949}
+.flowControls button{border-radius:13px;background:#dfe7fb;color:#24417b;font-size:14px;min-height:44px;padding:4px}
+.flowControls button:last-child{background:#2452cf;color:white}
+.flowControls button:disabled{opacity:.6}

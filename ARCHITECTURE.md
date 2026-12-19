@@ -130,3 +130,7 @@ src/domain/endian.ts 拆装无填充的 16 或 32 位整数，解码用乘 256 �
 ## 2026-12-19 · EL-027 第 3 批（已验收）
 
 src/domain/buildCases.ts 保存头文件及两个源文件的固定示例与四种构建结果。BuildLab 只切换源码视图、宏取值和预测，离线展示关键行、符号与链接结论。实际 GCC 与 GNU nm 复现位于 scripts/check_gcc_build.py，使用临时目录，不在网页执行代码。
+
+## 2026-12-19 · EL-028 第 1 批（已验收）
+
+src/domain/flowTrace.ts 按固定题目 ID 生成高亮行执行后的 i、sum、说明及返回值。FlowTrace 直接使用原题代码，按步骤下标读取快照。回退与重置不写入练习记录，切题重新初始化。浏览器不编译 C。scripts/check_flow_gcc.py 从题库提取十个函数体，在主机临时目录编译并验证输出。
