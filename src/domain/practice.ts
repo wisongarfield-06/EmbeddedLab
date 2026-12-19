@@ -1,4 +1,3 @@
-export const memoryTopic = '内存访问读码'
 import question from '../../content/bit-set.json'
 import additions from '../../content/c-foundations.json'
 
@@ -56,6 +55,8 @@ export const callbackTopic = '函数指针与回调'
 export const boundsTopic = '字符串边界'
 export const allocationTopic = '动态分配与释放'
 export const lifeTopic = '对象生命周期'
+export const memoryTopic = '内存访问读码'
+export const boundaryTopic = '边界缺陷定位'
 export const callTopic = '函数调用读码'
 export const flowTopic = '分支与循环读码'
 export const buildTopic = '宏与编译链接综合'
@@ -64,7 +65,7 @@ export const layoutTopic = '结构体布局推导'
 export const sharedTopic = '共享变量与中断'
 export const registerTopic = '寄存器掩码'
 export const qualifierTopic = '嵌入式 C 限定符'
-const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic,scopeTopic,linkTopic,macroTopic,paramTopic,doubleTopic,callbackTopic,boundsTopic,allocationTopic,lifeTopic,qualifierTopic,registerTopic,sharedTopic,layoutTopic,endianTopic,buildTopic,flowTopic,callTopic,memoryTopic])
+const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic,scopeTopic,linkTopic,macroTopic,paramTopic,doubleTopic,callbackTopic,boundsTopic,allocationTopic,lifeTopic,qualifierTopic,registerTopic,sharedTopic,layoutTopic,endianTopic,buildTopic,flowTopic,callTopic,memoryTopic,boundaryTopic])
 export const cBank = questions.filter(q=>cGroups.has(q.group))
 export function filterBank(cOnly:boolean,topic='',level=''){
   return (cOnly?cBank:questions).filter(q=>

@@ -749,3 +749,12 @@ nav .icon{height:17px;margin:0}
 .memoryCells .reading {background:#e2f1ff;border-color:#5197f6;color:#144fba}
 .memoryCells .writing {background:#fff1db;border-color:#ea983c;color:#904000}
 .memoryCells small {color:inherit;font-weight:600}
+
+.boundaryLab .flawed [aria-current=step]{background:#542f4c;color:#ffe0dc;border-color:#ff957d}
+.repairTabs,.repairInputs{display:flex;gap:5px;margin:10px 0}
+.repairTabs button,.repairInputs button{flex:1;min-height:44px;color:#344779;background:#fff;border:1px solid #cdd9fa;border-radius:12px;padding:4px;font-weight:650}
+.repairInputs button{font:600 14px var(--mono)}
+.repairTabs [aria-pressed=true],.repairInputs [aria-pressed=true]{background:#2454d5;color:white;border-color:#2454d5}
+.boundaryLab [role=status]{background:white;padding:12px;border-radius:13px;line-height:1.6;overflow-wrap:anywhere}
+.boundaryLab [role=status] strong{color:#1849bf}
+.boundaryLab small{display:block;margin-top:4px}

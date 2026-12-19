@@ -142,3 +142,7 @@ src/domain/callFrames.ts 为固定示例记录行号、动作、调用者和各�
 ## 2026-12-19 · EL-028 第 3 批（已验收）
 
 src/domain/memoryTrace.ts 按固定题号生成行号、读写下标和数组快照。写入使用新数组，旧步骤保持原值。MemoryTrace 只保存当前步号，切题重置，回放不产生作答记录。scripts/check_memory_gcc.py 从题库提取独立函数，分别用主机 GCC 两种优化等级对照返回值。
+
+## 2026-12-19 · EL-029 第 1 批（已验收）
+
+边界题沿用单选判分和学习记录。content/boundary-cases.json 按题号保存首次违规访问行、修复行、替换内容、触发条件和四组预期结果。BoundaryLab 只切换展示状态。scripts/check_boundary_gcc.py 将题库中的指定行替换后再编译，开启未定义行为与数组边界检查。

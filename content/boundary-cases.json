@@ -1,0 +1,242 @@
+{
+  "c.boundfix.index": {
+    "line": 3,
+    "access": 4,
+    "replacement": "  if (n < 0 || n >= 3) return -1;",
+    "trigger": "n = 3 时放行 a[3]",
+    "tests": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -1
+      ]
+    ]
+  },
+  "c.boundfix.negative": {
+    "line": 3,
+    "access": 4,
+    "replacement": "  if (n < 0 || n >= 3) return -1;",
+    "trigger": "n = -1 时尝试 a[-1]",
+    "tests": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -1
+      ]
+    ]
+  },
+  "c.boundfix.loop": {
+    "line": 4,
+    "access": 5,
+    "replacement": "  for (int i=0;i<n;i++)",
+    "trigger": "n = 3 且 i = 3 时尝试 a[3]",
+    "tests": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        12
+      ]
+    ]
+  },
+  "c.boundfix.last": {
+    "line": 4,
+    "access": 4,
+    "replacement": "  return a[n-1];",
+    "trigger": "n = 3 时尝试 a[3]",
+    "tests": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        6
+      ]
+    ]
+  },
+  "c.boundfix.copy": {
+    "line": 4,
+    "access": 6,
+    "replacement": "  if (n > 2) return -1;",
+    "trigger": "n = 3 且 i = 2 时写 d[2]",
+    "tests": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -1
+      ]
+    ]
+  },
+  "c.boundfix.append": {
+    "line": 3,
+    "access": 4,
+    "replacement": "  if (n >= 3) return -1;",
+    "trigger": "n = 3 时写 a[3]",
+    "tests": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        -1
+      ]
+    ]
+  },
+  "c.boundfix.pair": {
+    "line": 3,
+    "access": 4,
+    "replacement": "  if (n >= 2) return -1;",
+    "trigger": "n = 2 时第二个下标为 3",
+    "tests": [
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        3,
+        -1
+      ]
+    ]
+  },
+  "c.boundfix.text": {
+    "line": 3,
+    "access": 6,
+    "replacement": "  if (n >= 4) return -1;",
+    "trigger": "n = 4 时写 s[4]",
+    "tests": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        -1
+      ]
+    ]
+  },
+  "c.boundfix.prefix": {
+    "line": 3,
+    "access": 6,
+    "replacement": "  if (n > 2) return -1;",
+    "trigger": "n = 3 时写 s[4]",
+    "tests": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        -1
+      ]
+    ]
+  },
+  "c.boundfix.scan": {
+    "line": 3,
+    "access": 4,
+    "replacement": "  for (int i=0;i<n;i++)",
+    "trigger": "n = 3 且 i = 3 时读取 s[3]",
+    "tests": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        3,
+        -1
+      ]
+    ]
+  }
+}

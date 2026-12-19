@@ -15313,5 +15313,485 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.boundfix.index",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.index"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "上界等号漏检"
+    ],
+    "prompt": "按下标 n 取值，非法时返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  int a[] = {2,4,6};\n  if (n < 0 || n > 3) return -1;\n  return a[n];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 4 行改读 a[n-1]，转为从 1 计数",
+        "reason": "合法的 0 会变成负下标。"
+      },
+      {
+        "id": "B",
+        "value": "第 3 行漏掉 3，改用 n >= 3 拦截",
+        "reason": "保留 0、1、2，并拒绝 3。"
+      },
+      {
+        "id": "C",
+        "value": "第 3 行改用 n >= 2，提前拦截",
+        "reason": "会拒绝合法末项 2。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "n = 3 时放行 a[3]，第 4 行首次尝试非法访问。三项数组只允许下标 0 到 2。保留下界检查，上界从 3 开始拒绝。",
+    "followUp": "为什么要同时测 2 和 3？",
+    "followUpAnswer": "只测 3 无法发现条件过严，2 用来证明最后一个合法下标仍可用。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.5.6 ¶8、§6.8.4.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.negative",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.negative"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "遗漏负下标"
+    ],
+    "prompt": "允许任意有符号下标，非法时返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  int a[] = {2,4,6};\n  if (n >= 3) return -1;\n  return a[n];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 3 行改成 n > 3，放宽上界",
+        "reason": "既漏负数也放行 3。"
+      },
+      {
+        "id": "B",
+        "value": "第 4 行用 a[-n]，反转方向",
+        "reason": "合法的 1 会变为 -1。"
+      },
+      {
+        "id": "C",
+        "value": "第 3 行缺下界，增加 n < 0 判断",
+        "reason": "在构造下标之前拒绝负数。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n = -1 时尝试 a[-1]，第 4 行首次尝试非法访问。只检查上界会放行所有负数，-1 最靠近合法范围。先检查两个边界，再访问数组。",
+    "followUp": "可以先构造 a+n 再检查吗？",
+    "followUpAnswer": "不可以。对这个数组，n 为 -1 时形成起点之前的指针就已违反规则。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.5.6 ¶8、§6.8.4.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.loop",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.loop"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "循环多走一步"
+    ],
+    "prompt": "n 在 0 到 3 之间，返回前 n 项之和。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  int a[] = {2,4,6};\n  int s = 0;\n  for (int i=0;i<=n;i++)\n    s += a[i];\n  return s;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 4 行多做一次，改为 i < n",
+        "reason": "正好覆盖 0 到 n-1。"
+      },
+      {
+        "id": "B",
+        "value": "第 4 行从 1 开始，跳过首项",
+        "reason": "仍可能访问下标 3。"
+      },
+      {
+        "id": "C",
+        "value": "第 3 行把 s 初始化为 -2，抵消首项",
+        "reason": "改总和无法阻止读取越界。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "n = 3 且 i = 3 时尝试 a[3]，第 5 行首次尝试非法访问。n 为 0 时就会多加一项，n 为 3 时才首次越过数组末端。用半开区间控制循环。",
+    "followUp": "如何提前发现这类缺陷？",
+    "followUpAnswer": "先测空区间，预期为 0，再测满容量，预期为 12。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.5.6 ¶8、§6.8.4.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.last",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.last"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "末项与尾后位置"
+    ],
+    "prompt": "有效长度 n 为 0 到 3，空时返回 -1，否则取末项。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  int a[] = {2,4,6};\n  if (!n) return -1;\n  return a[n];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 3 行拒绝 n 等于 3，防止读满",
+        "reason": "满容量也必须能取末项。"
+      },
+      {
+        "id": "B",
+        "value": "第 4 行固定取 a[2]，读物理末项",
+        "reason": "长度为 1 时会取错数据。"
+      },
+      {
+        "id": "C",
+        "value": "第 4 行把长度当下标，应读 a[n-1]",
+        "reason": "非空时末项下标是长度减 1。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n = 3 时尝试 a[3]，第 4 行首次尝试非法访问。长度为 1 时已读错项，满容量时会越界。保留空检查，再把下标减 1。",
+    "followUp": "为什么不能删除判空？",
+    "followUpAnswer": "n 等于 0 时减一得到 -1，不能读取该下标。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.5.6 ¶8、§6.8.4.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.copy",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.copy"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "目标比源短"
+    ],
+    "prompt": "n 在 0 到 3 之间，完整复制前 n 项并返回校验和，放不下返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  int a[] = {2,4,6};\n  int d[2], s = 0;\n  if (n > 3) return -1;\n  for (int i=0;i<n;i++) {\n    d[i] = a[i];\n    s += d[i];\n  }\n  return s;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 5 行最多循环两次，截断即可",
+        "reason": "超长必须拒绝，不能返回部分校验和。"
+      },
+      {
+        "id": "B",
+        "value": "第 4 行只看源，改用 n > 2 检查目标",
+        "reason": "两项可以完整复制，三项必须拒绝。"
+      },
+      {
+        "id": "C",
+        "value": "第 4 行改成 n >= 2，预留一格",
+        "reason": "这是整数数组，两项都可用。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "n = 3 且 i = 2 时写 d[2]，第 6 行首次尝试非法访问。源有三项，目标只有两项。在任何写入前检查目标容量。",
+    "followUp": "为什么先检查再复制？",
+    "followUpAnswer": "超长时可以直接退出，避免调用者看到部分写入。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.5.6 ¶8、§6.8.4.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.append",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.append"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "满缓冲区追加"
+    ],
+    "prompt": "已用 n 项，0 ≤ n ≤ 3。追加 9 并返回新长度，已满则返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  int a[] = {2,4,6};\n  if (n > 3) return -1;\n  a[n] = 9;\n  return a[n] == 9 ? n+1 : -1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 3 行未拦截满容量，改成 n >= 3",
+        "reason": "追加一项要求已有长度小于容量。"
+      },
+      {
+        "id": "B",
+        "value": "第 4 行改写 a[n-1]，覆盖末项",
+        "reason": "空数组时会用负下标，也没有追加。"
+      },
+      {
+        "id": "C",
+        "value": "第 5 行直接返回 n+1，省去检查",
+        "reason": "上一行已越界写入。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "n = 3 时写 a[3]，第 4 行首次尝试非法访问。能容纳三项不代表已经有三项时还能继续写。先确认至少有一个空位。",
+    "followUp": "如果要一次追加两项呢？",
+    "followUpAnswer": "先验证已用长度在容量内，再确认剩余容量至少为 2。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.5.6 ¶8、§6.8.4.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.pair",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.pair"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "连续两项的起点"
+    ],
+    "prompt": "起点 n 在 0 到 3 之间，求连续两项之和，剩余不足返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  int a[] = {2,4,6};\n  if (n >= 3) return -1;\n  return a[n] + a[n+1];\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 4 行改成两次读取 a[n]，避免偏移",
+        "reason": "会重复第一项。"
+      },
+      {
+        "id": "B",
+        "value": "第 3 行拒绝 n >= 1，只读首对",
+        "reason": "从 1 开始仍有两项。"
+      },
+      {
+        "id": "C",
+        "value": "第 3 行漏检后一项，拒绝 n >= 2",
+        "reason": "最后合法起点为 1。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n = 2 时第二个下标为 3，第 4 行首次尝试非法访问。首个下标合法，后一项却已越过末端。按完整读取宽度约束起点。",
+    "followUp": "如果宽度来自外部输入呢？",
+    "followUpAnswer": "先验证起点，再让宽度与容量减起点的差作比较，避免直接相加溢出。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1、§6.5.6 ¶8、§6.8.4.1、§6.8.5.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.text",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.text"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "为终止符留一格"
+    ],
+    "prompt": "n 在 0 到 4 之间。把 n 个 A 存为字符串，成功返回长度，空间不足返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  char s[4];\n  if (n > 4) return -1;\n  for (int i=0;i<n;i++)\n    s[i] = 'A';\n  s[n] = 0;\n  return s[n] == 0 ? n : -1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 6 行改成 s[n-1] = 0，原地结束",
+        "reason": "会覆盖正文，空串还会出现负下标。"
+      },
+      {
+        "id": "B",
+        "value": "第 3 行少算终止符，应拒绝 n >= 4",
+        "reason": "四格最多存三个正文字符。"
+      },
+      {
+        "id": "C",
+        "value": "第 6 行删除写入，靠数组自动结束",
+        "reason": "局部数组不会自动追加终止符。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "n = 4 时写 s[4]，第 6 行首次尝试非法访问。正文正好填满四格，终止符还需要一格。检查正文长度严格小于容量。",
+    "followUp": "空字符串需要多少空间？",
+    "followUpAnswer": "仍需一格保存终止符，正文长度为 0。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8、§6.5.2.1、§6.8.4.1、§7.1.1 ¶1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.prefix",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.prefix"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "前缀占用空间"
+    ],
+    "prompt": "n 在 0 到 3 之间。写入冒号和 n 个 A，再补终止符。成功返回正文总长度，否则返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  char s[4] = {':'};\n  if (n > 3) return -1;\n  for (int i=0;i<n;i++)\n    s[i+1] = 'A';\n  s[n+1] = 0;\n  return s[n+1] == 0 ? n+1 : -1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 3 行少算前缀，改为 n > 2 时拒绝",
+        "reason": "前缀和终止符各占一格。"
+      },
+      {
+        "id": "B",
+        "value": "第 5 行从 s[0] 写起，腾出一格",
+        "reason": "会覆盖冒号，且没改终止符位置。"
+      },
+      {
+        "id": "C",
+        "value": "第 6 行改写 s[n]，少用一格",
+        "reason": "会截掉最后一个字符。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "n = 3 时写 s[4]，第 6 行首次尝试非法访问。正文前已有一个冒号，终止符的位置是 n+1。先扣除前缀和终止符，再核对正文长度。",
+    "followUp": "n 为 0 时结果是什么？",
+    "followUpAnswer": "保留冒号，在下标 1 写终止符，总长度为 1。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8、§6.5.2.1、§6.8.4.1、§7.1.1 ¶1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.boundfix.scan",
+    "version": 1,
+    "type": "single",
+    "group": "边界缺陷定位",
+    "topicIds": [
+      "c.boundfix.scan"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "定长字段没有终止符"
+    ],
+    "prompt": "n 在 0 到 3 之间。检查前三格中的前 n 格，返回首个零的位置，未找到返回 -1。 哪项能保留要求并修复缺陷？",
+    "expression": "int run(int n) {\n  char s[3] = {'A','B','C'};\n  for (int i=0;i<=n;i++)\n    if (s[i] == 0) return i;\n  return -1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 4 行改为比较字符 0，寻找数字",
+        "reason": "字符 0 与空字符不同，仍可能读越界。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行扩大到四格并补零",
+        "reason": "会把有效区外的零误判为已找到。"
+      },
+      {
+        "id": "C",
+        "value": "第 3 行多扫一格，改成 i < n",
+        "reason": "只检查声明允许的范围。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n = 3 且 i = 3 时读取 s[3]，第 4 行首次尝试非法访问。定长字段不保证以零结尾，不能多探测一格。在访问前判断下标严格小于 n。",
+    "followUp": "怎样补一个能找到零的测试？",
+    "followUpAnswer": "把第二格换成零，n 为 1 应返回 -1，n 为 2 应返回 1。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6 ¶8、§6.5.2.1、§6.8.4.1、§7.1.1 ¶1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=111",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
