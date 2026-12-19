@@ -17,7 +17,6 @@ export function CDirectory({active}:{active?:CLesson}) {
 
 export function CPage({lesson}:{lesson:CLesson}) {
   const {q,steps,title}=lesson
-  const source=q.sources[0]
   return <><section className="bitPage cPage">
     <div className="row"><label>{q.group}</label><small>{q.difficulty}</small></div>
     <h1>{title}</h1>
@@ -36,7 +35,9 @@ export function CPage({lesson}:{lesson:CLesson}) {
     <div className="analysis"><details><summary>面试追问 · 先想一想</summary>
       <p>{q.followUp}</p><details><summary>查看参考思路</summary><p>{q.followUpAnswer}</p></details>
     </details></div>
-    <a target="_blank" rel="noreferrer" href={source.url}>{source.version} · {source.sections} ↗</a>
+    {q.sources.map(source=><div key={source.url}>
+      <a target="_blank" rel="noreferrer" href={source.url}>{source.version} · {source.sections} ↗</a>
+    </div>)}
   </section><aside><CDirectory active={lesson}/>
     <p className="hint"><b>关联练习</b>{q.prompt}</p>
     <button className="principle" onClick={()=>go('learn/1')}>返回学习路线 →</button>

@@ -11346,5 +11346,492 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.reg.replace",
+    "version": 1,
+    "type": "single",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.replace"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "替换三位模式字段"
+    ],
+    "prompt": "模拟普通读写寄存器。将 bit 4…2 替换为 2，其余位保持原值。结果是？",
+    "expression": "unsigned r = 0xB6u;\nr = (r & ~0x1Cu) | (2u << 2);",
+    "options": [
+      {
+        "id": "A",
+        "value": "0xBE",
+        "reason": "直接按位或会保留旧字段中的 1。"
+      },
+      {
+        "id": "B",
+        "value": "0xAA",
+        "reason": "清空三位后得到 0xA2，再写入 0x08。"
+      },
+      {
+        "id": "C",
+        "value": "0xA2",
+        "reason": "只清空了字段，还没写入新值。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "bit 4…2 原来为 101。保留 1010 0010。得到 1010 1010，即 0xAA。",
+    "followUp": "可以直接用按位或写入模式吗？",
+    "followUpAnswer": "要从 101 改成 010，必须清掉两个旧的 1。仅置位会得到 111。先确认寄存器允许普通读改写，并排除并发更新。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.3、§6.5.7、§6.5.10、§6.5.12",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.enable",
+    "version": 1,
+    "type": "single",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.enable"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "启用两个通道"
+    ],
+    "prompt": "控制字的 bit 6 和 bit 1 是通道开关。哪种更新对任意旧值都能开启两路且保留其他位？",
+    "expression": "unsigned r = 0x52u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "r = 0x42u;",
+        "reason": "直接覆盖会丢失 bit 4。"
+      },
+      {
+        "id": "B",
+        "value": "r ^= 0x42u;",
+        "reason": "已开启的通道会被关闭。"
+      },
+      {
+        "id": "C",
+        "value": "r |= 0x42u;",
+        "reason": "掩码为 1 的位置被置位，其他位不变。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "0x52 的 bit 6、4、1 为 1。0x40 和 0x02 合成 0x42。按位或的结果仍是 0x52。",
+    "followUp": "控制寄存器和命令寄存器都适合这样写吗？",
+    "followUpAnswer": "先查读回含义与写入语义。若专用置位命令规定写 1 生效、写 0 忽略，应按该约定直接提交掩码。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10、§6.5.12、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.disable",
+    "version": 1,
+    "type": "judge",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.disable"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "关闭低有效输出"
+    ],
+    "prompt": "bit 3 为 0 时输出开启，为 1 时关闭。下面能关闭输出并保持其余位不变。",
+    "expression": "unsigned r = 0xD7u;\nr &= ~(1u << 3);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "清零对应的是开启。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "关闭需要将 bit 3 置 1。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "0xD7 的 bit 3 已为 0。与运算保持该位为 0。按位或 0x08 才得到关闭状态 0xDF。",
+    "followUp": "接口为什么要区分 enable 和 set_bit？",
+    "followUpAnswer": "前者表达功能意图，后者表达位操作。低有效信号下，开启功能需要写 0。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.3、§6.5.7、§6.5.10、§6.5.12",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.combined",
+    "version": 1,
+    "type": "multi",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.combined"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "先清再置的交集"
+    ],
+    "prompt": "普通控制字依次清零和置位。哪些结论成立？",
+    "expression": "unsigned r = 0xFFu;\nr &= ~0x30u;\nr |= 0x12u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "最终 bit 4 为 1",
+        "reason": "两次都选中了它，后一次置位。"
+      },
+      {
+        "id": "B",
+        "value": "两步可以任意交换",
+        "reason": "交换后 bit 4 最终为 0。"
+      },
+      {
+        "id": "C",
+        "value": "最终值为 0xDF",
+        "reason": "0xCF 与 0x12 按位或得到 0xDF。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "先清除 bit 5、4 得到 0xCF。bit 4 同时出现在两个掩码中。置位得到 0xDF。",
+    "followUp": "如果两组掩码没有交集呢？",
+    "followUpAnswer": "对于没有其他写入的普通变量，两种顺序的最终值相同。中间状态仍可能不同。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.3、§6.5.7、§6.5.10、§6.5.12、§6.5.16.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.zero",
+    "version": 1,
+    "type": "single",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.zero"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "零值能清空字段吗"
+    ],
+    "prompt": "模式字段位于 bit 4…2。执行后字段的十进制值是多少？",
+    "expression": "unsigned r = 0xBCu;\nr |= 0u << 2;",
+    "options": [
+      {
+        "id": "A",
+        "value": "7",
+        "reason": "原字段为 111，按位或零不会改变它。"
+      },
+      {
+        "id": "B",
+        "value": "0",
+        "reason": "没有清除旧位。"
+      },
+      {
+        "id": "C",
+        "value": "4",
+        "reason": "字段起始位置不是字段值。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "0xBC 与 0x1C 按位与得到 0x1C。没有一位被置位。右移两位提取得到 7。",
+    "followUp": "如何可靠写入模式零？",
+    "followUpAnswer": "普通变量用 r &= ~0x1Cu 清空目标字段，得到 0xA0。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.3、§6.5.7、§6.5.10、§6.5.12",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.spill",
+    "version": 1,
+    "type": "multi",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.spill"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "超宽值污染相邻位"
+    ],
+    "prompt": "只允许写 bit 4…2，传入 9。以下判断哪些正确？",
+    "expression": "unsigned r = 0x02u, v = 9u;\nr = (r & ~0x1Cu) | (v << 2);",
+    "options": [
+      {
+        "id": "A",
+        "value": "bit 5 被意外置位",
+        "reason": "9 左移两位得到 0x24。"
+      },
+      {
+        "id": "B",
+        "value": "检查 v <= 7u 后再接受可避免越界",
+        "reason": "合法值最多三位。"
+      },
+      {
+        "id": "C",
+        "value": "已经清掉旧字段就不会污染相邻位",
+        "reason": "清旧字段并未限制新值。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "bit 5 本来为 0。最高的 1 超出了 0001 1100。目标字段外的 bit 5 也发生变化。",
+    "followUp": "截断到三位和拒绝非法输入有什么区别？",
+    "followUpAnswer": "截断会把 9 静默映射为 1。若接口要求报告非法模式，应先检查范围，失败时不写入。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.3、§6.5.7、§6.5.10、§6.5.12",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.preserve",
+    "version": 1,
+    "type": "single",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.preserve"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "如何验证邻位没变"
+    ],
+    "prompt": "对任意两个 8 位数值，哪个条件恰好表示字段外没有任何一位变化？",
+    "expression": "unsigned before = 0xB6u, after = 0xAAu;\nunsigned mask = 0x1Cu;",
+    "options": [
+      {
+        "id": "A",
+        "value": "((before ^ after) & mask) == 0",
+        "reason": "它检查的是字段内部。"
+      },
+      {
+        "id": "B",
+        "value": "before == after",
+        "reason": "这要求字段内部也不变。"
+      },
+      {
+        "id": "C",
+        "value": "((before ^ after) & ~mask) == 0",
+        "reason": "提取字段外的差异并检查是否为零。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "示例差异为 0x1C。与反掩码按位与。字段外没有变化。",
+    "followUp": "这足以证明更新完全正确吗？",
+    "followUpAnswer": "还要把更新后的字段取出并与期望值比较。完全没有写入也可能通过邻位检查。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.11、§6.5.10、§6.5.3.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.width",
+    "version": 1,
+    "type": "judge",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.width"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "移位前先查宽度"
+    ],
+    "prompt": "已知 unsigned 为 32 位且没有填充位。下面能安全地产生全 1 的 32 位掩码。",
+    "expression": "unsigned n = 32u;\nunsigned mask = (1u << n) - 1u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "无符号运算也有移位计数限制。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "移位计数等于左操作数宽度，行为未定义。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "按题设宽度为 32。32 已经越界。应在移位前单独处理满宽。",
+    "followUp": "宽度从外部传入时怎么办？",
+    "followUpAnswer": "先拒绝超过 32 的输入，等于 32 时直接用 UINT_MAX，小于 32 再按公式构造。该方案沿用题设的 unsigned 位宽。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.7 ¶3、§5.2.4.2.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=113",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.ack",
+    "version": 1,
+    "type": "single",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.ack"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "只确认一个中断标志"
+    ],
+    "prompt": "抽象 8 位状态寄存器全部为写一清零，写 0 保留。当前 bit 5 和 bit 1 挂起，只清 bit 1 应写什么？",
+    "expression": "unsigned pending = 0x22u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "0x02",
+        "reason": "仅对 bit 1 写入 1。"
+      },
+      {
+        "id": "B",
+        "value": "0x20",
+        "reason": "会清除 bit 5。"
+      },
+      {
+        "id": "C",
+        "value": "0x22",
+        "reason": "会把两路都清除。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "两路分别在 bit 5 和 bit 1。仅 bit 1 收到清除命令。没有新事件时，结果为 0x20。",
+    "followUp": "为什么不能直接把读到的状态原样写回？",
+    "followUpAnswer": "写回所有读到的 1 会确认所有这些事件。先核对手册对每一位的规定，再构造需要确认的位集合。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.10、§6.5.12",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "Arm · CMSIS-SVD Register description",
+        "version": "CMSIS 5",
+        "sections": "modifiedWriteValues / oneToClear",
+        "url": "https://arm-software.github.io/CMSIS_5/SVD/html/elem_registers.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.reg.rmw",
+    "version": 1,
+    "type": "multi",
+    "group": "寄存器掩码",
+    "topicIds": [
+      "c.reg.rmw"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "写一清零的读改写陷阱"
+    ],
+    "prompt": "所有位均写一清零，写 0 保留。读无副作用且无新事件。若把 bus 写回，哪些判断正确？",
+    "expression": "unsigned snapshot = 0x25u;\nunsigned bus = snapshot & ~0x04u;",
+    "options": [
+      {
+        "id": "A",
+        "value": "只清除 bit 2",
+        "reason": "该位被写入 0，反而会保留。"
+      },
+      {
+        "id": "B",
+        "value": "写出的值是 0x21",
+        "reason": "读值中 bit 2 被清零后形成写入数据。"
+      },
+      {
+        "id": "C",
+        "value": "最终状态是 0x04",
+        "reason": "bit 5 与 bit 0 收到 1，被清除。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "0x25 的 bit 5、2、0 均为 1。区分总线数据与最终状态。模拟结果为 snapshot & ~bus，即 0x04。",
+    "followUp": "如果同一个字还有普通配置位呢？",
+    "followUpAnswer": "不能套用全字写一清零模型。应逐字段确认写入语义、保留位要求和是否提供专用确认接口。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.3、§6.5.7、§6.5.10、§6.5.12",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=116",
+        "verifiedAt": "2026-12-19"
+      },
+      {
+        "title": "Arm · CMSIS-SVD Register description",
+        "version": "CMSIS 5",
+        "sections": "modifiedWriteValues / oneToClear",
+        "url": "https://arm-software.github.io/CMSIS_5/SVD/html/elem_registers.html",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

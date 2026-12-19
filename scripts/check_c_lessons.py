@@ -31,7 +31,10 @@ with sync_playwright() as p:
         page.wait_for_url('**#/learn/c/'+qid)
         page.reload()
         expect(page.locator('.cPage code')).to_have_text(q['expression'])
-        expect(page.locator('.cPage a')).to_have_attribute('href',q['sources'][0]['url'])
+        links=page.locator('.cPage a')
+        expect(links).to_have_count(len(q['sources']))
+        for i,source in enumerate(q['sources']):
+            expect(links.nth(i)).to_have_attribute('href',source['url'])
         for i in range(3):
             page.locator('.segments button').nth(i).press('Enter')
             expect(page.locator('.walk small')).to_have_text(f'第 {i+1} / 3 步')

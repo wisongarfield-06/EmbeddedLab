@@ -652,3 +652,11 @@ nav .icon{height:17px;margin:0}
 .guessButtons button{background:#2452cf;color:#fff;flex:1;border-radius:13px}
 .guessButtons button+button{background:white;color:#194cb7}
 @media(max-width:390px){.quiz .qualifiers{padding:10px}.qualifiers .pointerLine{font-size:12px}}
+
+.regLab .segments{display:grid;grid-template-columns:none;grid-auto-columns:1fr;margin:10px 0;grid-auto-flow:column}
+.regLab button{min-height:44px;padding:3px;font-size:14px}
+.regBoard{background:#172954;border-radius:16px;padding:10px 6px;color:white}
+.regRow{display:grid;grid-template-columns:36px repeat(8,1fr) 43px;gap:2px;text-align:center;align-items:center;font:600 14px/28px var(--mono)}
+.regRow:first-child{color:#b7caff;font-size:12px}
+.regRow .selectedBit{background:#385297;color:#91ffe0;border-radius:5px}
+.regLab p{font-size:14px;line-height:1.6;margin:10px 0}

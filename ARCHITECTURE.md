@@ -110,3 +110,7 @@ ObjectLife 在新题提交后出现。objectTrace 根据场景和步骤推导源
 ## 2026-12-19 · EL-026 第 1 批（已验收）
 
 src/domain/qualifiers.ts 定义四组声明和三种操作。src/features/Qualifiers.tsx 在答题后展示独立预测，每次从相同初值开始，切换操作清除预测，不写入练习记录。检查 C 类型约束，不模拟寄存器副作用。
+
+## 2026-12-19 · EL-026 第 2 批（已验收）
+
+src/domain/registerMask.ts 封装三位字段替换与写一清零。RegisterMask 在本题提交后独立预测，使用固定初值与抽象 8 位模型，不写入学习记录。练习解析与知识页遍历既有 sources 数组，分别显示语言规则与写入语义来源。

@@ -20,7 +20,7 @@ with sync_playwright() as p:
         expect(page.locator('.save-state')).to_have_text('作答已保存')
     def totals(rate,count,correct,covered):
         expect(page.locator('.ring b')).to_have_text(rate)
-        expect(page.locator('.totals dd')).to_have_text([f'{count} 次',f'{correct} 次',f'{covered} / 240'])
+        expect(page.locator('.totals dd')).to_have_text([f'{count} 次',f'{correct} 次',f'{covered} / 250'])
     if old:
         page.route('**/*',lambda route:route.fulfill(path=old))
         page.goto('http://localhost:4173/')
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     page.locator('.choice').first.click()
     click('统计')
     totals('—',0,0,0)
-    expect(page.locator('.topicScore')).to_have_count(26)
+    expect(page.locator('.topicScore')).to_have_count(27)
     click('开始练习 →')
     click('提交答案 →')
     click('统计')

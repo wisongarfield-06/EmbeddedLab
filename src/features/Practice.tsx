@@ -1,3 +1,4 @@
+import { RegisterMask } from './RegisterMask'
 import { Qualifiers } from './Qualifiers'
 import { ObjectLife } from './ObjectLife'
 import { Allocation } from './Allocation'
@@ -13,16 +14,15 @@ import { Walk } from './CLesson'
 import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, qualifierTopic, lifeTopic, allocationTopic, boundsTopic, callbackTopic, doubleTopic, paramTopic, filterBank, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, registerTopic, qualifierTopic, lifeTopic, allocationTopic, boundsTopic, callbackTopic, doubleTopic, paramTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
-const shortcuts = [[qualifierTopic,'限定符'],[lifeTopic,'生存期'],[allocationTopic,'分配'],[boundsTopic,'边界'],[callbackTopic,'回调'],[doubleTopic,'二级'],[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
+const shortcuts = [[registerTopic,'掩码'],[qualifierTopic,'限定符'],[lifeTopic,'生存期'],[allocationTopic,'分配'],[boundsTopic,'边界'],[callbackTopic,'回调'],[doubleTopic,'二级'],[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
   const guide=shortcuts.some(([group])=>group===q.group) && cLessons.find(l=>l.id===q.id)
-  const source=q.sources[0]
   return <div className="analysis">
     <div id="feedback" role="status" className="result">
       <b>{correct?'答对了！':'正确答案为 '+q.correctIds.join('、')+'。'}</b>
@@ -42,6 +42,7 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     {q.id==='c.scope.calls' && <Lifetime/>}
     {q.id==='c.link.share' && <Linkage/>}
     {q.id==='c.macro.square' && <MacroWalk/>}
+    {q.group===registerTopic && <RegisterMask key={q.id} flags={['c.reg.ack','c.reg.rmw'].includes(q.id)}/>}
     {q.group===qualifierTopic && <Qualifiers key={q.id}/>}
     {q.group===lifeTopic && <ObjectLife key={q.id}/>}
     {q.group===allocationTopic && <Allocation key={q.id}/>}
@@ -58,8 +59,10 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     </details>
     <details><summary>依据与前置知识</summary>
       <p>前置知识 · {q.prerequisites.join('、')}</p>
+      {q.sources.map(source=><div key={source.url}>
       <a target="_blank" rel="noreferrer" href={source.url}>{source.title} · {source.version} ↗</a>
       <p>{source.sections} · 核实于 {source.verifiedAt}</p>
+    </div>)}
     </details>
   </div>
 }
