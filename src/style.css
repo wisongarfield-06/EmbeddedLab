@@ -603,3 +603,11 @@ nav .icon{height:17px;margin:0}
 .targets .active{border-color:#3458eb;background:#e0eaff;color:#133dbc}
 .targets samp{font:700 16px var(--mono)}
 .doublePointer .go{width:100%;margin-top:10px}
+.callbackTrace .segments{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+.callbackTrace .segments button{font-size:14px;padding:2px;min-height:44px}
+.callbackTrace ol{display:flex;list-style:none;gap:5px;margin:14px 0 10px;padding:0}
+.callbackTrace li{flex:1;text-align:center;font-size:13px;color:#526387;border-bottom:3px solid #ccd6ef;padding-bottom:6px}
+.callbackTrace li[aria-current]{color:#174fc2;font-weight:800;border-color:#2452cf}
+.callbackTrace .go{width:100%;margin-top:10px}
+.callbackTrace .arrayRead{min-height:72px}
+@media(max-width:390px){.quiz .callbackTrace{padding:10px}}

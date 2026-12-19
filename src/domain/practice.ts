@@ -51,7 +51,8 @@ export const linkTopic = '声明、定义与链接'
 export const macroTopic = '预处理与宏'
 export const paramTopic = '数组与形参'
 export const doubleTopic = '二级指针'
-const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic,scopeTopic,linkTopic,macroTopic,paramTopic,doubleTopic])
+export const callbackTopic = '函数指针与回调'
+const cGroups = new Set(['位运算','指针与数组','栈与函数调用','字符串与内存','结构体与对齐','限定符与存储期','嵌入式表达式',integerTopic,expressionTopic,scopeTopic,linkTopic,macroTopic,paramTopic,doubleTopic,callbackTopic])
 export const cBank = questions.filter(q=>cGroups.has(q.group))
 export function filterBank(cOnly:boolean,topic='',level=''){
   return (cOnly?cBank:questions).filter(q=>

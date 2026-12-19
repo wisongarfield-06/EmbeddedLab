@@ -8981,5 +8981,478 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.callback.decl",
+    "version": 1,
+    "type": "single",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.decl"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "读懂函数指针声明"
+    ],
+    "prompt": "cb 是什么？在函数内执行下面两行后，r 的值是多少？",
+    "expression": "int bias(int x) { return x + 2; }\n/* 以下位于另一函数内 */\nint (*cb)(int) = bias;\nint r = cb(6);",
+    "options": [
+      {
+        "id": "A",
+        "value": "返回 int 指针的函数，r 为 6",
+        "reason": "括号使星号先和 cb 结合。"
+      },
+      {
+        "id": "B",
+        "value": "函数指针，r 为 8",
+        "reason": "cb 指向 bias，调用时传入 6。"
+      },
+      {
+        "id": "C",
+        "value": "函数指针，r 为 6",
+        "reason": "调用结果取自 bias 的返回值。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "括号中的星号表明 cb 是指针。它指向接收一个 int 并返回 int 的函数。初始化保存函数地址，调用时才执行加法。",
+    "followUp": "去掉声明中包住 *cb 的括号会怎样？",
+    "followUpAnswer": "int *cb(int) 声明了返回 int 指针的函数，不能像示例那样用 bias 初始化。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶16、§6.3.2.1 ¶4、§6.5.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=152",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.match",
+    "version": 1,
+    "type": "multi",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.match"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "按签名筛选处理函数"
+    ],
+    "prompt": "下面哪些函数可以直接赋给 Handler 类型的变量？",
+    "expression": "typedef int (*Handler)(int);\nint a(int x);\nvoid b(int x);\nint c(int sample);",
+    "options": [
+      {
+        "id": "A",
+        "value": "a",
+        "reason": "参数和返回类型均一致。"
+      },
+      {
+        "id": "B",
+        "value": "b",
+        "reason": "返回 void 与返回 int 不兼容。"
+      },
+      {
+        "id": "C",
+        "value": "c",
+        "reason": "参数名不同不影响类型兼容性。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "C"
+    ],
+    "explanation": "先确定返回类型和形参列表。a 和 c 都接收一个 int 并返回 int。b 的返回类型不符合约定。",
+    "followUp": "把 b 强制转成 Handler 后调用可以吗？",
+    "followUpAnswer": "不能靠强转换修复签名。通过不兼容的函数类型调用会产生未定义行为。可以另写签名匹配的适配函数，明确返回值含义。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶15、§6.5.16.1、§6.5.2.2 ¶9",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=152",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.adjust",
+    "version": 1,
+    "type": "judge",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.adjust"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "函数形参的类型调整"
+    ],
+    "prompt": "两行是同一函数的兼容声明。",
+    "expression": "int apply(int f(int), int x);\nint apply(int (*f)(int), int x);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "形参位置的函数声明会调整成函数指针。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "没有把函数体按值传入。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "f 位于函数的形参列表里。C 在这里将函数类型调整为相应的指针类型。其余参数和返回类型也相同。",
+    "followUp": "函数体里能直接写 f(x) 吗？",
+    "followUpAnswer": "可以。f 保存可调用的兼容函数地址时，f(x) 与 (*f)(x) 调用同一目标。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.6.3 ¶8、¶15、§6.5.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=151",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.bind",
+    "version": 1,
+    "type": "multi",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.bind"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "保存地址还是执行函数"
+    ],
+    "prompt": "以下各行在函数中单独执行。哪些能让 cb 指向 twice，且不执行 twice？",
+    "expression": "int twice(int x) { return x * 2; }\n/* 局部声明 */\nint (*cb)(int);",
+    "options": [
+      {
+        "id": "A",
+        "value": "cb = twice;",
+        "reason": "函数名在此转换为函数指针。"
+      },
+      {
+        "id": "B",
+        "value": "cb = &twice;",
+        "reason": "显式取函数地址也可以。"
+      },
+      {
+        "id": "C",
+        "value": "cb = twice(6);",
+        "reason": "右侧是调用产生的 int，不能直接赋给 cb。"
+      }
+    ],
+    "correctIds": [
+      "A",
+      "B"
+    ],
+    "explanation": "先看右侧有没有调用。两种写法都提供同一个函数的地址。执行 twice(6) 才会计算整数结果。",
+    "followUp": "注册回调会自动安排异步任务吗？",
+    "followUpAnswer": "赋值本身只存地址。何时调用、在哪个执行环境中调用，需要看具体事件分发代码。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.1 ¶4、§6.5.3.2、§6.5.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=72",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.saved",
+    "version": 1,
+    "type": "single",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.saved"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "替换回调后谁会变化"
+    ],
+    "prompt": "bias 加 2，twice 乘 2。执行后 a 和 b 分别是多少？",
+    "expression": "int bias(int), twice(int);\ntypedef int (*Handler)(int);\n/* 以下位于函数内 */\nHandler slot = bias, saved = slot;\nslot = twice;\nint a = saved(6), b = slot(6);",
+    "options": [
+      {
+        "id": "A",
+        "value": "12 和 12",
+        "reason": "saved 不会自动跟随 slot 更新。"
+      },
+      {
+        "id": "B",
+        "value": "8 和 8",
+        "reason": "slot 已经被重新赋值。"
+      },
+      {
+        "id": "C",
+        "value": "8 和 12",
+        "reason": "两份指针各自持有一个目标。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "复制当时的函数地址。赋值只替换 slot 的内容。saved 仍选择 bias，slot 选择 twice。",
+    "followUp": "怎样让调用方总用最新的处理函数？",
+    "followUpAnswer": "在分发时读取当前注册槽，避免提前缓存旧地址。若涉及并发更新，还需要另行设计同步。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.9 ¶11、§6.5.16.1、§6.5.2.2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=99",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.call",
+    "version": 1,
+    "type": "judge",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.call"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "两种间接调用写法"
+    ],
+    "prompt": "对于下面的纯计算函数，两次调用都返回 12。",
+    "expression": "int twice(int x) { return x * 2; }\n/* 以下位于函数内 */\nint (*cb)(int) = twice;\nint a = cb(6);\nint b = (*cb)(6);",
+    "options": [
+      {
+        "id": "A",
+        "value": "正确",
+        "reason": "两个调用都使用同一函数和实参。"
+      },
+      {
+        "id": "B",
+        "value": "错误",
+        "reason": "*cb 产生函数指示符，不会额外调用一次。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "指针已初始化。括号外的实参列表才触发调用。每次都把 6 乘以 2。",
+    "followUp": "改成 *cb(6) 还能编译吗？",
+    "followUpAnswer": "在这里不可以。它会先调用 cb(6)，再尝试对 int 结果做间接访问，违反操作数类型约束。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.2 ¶2、¶4、§6.5.2.2、§6.3.2.1 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=107",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.table",
+    "version": 1,
+    "type": "single",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.table"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "按事件索引分发"
+    ],
+    "prompt": "bias 加 2，twice 乘 2。分发表中的表达式返回多少？",
+    "expression": "int bias(int), twice(int);\nint (*table[2])(int) = {bias, twice};\nint dispatch(void) {\n  return table[1](6);\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "8",
+        "reason": "bias 位于下标 0。"
+      },
+      {
+        "id": "B",
+        "value": "12",
+        "reason": "下标 1 选中 twice。"
+      },
+      {
+        "id": "C",
+        "value": "16",
+        "reason": "一次索引只选出一个函数，不会依次执行两个。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "每项保存一个函数地址。数组下标从 0 开始。选中后再传入采样值。",
+    "followUp": "事件号来自外部输入时如何防错？",
+    "followUpAnswer": "索引前先验证范围。有符号事件号也要排除负数。若表允许空槽，再检查选中项是否非空，最后按正确签名调用。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.2.1 ¶2、§6.5.2.2、§6.7.6.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=98",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.empty",
+    "version": 1,
+    "type": "single",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.empty"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "空槽与默认返回值"
+    ],
+    "prompt": "slot 在文件作用域定义，首次调用前没有注册处理函数。emit(6) 返回多少？",
+    "expression": "static int (*slot)(int);\nint emit(int x) {\n  return slot ? slot(x) : x;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "0",
+        "reason": "空指针用于判断，未直接作为结果。"
+      },
+      {
+        "id": "B",
+        "value": "调用空指针，行为未定义",
+        "reason": "条件运算符不会求值未选中的分支。"
+      },
+      {
+        "id": "C",
+        "value": "6",
+        "reason": "未注册时直接返回输入。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "没有显式初始化时被初始化为空指针。只求值冒号右边的 x。调用分支被跳过。",
+    "followUp": "改为函数内未初始化的普通局部函数指针也能这样判断吗？",
+    "followUpAnswer": "不能这样依赖默认值。普通自动局部指针未初始化时值不确定，应显式初始化为空指针。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.7.9 ¶10、§6.5.15 ¶4、§6.3.2.3 ¶3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=158",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.context",
+    "version": 1,
+    "type": "single",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.context"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "上下文保存的是地址"
+    ],
+    "prompt": "n 仍在生命周期内。读取上下文后 r 等于多少？",
+    "expression": "int read_ctx(void *ctx) {\n  return *(int *)ctx;\n}\n/* 以下位于另一函数内 */\nint n = 3;\nvoid *ctx = &n;\nn = 7;\nint r = read_ctx(ctx);",
+    "options": [
+      {
+        "id": "A",
+        "value": "7",
+        "reason": "回调读取的是当前 n 的值。"
+      },
+      {
+        "id": "B",
+        "value": "3",
+        "reason": "保存地址不等于复制整数。"
+      },
+      {
+        "id": "C",
+        "value": "结果不确定",
+        "reason": "指针转回原对象类型，且对象有效。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "通过 void 指针传递对象地址。该对象仍然存在。得到调用时的值 7。",
+    "followUp": "如何让两个设备复用同一处理函数？",
+    "followUpAnswer": "每个注册项分别保存相同的函数指针和各自的设备上下文。触发时传入对应上下文，并保证类型、对齐和生命周期正确。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.2.3 ¶1、§6.5.3.2 ¶4、§6.2.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=73",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.callback.life",
+    "version": 1,
+    "type": "multi",
+    "group": "函数指针与回调",
+    "topicIds": [
+      "c.callback.life"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "延迟回调与悬空上下文"
+    ],
+    "prompt": "save 仅保存地址供稍后回调读取。哪些做法能保证目标整数在读取时仍然存活？",
+    "expression": "void save(void *ctx);\nvoid setup(void) {\n  int n = 3;\n  save(&n);\n}\n/* setup 返回后再触发 */",
+    "options": [
+      {
+        "id": "A",
+        "value": "把 n 改成 volatile int 并强转地址",
+        "reason": "volatile 不会延长生存时间。"
+      },
+      {
+        "id": "B",
+        "value": "把 n 改为 static int",
+        "reason": "静态对象在整个程序执行期间存活。"
+      },
+      {
+        "id": "C",
+        "value": "改传由调用者持有且存活到回调结束的整数地址",
+        "reason": "所有访问都在该对象生命周期内。"
+      }
+    ],
+    "correctIds": [
+      "B",
+      "C"
+    ],
+    "explanation": "整数本身没有被复制。原局部自动对象的生命周期结束。可使用静态对象或由外部持有足够久的对象。",
+    "followUp": "注销回调后就可以立刻释放上下文吗？",
+    "followUpAnswer": "要确认后续不会再触发，且已经开始的调用都结束。只删除注册项不一定能保证在途调用已经退出。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.2.4 ¶2–3、¶6、§6.7.3",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=56",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]
