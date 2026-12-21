@@ -1,7 +1,33 @@
 import {useEffect,useState} from 'react'
-import {writingTasks,writingPath,fields,fieldScan,stringStart,moveSteps,ratings,type Work} from '../domain/writing'
+import {writingTasks,writingPath,topics,listStart,reverseSteps,fields,fieldScan,stringStart,moveSteps,ratings,type Work} from '../domain/writing'
 import {loadWork,saveWork} from '../writingStore'
 import {go} from '../navigation'
+
+function ReverseDemo(){
+  const [count,choose]=useState(3)
+  const [pos,seek]=useState(0)
+  const steps=reverseSteps(['A','B','C'].slice(0,count))
+  const {done,rest,detached,saved,code,message}=steps[pos]
+  const chain=(items:string[])=>[...items,'NULL'].join(' → ')
+  return <div className="moveDemo reverseDemo">
+    <div className="row"><b>反转单链表</b><span>{pos} / {steps.length-1} 步</span></div>
+    <select aria-label="链表场景" value={count} onChange={e=>{choose(+e.target.value);seek(0)}}>
+      <option value="3">三个节点</option><option value="1">单节点</option><option value="0">空链表</option>
+    </select>
+    <pre>{code}</pre>
+    <div className="listTrack"><small>已反转 · prev</small><b>{chain(done)}</b></div>
+    <div className="listTrack pending"><small>保存的后继 · next</small>
+      <b>{saved?chain(detached?rest:rest.slice(1)):rest.length?'本轮尚未保存':'循环结束'}</b></div>
+    <div className="listTrack active"><small>当前节点 · cur</small>
+      <b>{detached?chain([detached,...done]):chain(rest)}</b></div>
+    <div role="status">{message}</div>
+    <div className="flowControls">
+      <button disabled={!pos} onClick={()=>seek(pos-1)}>上一步</button>
+      <button disabled={!pos} onClick={()=>seek(0)}>重置</button>
+      <button disabled={pos===steps.length-1} onClick={()=>seek(pos+1)}>下一步</button>
+    </div>
+  </div>
+}
 
 function ScanDemo(){
   const [mode,setMode]=useState(0)
@@ -52,9 +78,11 @@ function MoveDemo(){
 export function Writing({id}:{id:string}){
   const index=writingTasks.findIndex(t=>t.id===id)
   const task=writingTasks[index]
-  const isString=index>=stringStart
-  const offset=isString?stringStart:0
-  const size=isString?writingTasks.length-stringStart:stringStart
+  const topic=topics.find(t=>index>=t.start && index<t.end)!
+  const offset=topic.start
+  const size=topic.end-offset
+  const isString=offset===stringStart
+  const isList=offset===listStart
   const [work,setWork]=useState<Work>()
   const [status,tell]=useState('读取中')
   const [level,show]=useState(0)
@@ -70,17 +98,18 @@ export function Writing({id}:{id:string}){
   }
   if(!work)return <section>读取中…</section>
   return <><section className="writing">
-    <div className="row"><b>{isString?'字符串':'内存函数'} · {index-offset+1} / {size}</b><button onClick={()=>go('practice')}>返回客观题</button></div>
+    <div className="row"><b>{topic.label} · {index-offset+1} / {size}</b><button onClick={()=>go('practice')}>返回客观题</button></div>
     <div className="repairTabs" role="group" aria-label="手写专题">
-      <button aria-pressed={!isString} onClick={()=>go(writingPath(0))}>内存函数 {stringStart}</button>
-      <button aria-pressed={isString} onClick={()=>go(writingPath(stringStart))}>字符串 {writingTasks.length-stringStart}</button>
+      {topics.map(t=><button key={t.label} aria-pressed={topic===t} onClick={()=>go(writingPath(t.start))}>{t.label} {t.end-t.start}</button>)}
     </div>
     <select aria-label="手写选题" value={id} onChange={e=>go(writingPath(e.target.selectedIndex+offset))}>
       {writingTasks.slice(offset,offset+size).map((t,i)=><option key={t.id} value={t.id}>{i+1}. {t.title}</option>)}
     </select>
     <h1>{task.title}</h1><p>{task.goal}</p>
+    {isList&&<><small>{task.difficulty} · 前置知识为{task.prerequisite}</small>
+      <pre>{'typedef struct Node {\n    int value;\n    struct Node *next;\n} Node;'}</pre></>}
     <pre>{task.signature}</pre>
-    <small>已包含 &lt;stddef.h&gt;。指针有效，容量真实，以字节为单位。</small>
+    <small>已包含 &lt;stddef.h&gt;。{isList?'除判环题外，输入均无环。空链用 NULL 表示。节点存活，不分配、不释放，n 为节点数。':'指针有效，容量真实，以字节为单位。'}</small>
     <div className="sample">{task.example}</div>
     <div className="row"><label htmlFor="codeInput">我的实现</label><small role="status">{status}</small></div>
     <textarea id="codeInput" rows={8} spellCheck={false} autoCorrect="off" autoCapitalize="off" maxLength={24000}
@@ -90,6 +119,7 @@ export function Writing({id}:{id:string}){
     {task.hints.slice(0,level).map((h,i)=><p className="hintText" key={i}>{i+1} · {h}</p>)}
     {level>=2 && index===0 && <MoveDemo/>}
     {level>=2 && isString && index===stringStart && <ScanDemo/>}
+    {level>=2 && index===listStart && <ReverseDemo/>}
     {level===3 && <><pre>{task.solution}</pre><p>{task.cost}</p></>}
     <div className="repairTabs">
       {level<3 && <button onClick={()=>{show(level+1);if(work.hints<=level)change({hints:level+1})}}>
@@ -104,7 +134,7 @@ export function Writing({id}:{id:string}){
     <details><summary>面试追问</summary><p>{task.question}</p><details><summary>参考思路</summary><p>{task.answer}</p></details></details>
     <h2>自评记录</h2>
     <small>本页不执行你的代码。自评单独保存，不计入客观题准确率。</small>
-    {['核对返回值和边界样例',isString?'检查容量与终止条件':'检查读写范围与重叠约束','能说明时间和空间复杂度'].map((v,i)=><label key={v}>
+    {['核对返回值和边界样例',isList?'检查空指针、节点顺序与链接':isString?'检查容量与终止条件':'检查读写范围与重叠约束','能说明时间和空间复杂度'].map((v,i)=><label key={v}>
       <input type="checkbox" checked={!!(work.checks & (1<<i))} onChange={()=>change({checks:work.checks^(1<<i),rating:''})}/>{v}</label>)}
     {!work.code.trim()&&!work.offline && <small>输入代码或确认线下手写后即可自评。</small>}
     <div className="repairTabs">{ratings.map(v=><button key={v} disabled={!work.code.trim()&&!work.offline}

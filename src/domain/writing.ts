@@ -50,3 +50,27 @@ export function fieldScan(field:typeof fields[number]){
   }
   return frames
 }
+
+export const listStart=tasks.findIndex(t=>t.id==='write.list.reverse@1')
+export const topics=[
+  {label:'内存函数',start:0,end:stringStart},
+  {label:'字符串',start:stringStart,end:listStart},
+  {label:'链表',start:listStart,end:tasks.length}
+]
+export function reverseSteps(nodes:string[]){
+  const done:string[]=[], rest=[...nodes]
+  function frame(code:string,message:string,detached='',saved=''){
+    return {done:[...done],rest:[...rest],detached,saved,code,message}
+  }
+  const steps=[frame('Node *prev = NULL;',rest.length?'先看 cur 指向的待处理段。':'空链表跳过循环，返回 NULL。')]
+  while(rest.length){
+    const next=rest[1]??'NULL'
+    const node=rest[0]
+    steps.push(frame('Node *next = cur->next;',`先记住 ${node} 的后继 ${next}，再改链接。`,'',next))
+    rest.shift()
+    steps.push(frame('cur->next = prev;',`${node} 改指向 ${done[0]??'NULL'}，后续入口保存在 next。`,node,next))
+    done.unshift(node)
+    steps.push(frame('prev = cur;  cur = next;',rest.length?`已反转 ${done.length} 个，轮到 ${next}。`:`cur 为空，返回新头 ${node}。`))
+  }
+  return steps
+}

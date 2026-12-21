@@ -796,3 +796,10 @@ nav .icon{height:17px;margin:0}
 .scanDemo .memoryCells .counted{background:#dcf8f1;color:#075c50;border-color:#78d7bf}
 .scanDemo .memoryCells small{color:inherit}
 .scanDemo [role=status]{min-height:48px;font-size:15px}
+.reverseDemo select{margin-top:10px}
+.reverseDemo pre{font-size:14px;padding:10px}
+.listTrack{display:grid;gap:3px;background:#d7f7ef;color:#075947;border-radius:12px;padding:8px 12px;margin-bottom:7px}
+.listTrack.pending{background:#fff2d6;color:#764715}
+.listTrack.active{background:#fff;color:#1d47a8;border:1px solid #afc9ff}
+.listTrack b{font:650 15px/1.5 var(--mono)}
+.reverseDemo [role=status]{min-height:3.4em}

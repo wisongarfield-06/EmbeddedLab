@@ -26,7 +26,7 @@ with sync_playwright() as p:
         x.locator('input[type=file]').set_input_files({'name':'study.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
     for w in [390,1440,360,430]:
         x=fresh(w)
-        tap('手写 20')
+        tap('手写 30')
         expect(x.locator('textarea')).to_have_value('')
         expect(x.get_by_role('button',name='基本掌握')).to_be_disabled()
         fit()
@@ -65,7 +65,7 @@ with sync_playwright() as p:
             tap('再练一次');saved();fit()
         tap('统计')
         expect(x.locator('.totals dd')).to_have_text(['0 次','0 次','0 / 350'])
-        expect(x.locator('.writingSummary')).to_contain_text('10 / 20')
+        expect(x.locator('.writingSummary')).to_contain_text('10 / 30')
         x.locator('.backupLink').click()
         data=export()
         assert len(data['writing'])==10 and not data['entries']
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     tap('取消');assert export()['writing']==restored['writing']
     x.close()
     x=fresh(limited=True)
-    tap('手写 20')
+    tap('手写 30')
     x.locator('textarea').fill('temporary')
     expect(x.locator('.writing .row [role=status]')).to_have_text('仅本次有效')
     tap('下一道手写题 →')

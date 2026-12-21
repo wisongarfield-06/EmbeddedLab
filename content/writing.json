@@ -458,5 +458,255 @@
     "page": 390,
     "cost": "O(n) 时间，O(1) 额外空间",
     "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.list.reverse@1",
+    "title": "单链表反转",
+    "signature": "Node *reverse(Node *cur)",
+    "goal": "原地反转所有链接并返回新头。不能交换节点值。请先说清每一轮开始时，哪一段已经反转。",
+    "example": "A → B → C　反转后 C → B → A → NULL",
+    "hints": [
+      "prev 指向已反转段，cur 指向尚未处理的第一个节点。",
+      "改写当前链接前，先保存后继。空链表跳过循环。"
+    ],
+    "solution": "Node *prev = NULL;\nwhile (cur) {\n    Node *next = cur->next;\n    cur->next = prev;\n    prev = cur;\n    cur = next;\n}\nreturn prev;",
+    "cases": [
+      "空链表返回 NULL",
+      "单节点返回原地址，后继为空",
+      "三节点反转两次恢复所有链接"
+    ],
+    "question": "为什么不能直接在改写后读取 cur->next 来前进？",
+    "answer": "它已指向已处理段。第一轮就会读到 NULL，丢失通向剩余节点的路径。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "基础",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.length@1",
+    "title": "统计节点数",
+    "signature": "size_t node_count(const Node *p)",
+    "goal": "返回链长，结果可用 size_t 表示。不得改变任何链接。",
+    "example": "7 → 7 → 3　返回 3",
+    "hints": [
+      "计数器等于已走过的节点数。",
+      "先判断 p，再读取后继。"
+    ],
+    "solution": "size_t n = 0;\nwhile (p) {\n    ++n;\n    p = p->next;\n}\nreturn n;",
+    "cases": [
+      "空链返回 0",
+      "单节点返回 1",
+      "两个同值节点返回 2"
+    ],
+    "question": "如果输入可能有环会怎样？",
+    "answer": "遍历可能一直无法到达 NULL，需先判环或约定访问上限。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "基础",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.find@1",
+    "title": "寻找第一个匹配项",
+    "signature": "const Node *find_node(const Node *p, int v)",
+    "goal": "返回值为 v 的第一个节点地址。找不到返回 NULL，保持原链。",
+    "example": "4 → 1 → 4　找 4 返回首节点",
+    "hints": [
+      "已经越过的节点都不匹配。",
+      "先判空，再比较值，别跳过尾节点。"
+    ],
+    "solution": "while (p && p->value != v)\n    p = p->next;\nreturn p;",
+    "cases": [
+      "空链返回 NULL",
+      "重复值返回首次命中",
+      "只有尾节点匹配时返回尾地址"
+    ],
+    "question": "为什么不能用节点值代替地址？",
+    "answer": "同值节点也有不同身份，调用方可能需要从命中位置继续遍历。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "基础",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.push@1",
+    "title": "头插独立节点",
+    "signature": "Node *push_front(Node *head, Node *item)",
+    "goal": "item 非空且不在链中，后继为空。将它插入表头并返回新头。",
+    "example": "A → B　插入 X 得 X → A → B",
+    "hints": [
+      "原链整体成为新节点的后缀。",
+      "原头为 NULL 时，赋值也成立。"
+    ],
+    "solution": "item->next = head;\nreturn item;",
+    "cases": [
+      "空链插入得到单节点",
+      "原头成为第二个节点",
+      "同值节点仍保留两个地址"
+    ],
+    "question": "如果误把原头当成 item 呢？",
+    "answer": "原头会指向自己，产生自环。调用方必须遵守独立节点约束。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(1) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "基础",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.pop@1",
+    "title": "摘下头节点",
+    "signature": "Node *pop_front(Node **head)",
+    "goal": "head 指向有效头指针。摘下并返回首节点，将其后继清空，更新调用者的头。空链返回 NULL。",
+    "example": "A → B　返回独立的 A，头变为 B",
+    "hints": [
+      "先保存被摘节点的地址。",
+      "更新外部头之后才能清空旧头的后继。"
+    ],
+    "solution": "Node *old = *head;\nif (old) {\n    *head = old->next;\n    old->next = NULL;\n}\nreturn old;",
+    "cases": [
+      "空链不变",
+      "单节点摘下后头为空",
+      "两节点摘下后旧头后继为空"
+    ],
+    "question": "为什么使用二级指针？",
+    "answer": "返回值用于交付旧头，通过 *head 还可把新头写回调用者。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(1) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "基础",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.remove@1",
+    "title": "摘除第一个匹配项",
+    "signature": "Node *detach(Node **head, int v)",
+    "goal": "head 指向有效头指针。摘除首个值为 v 的节点，清空其后继并返回它。无匹配返回 NULL。",
+    "example": "2 → 3 → 3　摘下第一个 3，留下 2 → 3",
+    "hints": [
+      "跟踪指向候选节点的那条链接。",
+      "它可能是外部头，也可能是前驱的 next。"
+    ],
+    "solution": "while (*head && (*head)->value != v)\n    head = &(*head)->next;\nNode *hit = *head;\nif (hit) {\n    *head = hit->next;\n    hit->next = NULL;\n}\nreturn hit;",
+    "cases": [
+      "命中头时更新头",
+      "尾部命中时前驱变尾",
+      "未命中保持原链"
+    ],
+    "question": "为什么不在这里释放节点？",
+    "answer": "节点可能来自静态池，且要返回可用地址。内存归属由调用方管理。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "进阶",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.middle@1",
+    "title": "找后中点",
+    "signature": "const Node *middle(const Node *p)",
+    "goal": "一次遍历返回中点地址。偶数长度取靠后的中点，空链返回 NULL。",
+    "example": "A → B → C → D　返回 C",
+    "hints": [
+      "快指针每走两步，慢指针走一步。",
+      "走两步之前必须确认当前位置及下一位置存在。"
+    ],
+    "solution": "const Node *fast = p;\nwhile (fast && fast->next) {\n    fast = fast->next->next;\n    p = p->next;\n}\nreturn p;",
+    "cases": [
+      "空链返回 NULL",
+      "两节点取第二个",
+      "三节点取第二个"
+    ],
+    "question": "为什么偶数取到后中点？",
+    "answer": "长度为 2k 时恰好循环 k 轮，慢指针从下标 0 到 k。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "进阶",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.kth@1",
+    "title": "倒数第 k 个节点",
+    "signature": "const Node *from_end(const Node *p, size_t k)",
+    "goal": "从 1 开始倒数。保持原链，不预先计数。k 为 0 或大于链长时返回 NULL。",
+    "example": "A → B → C　k = 2 返回 B",
+    "hints": [
+      "让快指针先走 k 步，再保持间距。",
+      "刚好走完 k 步到 NULL 仍是合法情形。"
+    ],
+    "solution": "if (!k) return NULL;\nconst Node *fast = p;\nwhile (k) {\n    if (!fast) return NULL;\n    fast = fast->next;\n    --k;\n}\nwhile (fast) {\n    fast = fast->next;\n    p = p->next;\n}\nreturn p;",
+    "cases": [
+      "k 为 1 返回尾",
+      "k 等于链长且非零返回头",
+      "空链返回 NULL"
+    ],
+    "question": "为什么要单独处理零？",
+    "answer": "倒数从 1 开始，零没有对应节点。提前拒绝也能避免无效遍历。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "进阶",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.cycle@1",
+    "title": "判断是否有环",
+    "signature": "int has_cycle(const Node *p)",
+    "goal": "本题允许有环。只比较节点地址，有环返回 1，否则返回 0。不得修改链接。",
+    "example": "A → B → C，C 指回 B　返回 1",
+    "hints": [
+      "进入环后，快指针相对慢指针每轮多走一步。",
+      "先移动再比较，避免起点相同造成误判。"
+    ],
+    "solution": "const Node *fast = p;\nwhile (fast && fast->next) {\n    p = p->next;\n    fast = fast->next->next;\n    if (fast == p) return 1;\n}\nreturn 0;",
+    "cases": [
+      "空链无环",
+      "单节点自环返回 1",
+      "两个同值节点串联无环"
+    ],
+    "question": "为什么一定能相遇？",
+    "answer": "两者都进环后，相对位置每轮前进一格，至多一个环长就会重合。n 为不同节点数。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "进阶",
+    "prerequisite": "结构体、指针与空指针判断"
+  },
+  {
+    "id": "write.list.merge@1",
+    "title": "稳定合并有序链表",
+    "signature": "Node *merge_sorted(Node *a, Node *b)",
+    "goal": "两条无公共节点的非降序链表，长度为 n 和 m。复用节点合并，保留各自顺序，同值先取 a。返回新头。",
+    "example": "a 为 1、3，b 为 1、2　结果 1a、1b、2、3",
+    "hints": [
+      "每次取较小的头。tail 始终指向下一条待填写的链接。",
+      "一方耗尽时，直接接上另一个有序后缀。"
+    ],
+    "solution": "Node *head = NULL;\nNode **tail = &head;\nwhile (a && b) {\n    Node **src = a->value <= b->value ? &a : &b;\n    *tail = *src;\n    *src = (*src)->next;\n    tail = &(*tail)->next;\n}\n*tail = a ? a : b;\nreturn head;",
+    "cases": [
+      "都空返回 NULL",
+      "仅一条非空返回原头",
+      "相等时 a 的地址排在前面"
+    ],
+    "question": "如果有公共尾部会怎样？",
+    "answer": "同一节点可能被再次接入，造成自环。需要保证输入不共享节点。",
+    "section": "6.5.2.3",
+    "page": 100,
+    "cost": "最坏 O(n + m) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21",
+    "difficulty": "进阶",
+    "prerequisite": "结构体、指针与空指针判断"
   }
 ]
