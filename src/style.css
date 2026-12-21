@@ -750,17 +750,21 @@ nav .icon{height:17px;margin:0}
 .memoryCells .writing {background:#fff1db;border-color:#ea983c;color:#904000}
 .memoryCells small {color:inherit;font-weight:600}
 
-:is(.boundaryLab,.resourceLab) .flawed [aria-current=step]{background:#542f4c;color:#ffe0dc;border-color:#ff957d}
+:is(.boundaryLab,.resourceLab,.exprLab) .flawed [aria-current=step]{background:#542f4c;color:#ffe0dc;border-color:#ff957d}
 .repairTabs,.repairInputs{display:flex;gap:5px;margin:10px 0}
 .repairTabs button,.repairInputs button{flex:1;min-height:44px;color:#344779;background:#fff;border:1px solid #cdd9fa;border-radius:12px;padding:4px;font-weight:650}
 .repairInputs button{font:600 14px var(--mono)}
 .repairTabs [aria-pressed=true],.repairInputs [aria-pressed=true]{background:#2454d5;color:white;border-color:#2454d5}
-:is(.boundaryLab,.resourceLab) [role=status]{background:white;padding:12px;border-radius:13px;line-height:1.6;overflow-wrap:anywhere}
-:is(.boundaryLab,.resourceLab) [role=status] strong{color:#1849bf}
-:is(.boundaryLab,.resourceLab) small{display:block;margin-top:4px}
+:is(.boundaryLab,.resourceLab,.exprLab) [role=status]{background:white;padding:12px;border-radius:13px;line-height:1.6;overflow-wrap:anywhere}
+:is(.boundaryLab,.resourceLab,.exprLab) [role=status] strong{color:#1849bf}
+:is(.boundaryLab,.resourceLab,.exprLab) small{display:block;margin-top:4px}
 .resourceLab .repairInputs{display:grid;grid-template-columns:1fr 1fr}
 .resourceLab .flowCode .patched{background:#254f62;border-color:#7ff5d7;color:#a1ffe4}
 .resourceLab ol{list-style:decimal inside;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0;margin:0 0 10px}
 .resourceLab li{font-size:14px;font-weight:600;padding:8px 4px;border-radius:9px;background:#e6eeff;color:#2046a5}
 .resourceLab .released{background:#d8f6ef;color:#065d50}
 .resourceLab .failed{background:#ffefdb;color:#8d4307}
+.exprPair{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-weight:600}
+.exprPair>div{background:#fff0e7;color:#943a17;border-radius:12px;padding:7px}
+.exprPair>div+div{background:#dcf8f1;color:#075c50}
+.exprLab .exprPair strong{font-size:21px;color:inherit;display:block}

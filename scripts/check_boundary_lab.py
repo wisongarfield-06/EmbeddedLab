@@ -71,6 +71,6 @@ with sync_playwright() as p:
             click('历史 2')
             expect(page.locator('article').first).to_contain_text('重练 1')
     click('统计')
-    expect(page.locator('.totals dd')).to_have_text(['2 次','1 次','1 / 340'])
+    expect(page.locator('.totals dd')).to_have_text(['2 次','1 次','1 / 350'])
     print('retry OK')
     browser.close()

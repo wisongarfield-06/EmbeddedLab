@@ -150,3 +150,7 @@ src/domain/memoryTrace.ts 按固定题号生成行号、读写下标和数组快
 ## 2026-12-20 · EL-029 第 2 批（已验收）
 
 content/resource-cases.json 保存主修复行、可选的第二处修改和预设事件。P、Q 代表分配成功，X、Y 代表对应申请失败，p、q 代表归还。ResourceLab 切换路径不写入作答记录。scripts/check_resource_gcc.py 按次模拟分配失败，逐块检查清理及返回值。
+
+## 2026-12-21 · EL-029 第 3 批（已验收）
+
+content/expression-fixes.json 记录待改行、替换文本和四组输入。每组依次保存输入、原式结果、修复结果。原式结果为 null 时，ExpressionFix 显示未定义，GCC 检查明确排除这些输入。组件只读固定用例，沿用原有单选判分。

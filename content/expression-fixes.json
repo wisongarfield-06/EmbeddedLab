@@ -1,0 +1,272 @@
+{
+  "c.exprfix.mask": {
+    "line": 2,
+    "replacement": "  return (n & 4) != 0;",
+    "trigger": "n = 1 时原式返回 1，目标是 0。",
+    "tests": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        4,
+        0,
+        1
+      ],
+      [
+        5,
+        1,
+        1
+      ]
+    ]
+  },
+  "c.exprfix.clear": {
+    "line": 2,
+    "replacement": "  return n & ~2u;",
+    "trigger": "n = 3 时原式返回 0，目标是 1。",
+    "tests": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        1
+      ],
+      [
+        7,
+        0,
+        5
+      ]
+    ]
+  },
+  "c.exprfix.shift": {
+    "line": 2,
+    "replacement": "  return (1 << n) + 1;",
+    "trigger": "n = 1 时原式返回 4，目标是 3。",
+    "tests": [
+      [
+        0,
+        2,
+        2
+      ],
+      [
+        1,
+        4,
+        3
+      ],
+      [
+        3,
+        16,
+        9
+      ],
+      [
+        7,
+        256,
+        129
+      ]
+    ]
+  },
+  "c.exprfix.both": {
+    "line": 2,
+    "replacement": "  return (n & 5) == 5;",
+    "trigger": "n = 1 时原式返回 1，目标是 0。",
+    "tests": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        4,
+        1,
+        0
+      ],
+      [
+        5,
+        1,
+        1
+      ],
+      [
+        7,
+        1,
+        1
+      ]
+    ]
+  },
+  "c.exprfix.mixed": {
+    "line": 2,
+    "replacement": "  return n < 3;",
+    "trigger": "n = -1 时原式返回 0，目标是 1。",
+    "tests": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ],
+      [
+        3,
+        0,
+        0
+      ]
+    ]
+  },
+  "c.exprfix.narrow": {
+    "line": 3,
+    "replacement": "  return n > 255 ? -1 : b;",
+    "trigger": "n = 256 时原式返回 0，目标是 -1。",
+    "tests": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        255,
+        255,
+        255
+      ],
+      [
+        256,
+        0,
+        -1
+      ],
+      [
+        511,
+        255,
+        -1
+      ]
+    ]
+  },
+  "c.exprfix.fraction": {
+    "line": 2,
+    "replacement": "  return n * 100 / 4;",
+    "trigger": "n = 1 时原式返回 0，目标是 25。",
+    "tests": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        25
+      ],
+      [
+        3,
+        0,
+        75
+      ],
+      [
+        4,
+        100,
+        100
+      ]
+    ]
+  },
+  "c.exprfix.guard": {
+    "line": 2,
+    "replacement": "  return n != 0 && 12 / n >= 3;",
+    "trigger": "n = 0 时行为未定义，不能推断返回值。",
+    "tests": [
+      [
+        0,
+        null,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        4,
+        1,
+        1
+      ],
+      [
+        5,
+        0,
+        0
+      ]
+    ]
+  },
+  "c.exprfix.tick": {
+    "line": 3,
+    "replacement": "  ++count;",
+    "trigger": "n = 0 时原式返回 0，目标是 1。",
+    "tests": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        2
+      ],
+      [
+        2,
+        3,
+        3
+      ],
+      [
+        3,
+        4,
+        4
+      ]
+    ]
+  },
+  "c.exprfix.order": {
+    "line": 2,
+    "replacement": "  ++n; return n * 2;",
+    "trigger": "n = 0 时行为未定义，不能推断返回值。",
+    "tests": [
+      [
+        0,
+        null,
+        2
+      ],
+      [
+        1,
+        null,
+        4
+      ],
+      [
+        4,
+        null,
+        10
+      ],
+      [
+        9,
+        null,
+        20
+      ]
+    ]
+  }
+}

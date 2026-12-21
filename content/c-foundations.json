@@ -16273,5 +16273,485 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.exprfix.mask",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.mask"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "比较与按位与的优先级"
+    ],
+    "prompt": "n 为 0 到 255 的状态字，bit 2 置位时返回 1，否则返回 0。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return n & 4 != 0;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行改用 n && 4，检查非零",
+        "reason": "任何非零 n 都会通过。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行比较结合得更紧，先用括号取出 bit 2",
+        "reason": "掩码 4 只保留 bit 2，再判非零。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行直接返回 n & 4",
+        "reason": "置位时会返回 4，不符合接口。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "n = 1 时原式返回 1，目标是 0。原式相当于 n & (4 != 0)，实际检查了最低位。先提取目标位，再把结果归一为 0 或 1。",
+    "followUp": "为何测试 0 和 5 还不够？",
+    "followUpAnswer": "这两个输入的 bit 0 和 bit 2 相同。再测 1 和 4 才能区分两种判断。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.9、§6.5.10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.clear",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.clear"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "只清除指定标志"
+    ],
+    "prompt": "n 为 0 到 255，只清除 bit 1，保留其他位。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return n & !2;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行把逻辑非换成按位取反 ",
+        "reason": "用于清位的掩码应只有 bit 1 为零。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行改用 n ^ 2，翻转一次",
+        "reason": "原本为零的位会被置一。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行改用 n & 2，只保留目标位",
+        "reason": "这会丢掉所有其他标志。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "n = 3 时原式返回 0，目标是 1。逻辑非把非零常量 2 变成 0，按位与后所有位都被清掉。对无符号掩码按位取反，再和状态字按位与。",
+    "followUp": "如何证明操作可以重复？",
+    "followUpAnswer": "同一掩码连续按位与两次，保留位不变，清除位仍为零。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.3.3、§6.5.10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.shift",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.shift"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "移位前后的加法"
+    ],
+    "prompt": "n 为 0 到 7，要把 1 左移 n 位后加 1。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return 1 << n + 1;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行改成 1 << (n + 1)",
+        "reason": "这与原式分组相同。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行改成 2 << n",
+        "reason": "相当于多移一位。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行先括起移位，再加 1",
+        "reason": "加法优先级高于移位，括号改变分组。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n = 1 时原式返回 4，目标是 3。加法先结合，移位次数变成 n+1。让移位表达式整体成为加法的左操作数。",
+    "followUp": "如果 n 来自外部，先检查什么？",
+    "followUpAnswer": "先检查移位数非负且小于提升后左操作数位宽，还要避免有符号左移结果超出可表示范围。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.6、§6.5.7",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=112",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.both",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.both"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "同时满足多个掩码位"
+    ],
+    "prompt": "n 为 0 到 255，仅当 bit 0 与 bit 2 同时置位时返回 1。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return (n & 5) != 0;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行直接比较 n == 5",
+        "reason": "其他位允许为 1。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行只判断了任一位，应与完整掩码比较",
+        "reason": "只要掩码选中的位都为 1 即可。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行改成 (n & 5) == 1",
+        "reason": "只允许最低位置位。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "n = 1 时原式返回 1，目标是 0。非零只能说明至少命中了一个目标位。先过滤无关位，再与 5 比较。",
+    "followUp": "哪组测试能区分任一位、全部位和整字相等？",
+    "followUpAnswer": "比较 1、5、7。只有 1 命中单个位，7 可以检验是否错误限制了无关位。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.9、§6.5.10",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=115",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.mixed",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.mixed"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "有符号与无符号比较"
+    ],
+    "prompt": "n 为整数温度，低于 3 度时返回 1，负温度也有效。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return n < 3u;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行强转 n 为 unsigned",
+        "reason": "负温度仍会变成很大的无符号数。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行先排除负数",
+        "reason": "与负温度有效的要求矛盾。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行去掉 u，按有符号整数比较",
+        "reason": "常量 3 可以用 int 表示。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n = -1 时原式返回 0，目标是 1。int 和 unsigned int 比较时，负数按无符号规则转换。让两个操作数都保持 int 类型。",
+    "followUp": "若阈值必须是 unsigned int 呢？",
+    "followUpAnswer": "先判断 n 是否为负，负数一定小于无符号阈值。否则再转换 n 进行比较。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.1.3、§6.3.1.8、§6.5.8",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=70",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.narrow",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.narrow"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "窄化之前检查范围"
+    ],
+    "prompt": "假设 unsigned char 为 8 位，n 在 0 到 511，超过 255 返回 -1，否则原样返回。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  unsigned char b = (unsigned char)n;\n  return b > 255 ? -1 : b;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 3 行用原始 n 判断，避免丢失高位信息",
+        "reason": "转换后的 b 已无法区分 0 和 256。"
+      },
+      {
+        "id": "B",
+        "value": "第 3 行改成 b >= 255",
+        "reason": "会误拒绝 255，也识别不出 256。"
+      },
+      {
+        "id": "C",
+        "value": "第 3 行将 b 转为 int 再判断",
+        "reason": "扩大类型无法找回已经丢失的位。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "n = 256 时原式返回 0，目标是 -1。转换到 8 位无符号类型后，b 只能是 0 到 255。依据未窄化的 n 判定范围，合格时再使用 b。",
+    "followUp": "只拿到 b 能否恢复原来的 n？",
+    "followUpAnswer": "不能。0 和 256 在这里会得到相同的 b，必须保留原始值或单独记录越界状态。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.3.1.3、§6.3.1.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=69",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.fraction",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.fraction"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "整数除法丢失小数"
+    ],
+    "prompt": "n 为四个通道中就绪的数量，范围 0 到 4，返回整数百分比。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return (int)((double)(n / 4) * 100);\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行只把 100 改为 100.0",
+        "reason": "整数除法在此前已经截断。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行先乘 100 再除以 4",
+        "reason": "题设范围内乘法结果可表示。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行改成 n / 4 * 100",
+        "reason": "仍然先执行整数除法。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "n = 1 时原式返回 0，目标是 25。n / 4 的两个操作数都是整数，转成 double 时小数部分已丢失。先放大分子，最后再除。",
+    "followUp": "如果输入很大，先乘是否总安全？",
+    "followUpAnswer": "不一定。应先确认中间乘积能表示，必要时选更宽的类型并在乘法之前转换。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.5、§6.3.1.4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=109",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.guard",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.guard"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "短路保护的顺序"
+    ],
+    "prompt": "n 为 0 到 12。非零且 12 除以 n 的商至少为 3 时返回 1，零时返回 0。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return 12 / n >= 3 && n != 0;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行先判非零，再用逻辑与保护除法",
+        "reason": "左侧为假时右侧不求值。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行只把逻辑与换成按位与",
+        "reason": "按位与不提供短路。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行只给除法加括号",
+        "reason": "零仍会作为除数。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "n = 0 时行为未定义，不能推断返回值。逻辑与先求左侧的值，检查发生在除法之后。把非零检查放在左侧，让零输入跳过除法。",
+    "followUp": "为何不能用零输入试跑原代码来确定答案？",
+    "followUpAnswer": "整数除零属于未定义行为，观察某次结果不能证明规则。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.5、§6.5.13",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.tick",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.tick"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "短路跳过必要更新"
+    ],
+    "prompt": "n 为 0 到 3。无论 n 是否为零，计数器都必须加 1，并返回更新值。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  int count = n;\n  if (n && ++count) { }\n  return count;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 3 行换成 n 或者 ++count",
+        "reason": "n 非零时逻辑或会跳过更新。"
+      },
+      {
+        "id": "B",
+        "value": "第 3 行把 ++count 换成 count++",
+        "reason": "短路时仍然不会执行。"
+      },
+      {
+        "id": "C",
+        "value": "第 3 行把自增移出条件，独立执行",
+        "reason": "必要的副作用不应受 n 控制。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "n = 0 时原式返回 0，目标是 1。左侧为零时，逻辑与跳过右侧，计数器保持初值。把无条件更新写成独立语句。",
+    "followUp": "如果还要根据 n 发送通知呢？",
+    "followUpAnswer": "先执行一次更新，再单独用条件判断是否发送通知。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5.13、§6.5.3.1",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=117",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "c.exprfix.order",
+    "version": 1,
+    "type": "single",
+    "group": "表达式纠错",
+    "topicIds": [
+      "c.exprfix.order"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "一次表达式内重复修改"
+    ],
+    "prompt": "n 为 0 到 9。先自增一次，再把新值乘 2 返回。 哪项能正确修复？",
+    "expression": "int run(int n) {\n  return ++n + ++n;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 2 行给两次自增分别加括号",
+        "reason": "括号不能为两个加法操作数规定先后。"
+      },
+      {
+        "id": "B",
+        "value": "第 2 行两次修改没有定序，拆成独立自增再乘 2",
+        "reason": "满足仅更新一次的要求。"
+      },
+      {
+        "id": "C",
+        "value": "第 2 行改成 n++ + n++",
+        "reason": "重复修改仍未定序。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "n = 0 时行为未定义，不能推断返回值。加法两侧对同一个标量的修改没有定序，不能从运算符结合性推断执行顺序。第一条语句完成更新，再读取新值计算返回值。",
+    "followUp": "把两个自增放进两个实参会更安全吗？",
+    "followUpAnswer": "在 C11 下也不安全。应在调用前分开完成需要的更新，再传值。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§6.5 ¶2、§6.8 ¶4",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=94",
+        "verifiedAt": "2026-12-21"
+      }
+    ]
   }
 ]

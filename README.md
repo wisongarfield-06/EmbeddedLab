@@ -1,15 +1,21 @@
 # EmbeddedLab · 嵌入式学习实验室
 
-白天手机练习，晚上在真实 STM32F407 开发板上独立写代码。EL-029 第 2 批共 340 道题，含 10 道资源释放纠错题、 10 道边界纠错题、 10 道内存访问读码题、 10 道函数调用读码题、 10 道分支与循环读码题、 10 道宏与编译链接综合题、 10 道字节序与协议题、 10 道结构体布局推导题、 10 道共享变量与中断题、 10 道寄存器掩码题、 10 道嵌入式 C 限定符题、 10 道对象生命周期题、10 道动态分配与释放题、10 道字符串边界题、10 道函数指针与回调题、10 道二级指针题、10 道数组与形参题、10 道预处理与宏题、10 道声明与链接题、10 道作用域与存储期题、10 道表达式求值题、10 道整型转换题、10 道 DMA 题、10 道死锁题、10 道信号量题、10 道互斥锁题、10 道任务调度题、10 道中断题、10 道环形缓冲区题、14 道位运算题、14 道指针与数组题、10 道栈与函数调用题。第一道正式题为 C 语言按位置位。刷新保留网址对应的页面和章节，并在本地存储可用时恢复草稿或上次结果。
+白天手机练习，晚上在真实 STM32F407 开发板上独立写代码。EL-029 第 3 批共 350 道题，含 10 道表达式纠错题、 10 道资源释放纠错题、 10 道边界纠错题、 10 道内存访问读码题、 10 道函数调用读码题、 10 道分支与循环读码题、 10 道宏与编译链接综合题、 10 道字节序与协议题、 10 道结构体布局推导题、 10 道共享变量与中断题、 10 道寄存器掩码题、 10 道嵌入式 C 限定符题、 10 道对象生命周期题、10 道动态分配与释放题、10 道字符串边界题、10 道函数指针与回调题、10 道二级指针题、10 道数组与形参题、10 道预处理与宏题、10 道声明与链接题、10 道作用域与存储期题、10 道表达式求值题、10 道整型转换题、10 道 DMA 题、10 道死锁题、10 道信号量题、10 道互斥锁题、10 道任务调度题、10 道中断题、10 道环形缓冲区题、14 道位运算题、14 道指针与数组题、10 道栈与函数调用题。第一道正式题为 C 语言按位置位。刷新保留网址对应的页面和章节，并在本地存储可用时恢复草稿或上次结果。
 
 ## 手机试用
 
-下载交付的 EmbeddedLab-EL-029-02.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
+下载交付的 EmbeddedLab-EL-029-03.html，在文件管理器的下载目录用浏览器打开。背景偏好保存在当前浏览器的 IndexedDB，文件预览器可能不执行脚本，浏览器也可能限制本地文件存储。存储受限时可继续练习。
 切换背景 → 学习路线 → 用掩码置位 → 刷新检查章节和背景 → 做一道练习 → 选 0x16 提交 → 动手验证 → 关闭 bit 2 应为 0x12 → 复位应为 0x16。
 
 ## 题库与学习记录
 
 练习由项目编写，sources 列出答案参考资料和章节，不能据此认定为企业真题。content/bit-set.json 与 content/c-foundations.json 随前端构建打包，知识页在 src/domain/cLessons.ts 等文件维护。题库更新需重新构建。浏览器 IndexedDB 的 embeddedlab-study 保存学习记录，embeddedlab-preferences 保存外观设置。换设备、换浏览器或更换离线文件前，先在统计页导出学习备份，再在新版导入。
+
+## EL-029 第 3 批 · 表达式纠错
+
+进入「随手练」选择「辨错 10」，首题选 B，提交后切换「验证修复」。输入 0 和 5 时两式结果相同。改选 1 和 4，观察误报与漏报。第 8 题输入 0 时，原式显示未定义，修复版会跳过除法。切换输入不计分。
+
+构建后运行 python3 scripts/check_exprfix_lab.py 检查离线交互，python3 scripts/check_exprfix_gcc.py 对照原式中行为明确的用例和全部修复结果。
 
 ## EL-029 第 2 批 · 资源释放纠错
 
@@ -151,7 +157,7 @@ u8、u16、u32 是本练习的类型简写。模型按 1、2、4 字节大小和
 
 [六阶段开发计划](C_INTERVIEW_PLAN.md) · [当前阶段](docs/c/01-foundations.md)
 
-保留旧文件并在旧版导出备份，新版统计页导入。随手练选择「整型 10」，首题选 B 并提交，切换「辨类型」「推一步」「看结论」。展开面试追问，先口述再看参考思路。切换「C 专项 270」或「全部 340」重置筛选。构建后运行 python scripts/check_integers.py。
+保留旧文件并在旧版导出备份，新版统计页导入。随手练选择「整型 10」，首题选 B 并提交，切换「辨类型」「推一步」「看结论」。展开面试追问，先口述再看参考思路。切换「C 专项 280」或「全部 350」重置筛选。构建后运行 python scripts/check_integers.py。
 
 ## EL-021 DMA 搬运实验
 
@@ -256,7 +262,7 @@ EL-009 没有导出功能。需让 EL-010 在能读到旧数据的同一浏览�
 
 ## C 语言专题验收
 
-学习路线下展开「字符串与内存」，进入「重叠区域如何移动」，切换原始、暂存、写回，结果应为 AABC。返回对应练习，提交后查看原理，再次返回应保留作答。另有 34 个专题，配合位运算知识页共覆盖 340 道题。切换推导步骤不计入学习记录。
+学习路线下展开「字符串与内存」，进入「重叠区域如何移动」，切换原始、暂存、写回，结果应为 AABC。返回对应练习，提交后查看原理，再次返回应保留作答。另有 35 个专题，配合位运算知识页共覆盖 350 道题。切换推导步骤不计入学习记录。
 
 构建后运行 python scripts/check_c_lessons.py。可用 gcc -std=c11 -Wall -Wextra -pedantic scripts/check_examples.c -o check_examples 编译后运行示例断言，不执行未定义行为示例。
 
@@ -286,5 +292,5 @@ EL-009 没有导出功能。需让 EL-010 在能读到旧数据的同一浏览�
 
 ## 开发交接
 
-开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-013 已验收并保存到 codex/EL-013-stack（f60e8df）。EL-014 基于此提交，已验收，归档至 codex/EL-014-bits（539434d）。EL-015 基于此提交，已验收，归档至 codex/EL-015-ring（bf84e4d）。EL-016 基于此提交，已验收，归档至 codex/EL-016-irq（1d22b3c）。EL-017 基于此提交，已验收，归档至 codex/EL-017-scheduler（a16b8b3）。EL-018 基于此提交，已验收，归档至 codex/EL-018-mutex（deccc45）。EL-019 基于此提交，已验收，归档至 codex/EL-019-semaphore（55f6976）。EL-020 基于此提交，已验收，归档至 codex/EL-020-deadlock（728b695）。EL-021 与 EL-022 已验收，共同归档至 codex/EL-022-c-integers（25b5f34）。EL-023 第 1 批已验收，归档至 codex/EL-023-expressions（d5adbf1）。第 2 批已验收，归档至 codex/EL-023-scope（8e82f61）。第 3 批已验收，归档至 codex/EL-023-linkage（dfc122b）。第 4 批已验收，归档至 codex/EL-023-macros（c49ea18）。EL-024 第 1 批已验收，归档至 codex/EL-024-array-params（b585828）。第 2 批二级指针已验收，归档至 codex/EL-024-double-pointer（751a4ee）。第 3 批函数指针与回调已验收，归档至 codex/EL-024-callbacks（8009d32）。EL-025 第 1 批字符串边界已验收，归档至 codex/EL-025-string-bounds（0e8930e）。第 2 批动态分配与释放已验收，归档至 codex/EL-025-allocation（50da7b2）。第 3 批对象生命周期已验收，归档至 codex/EL-025-object-life（84d6a96）。EL-026 第 1 批已验收，归档至 codex/EL-026-qualifiers（48f660d）。第 2 批寄存器掩码已验收，归档至 codex/EL-026-register-masks（25fee58）。第 3 批共享变量已验收，归档至 codex/EL-026-shared-counter（4e1825f）。EL-027 第 1 批结构体对齐已验收，归档至 codex/EL-027-struct-layout（bb5742a）。第 2 批字节序已验收，归档至 codex/EL-027-byte-order（5e56754）。第 3 批宏与编译链接综合已验收，归档至 codex/EL-027-build-lab（753e267）。EL-028 第 1 批分支与循环已验收，归档至 codex/EL-028-control-flow（1255459）。第 2 批函数调用已验收，归档至 codex/EL-028-call-trace（51dabf9）。第 3 批内存访问已验收，归档至 codex/EL-028-memory-read（6ef399c）。EL-029 第 1 批已验收，归档至 codex/EL-029-boundary（c9deab2）。EL-029 第 2 批已验收，归档至 codex/EL-029-resource。合并由本人操作，不公开部署。
+开始前核对远端分支、未合并 PR、AGENTS.md、TASKS.md 和 PROGRESS.md。EL-013 已验收并保存到 codex/EL-013-stack（f60e8df）。EL-014 基于此提交，已验收，归档至 codex/EL-014-bits（539434d）。EL-015 基于此提交，已验收，归档至 codex/EL-015-ring（bf84e4d）。EL-016 基于此提交，已验收，归档至 codex/EL-016-irq（1d22b3c）。EL-017 基于此提交，已验收，归档至 codex/EL-017-scheduler（a16b8b3）。EL-018 基于此提交，已验收，归档至 codex/EL-018-mutex（deccc45）。EL-019 基于此提交，已验收，归档至 codex/EL-019-semaphore（55f6976）。EL-020 基于此提交，已验收，归档至 codex/EL-020-deadlock（728b695）。EL-021 与 EL-022 已验收，共同归档至 codex/EL-022-c-integers（25b5f34）。EL-023 第 1 批已验收，归档至 codex/EL-023-expressions（d5adbf1）。第 2 批已验收，归档至 codex/EL-023-scope（8e82f61）。第 3 批已验收，归档至 codex/EL-023-linkage（dfc122b）。第 4 批已验收，归档至 codex/EL-023-macros（c49ea18）。EL-024 第 1 批已验收，归档至 codex/EL-024-array-params（b585828）。第 2 批二级指针已验收，归档至 codex/EL-024-double-pointer（751a4ee）。第 3 批函数指针与回调已验收，归档至 codex/EL-024-callbacks（8009d32）。EL-025 第 1 批字符串边界已验收，归档至 codex/EL-025-string-bounds（0e8930e）。第 2 批动态分配与释放已验收，归档至 codex/EL-025-allocation（50da7b2）。第 3 批对象生命周期已验收，归档至 codex/EL-025-object-life（84d6a96）。EL-026 第 1 批已验收，归档至 codex/EL-026-qualifiers（48f660d）。第 2 批寄存器掩码已验收，归档至 codex/EL-026-register-masks（25fee58）。第 3 批共享变量已验收，归档至 codex/EL-026-shared-counter（4e1825f）。EL-027 第 1 批结构体对齐已验收，归档至 codex/EL-027-struct-layout（bb5742a）。第 2 批字节序已验收，归档至 codex/EL-027-byte-order（5e56754）。第 3 批宏与编译链接综合已验收，归档至 codex/EL-027-build-lab（753e267）。EL-028 第 1 批分支与循环已验收，归档至 codex/EL-028-control-flow（1255459）。第 2 批函数调用已验收，归档至 codex/EL-028-call-trace（51dabf9）。第 3 批内存访问已验收，归档至 codex/EL-028-memory-read（6ef399c）。EL-029 第 1 批已验收，归档至 codex/EL-029-boundary（c9deab2）。EL-029 第 2 批已验收，归档至 codex/EL-029-resource（dd73343）。EL-029 第 3 批已验收，归档至 codex/EL-029-expression-fix。合并由本人操作，不公开部署。
 prototype/index.html 为 EL-002 独立原型。prototype/original.html 与 prototype/previous.html 保留旧版。原型测试使用 node scripts/logic.cjs 和 python scripts/check.py。
