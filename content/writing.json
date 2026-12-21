@@ -228,5 +228,235 @@
     "page": 98,
     "cost": "O(n) 时间，O(1) 额外空间",
     "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.field@1",
+    "title": "定长字段扫描",
+    "signature": "size_t field_len(const char *s, size_t cap)",
+    "goal": "接收区有 cap 个可读字节，可能没有终止符。返回首个零字节的下标，没找到则返回 cap。不得读取边界外的数据。",
+    "example": "A B C · cap = 3 → 3，未发现终止符",
+    "hints": [
+      "每读一格，先判断下标是否仍在范围内。",
+      "利用逻辑与的短路特性，让零容量时的第一次判断就结束。"
+    ],
+    "solution": "size_t i = 0;\nwhile (i < cap && s[i] != 0)\n    ++i;\nreturn i;",
+    "cases": [
+      "cap 为 0 → 不读取，返回 0",
+      "首字节为零 → 返回 0",
+      "A B 和零字节，容量 3 → 返回 2"
+    ],
+    "question": "返回值等于 cap 时，能把字段直接当字符串使用吗？",
+    "answer": "不能据此认定字段已终止。应继续使用有界操作，或复制到有额外空间的目标并补终止符。",
+    "section": "7.24.5.1",
+    "page": 385,
+    "cost": "最坏 O(cap) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.len@1",
+    "title": "字符串长度",
+    "signature": "size_t text_len(const char *s)",
+    "goal": "s 是有效 C 字符串。不调用库函数，返回终止符前的字节数。",
+    "example": "\"UART\" → 4",
+    "hints": [
+      "从下标 0 向后扫描。",
+      "遇到首个零字节即停止，计数不包含它。"
+    ],
+    "solution": "size_t i = 0;\nwhile (s[i]) ++i;\nreturn i;",
+    "cases": [
+      "空串 → 0",
+      "单字符 A → 1",
+      "A、零字节、B → 1"
+    ],
+    "question": "长度和数组容量有什么区别？",
+    "answer": "长度只统计首个终止符之前的字节。容量还包括终止符和未使用空间。",
+    "section": "7.24.6.3",
+    "page": 390,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.find@1",
+    "title": "查找字符与终止符",
+    "signature": "const char *find_char(const char *s, char x)",
+    "goal": "s 是有效 C 字符串。返回第一个 x 的地址，找不到返回 NULL。x 可以是终止符。",
+    "example": "\"DATA\" 中找 A → s + 1",
+    "hints": [
+      "逐字节比较当前字符与 x。",
+      "先判断是否命中，再决定是否因终止符而退出。"
+    ],
+    "solution": "for (;;) {\n    if (*s == x) return s;\n    if (!*s) return NULL;\n    ++s;\n}",
+    "cases": [
+      "空串找零 → 返回起点",
+      "单字符找不到 → NULL",
+      "重复字符 → 返回第一次出现的位置"
+    ],
+    "question": "为什么返回 const 指针？",
+    "answer": "返回值借用输入存储，不转移所有权，接口也不承诺输入内容可写。",
+    "section": "7.24.5.2",
+    "page": 385,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.compare@1",
+    "title": "字符串字典序",
+    "signature": "int text_cmp(const char *a, const char *b)",
+    "goal": "输入是有效 C 字符串。按无符号字节比较，小于、等于、大于分别返回 -1、0、1。",
+    "example": "\"AB\" 与 \"ABC\" → -1",
+    "hints": [
+      "跳过相同且非零的前缀。",
+      "把停止位置的两个字符分别转为 unsigned char，再比较大小。"
+    ],
+    "solution": "while (*a && *a == *b) {\n    ++a;\n    ++b;\n}\nunsigned char x = (unsigned char)*a;\nunsigned char y = (unsigned char)*b;\nreturn (x > y) - (x < y);",
+    "cases": [
+      "两个空串 → 0",
+      "短串是长串前缀 → 短串更小",
+      "首字节 0xFF 与 0x01 → 前者更大"
+    ],
+    "question": "为什么不能假设标准 strcmp 固定返回 1？",
+    "answer": "标准规定结果的符号，本练习额外约定归一到三个值。",
+    "section": "7.24.4.2",
+    "page": 383,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.prefix@1",
+    "title": "限制比较长度",
+    "signature": "int prefix_cmp(const char *a, const char *b, size_t n)",
+    "goal": "两个有效字符串最多比较 n 个字节。遇到首个差异或共同终止符就结束，按无符号字节顺序返回 -1、0、1。",
+    "example": "\"ADC1\" 与 \"ADC2\" · n = 3 → 0",
+    "hints": [
+      "先检查本轮是否还在 n 以内。",
+      "相同的零字节表示两串都结束，不能继续读取。"
+    ],
+    "solution": "for (size_t i=0; i<n; ++i) {\n    unsigned char x = (unsigned char)a[i];\n    unsigned char y = (unsigned char)b[i];\n    if (x != y) return x < y ? -1 : 1;\n    if (!x) break;\n}\nreturn 0;",
+    "cases": [
+      "n 为 0 → 返回 0",
+      "n 大于两个相同字符串的长度 → 0",
+      "第 n 个字节不同 → 按该字节比较"
+    ],
+    "question": "比较前三个字符相同，能认定设备命令完全匹配吗？",
+    "answer": "不能。多余后缀仍可存在，完整匹配还要检查长度或终止位置。",
+    "section": "7.24.4.4",
+    "page": 384,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.copy@1",
+    "title": "完整复制与容量检查",
+    "signature": "int text_copy(char *d, size_t cap, const char *s)",
+    "goal": "源是有效字符串，与目标不重叠。cap 包含终止符空间。完整复制成功返回 1，放不下返回 0，失败不得修改目标。",
+    "example": "复制 \"SPI\" · 容量 4 → 成功，容量 3 → 拒绝",
+    "hints": [
+      "先确认装得下，再开始写。",
+      "扫描到 cap 仍未见零就拒绝；成功时连终止符一起复制。"
+    ],
+    "solution": "size_t n = 0;\nwhile (n < cap && s[n]) ++n;\nif (n == cap) return 0;\nfor (size_t i=0; i<=n; ++i)\n    d[i] = s[i];\nreturn 1;",
+    "cases": [
+      "空串，容量 0 → 拒绝",
+      "空串，容量 1 → 写入终止符",
+      "正文刚好填满目标 → 拒绝且保留原值"
+    ],
+    "question": "为什么不边复制边检查？",
+    "answer": "本接口要求失败时目标不变，开始写入之前需要先确认空间。",
+    "section": "7.24.2.3",
+    "page": 381,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.join@1",
+    "title": "安全拼接",
+    "signature": "int text_join(char *d, size_t cap, const char *s)",
+    "goal": "源是有效字符串，和目标不重叠。目标在 cap 内必须已有终止符。完整拼接成功返回 1，否则返回 0 且目标不变。",
+    "example": "\"I2\" 拼接 \"C\" · 容量 4 → \"I2C\"",
+    "hints": [
+      "先在目标容量内查找原终止符。",
+      "从原终止符的位置开始写，剩余空间仍要容纳新的终止符。"
+    ],
+    "solution": "size_t used = 0, n = 0;\nwhile (used < cap && d[used]) ++used;\nif (used == cap) return 0;\nsize_t room = cap - used;\nwhile (n < room && s[n]) ++n;\nif (n == room) return 0;\nfor (size_t i=0; i<=n; ++i)\n    d[used+i] = s[i];\nreturn 1;",
+    "cases": [
+      "目标无终止符 → 拒绝",
+      "剩一格，追加空串 → 成功",
+      "差一格 → 不改目标"
+    ],
+    "question": "为什么不直接计算两串长度之和再加一？",
+    "answer": "目标可能没有终止符。先有界扫描，再用剩余空间比较，还能避免长度相加回绕。",
+    "section": "7.24.3.1",
+    "page": 382,
+    "cost": "最坏 O(cap) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.clip@1",
+    "title": "截断复制",
+    "signature": "size_t text_clip(char *d, size_t cap, const char *s)",
+    "goal": "源是有效字符串，与目标不重叠。尽量多复制，容量非零时保证终止。返回源正文的完整长度，即使发生截断。",
+    "example": "\"UART\" · 容量 3 → \"UA\"，返回 4",
+    "hints": [
+      "把源长度与实际写入长度分开。",
+      "cap 为 0 时避免计算 cap - 1，写满后仍要计完源长度。"
+    ],
+    "solution": "size_t n = 0;\nwhile (s[n]) ++n;\nif (cap) {\n    size_t k = n < cap ? n : cap - 1;\n    for (size_t i=0; i<k; ++i)\n        d[i] = s[i];\n    d[k] = 0;\n}\nreturn n;",
+    "cases": [
+      "容量 0 → 不写仍返回源长度",
+      "容量 1 → 只写终止符",
+      "容量等于源长度加一 → 完整复制"
+    ],
+    "question": "返回值为什么不能直接用作目标下标？",
+    "answer": "返回的是源长度，截断时可能大于等于目标容量。",
+    "section": "7.24.6.3",
+    "page": 390,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.reverse@1",
+    "title": "原地反转字符串",
+    "signature": "void text_reverse(char *s)",
+    "goal": "s 是可写的单字节字符字符串。反转正文，保持原终止符位置，不分配额外数组。",
+    "example": "\"ARM\" → \"MRA\"",
+    "hints": [
+      "先找到首个终止符。",
+      "只交换前半部分和对应的后半部分。长度为零时不能先求末项。"
+    ],
+    "solution": "size_t n = 0;\nwhile (s[n]) ++n;\nfor (size_t i=0; i<n/2; ++i) {\n    char tmp = s[i];\n    s[i] = s[n-1-i];\n    s[n-1-i] = tmp;\n}",
+    "cases": [
+      "空串 → 不变",
+      "单字符 → 不变",
+      "ABCD → DCBA"
+    ],
+    "question": "能按字节直接反转 UTF-8 中文吗？",
+    "answer": "不能。一个字符可能跨多个字节，逐字节反转会破坏编码。",
+    "section": "7.24.6.3",
+    "page": 390,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.str.trim@1",
+    "title": "清理行尾换行符",
+    "signature": "size_t strip_eol(char *s)",
+    "goal": "s 是可写的有效字符串。删除末尾连续的 CR 和 LF，保留中间的换行与所有空格。补终止符并返回新长度。",
+    "example": "OK 加 CR、LF → \"OK\"，返回 2",
+    "hints": [
+      "先求正文长度，再检查最后一个字节。",
+      "每次检查末项前确认长度非零。仅移除末尾连续的指定字符。"
+    ],
+    "solution": "size_t n = 0;\nwhile (s[n]) ++n;\nwhile (n && (s[n-1] == '\\r' ||\n             s[n-1] == '\\n'))\n    --n;\ns[n] = 0;\nreturn n;",
+    "cases": [
+      "全为 CR 和 LF → 空串",
+      "末尾是空格 → 保留",
+      "中间有 LF → 不删除中间部分"
+    ],
+    "question": "能直接用于没有终止符的串口接收区吗？",
+    "answer": "不能。先根据接收长度进行有界处理，或确认有空间后补终止符。",
+    "section": "7.24.6.3",
+    "page": 390,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
   }
 ]

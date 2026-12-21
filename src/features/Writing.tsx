@@ -1,7 +1,32 @@
 import {useEffect,useState} from 'react'
-import {writingTasks,writingPath,moveSteps,ratings,type Work} from '../domain/writing'
+import {writingTasks,writingPath,fields,fieldScan,stringStart,moveSteps,ratings,type Work} from '../domain/writing'
 import {loadWork,saveWork} from '../writingStore'
 import {go} from '../navigation'
+
+function ScanDemo(){
+  const [mode,setMode]=useState(0)
+  const [pos,setPos]=useState(0)
+  const field=fields[mode]
+  const steps=fieldScan(field)
+  const {read,length,message}=steps[pos]
+  return <div className="moveDemo scanDemo">
+    <select aria-label="扫描场景" value={mode} onChange={e=>{setMode(+e.target.value);setPos(0)}}>
+      {fields.map((f,i)=><option key={f.label} value={i}>{f.label}</option>)}
+    </select>
+    <div className="row"><b>可读 {field.cap} 字节</b><b>已计入 {length}</b></div>
+    <div className="memoryCells">{field.bytes.map((v,i)=>
+      <div key={i} className={i>=field.cap?'outside':i===read?'reading':i<length?'counted':''}>
+        <small>[{i}]</small><strong>{v}</strong>
+        <small>{i>=field.cap?'范围外':i===read?'当前':i<length?'正文':'未读'}</small>
+      </div>)}</div>
+    <div role="status">{message}</div>
+    <div className="flowControls">
+      <button disabled={!pos} onClick={()=>setPos(pos-1)}>上一步</button>
+      <button disabled={!pos} onClick={()=>setPos(0)}>重置</button>
+      <button disabled={pos===steps.length-1} onClick={()=>setPos(pos+1)}>下一步</button>
+    </div>
+  </div>
+}
 
 function MoveDemo(){
   const [mode,setMode]=useState(0)
@@ -27,6 +52,9 @@ function MoveDemo(){
 export function Writing({id}:{id:string}){
   const index=writingTasks.findIndex(t=>t.id===id)
   const task=writingTasks[index]
+  const isString=index>=stringStart
+  const offset=isString?stringStart:0
+  const size=isString?writingTasks.length-stringStart:stringStart
   const [work,setWork]=useState<Work>()
   const [status,tell]=useState('读取中')
   const [level,show]=useState(0)
@@ -42,9 +70,13 @@ export function Writing({id}:{id:string}){
   }
   if(!work)return <section>读取中…</section>
   return <><section className="writing">
-    <div className="row"><b>内存函数 · {index+1} / {writingTasks.length}</b><button onClick={()=>go('practice')}>返回客观题</button></div>
-    <select aria-label="手写选题" value={id} onChange={e=>go(writingPath(e.target.selectedIndex))}>
-      {writingTasks.map((t,i)=><option key={t.id} value={t.id}>{i+1}. {t.title}</option>)}
+    <div className="row"><b>{isString?'字符串':'内存函数'} · {index-offset+1} / {size}</b><button onClick={()=>go('practice')}>返回客观题</button></div>
+    <div className="repairTabs" role="group" aria-label="手写专题">
+      <button aria-pressed={!isString} onClick={()=>go(writingPath(0))}>内存函数 {stringStart}</button>
+      <button aria-pressed={isString} onClick={()=>go(writingPath(stringStart))}>字符串 {writingTasks.length-stringStart}</button>
+    </div>
+    <select aria-label="手写选题" value={id} onChange={e=>go(writingPath(e.target.selectedIndex+offset))}>
+      {writingTasks.slice(offset,offset+size).map((t,i)=><option key={t.id} value={t.id}>{i+1}. {t.title}</option>)}
     </select>
     <h1>{task.title}</h1><p>{task.goal}</p>
     <pre>{task.signature}</pre>
@@ -57,6 +89,7 @@ export function Writing({id}:{id:string}){
     <div className="row"><b>分级提示</b><small>已查看 {work.hints} / 3</small></div>
     {task.hints.slice(0,level).map((h,i)=><p className="hintText" key={i}>{i+1} · {h}</p>)}
     {level>=2 && index===0 && <MoveDemo/>}
+    {level>=2 && isString && index===stringStart && <ScanDemo/>}
     {level===3 && <><pre>{task.solution}</pre><p>{task.cost}</p></>}
     <div className="repairTabs">
       {level<3 && <button onClick={()=>{show(level+1);if(work.hints<=level)change({hints:level+1})}}>
@@ -71,7 +104,7 @@ export function Writing({id}:{id:string}){
     <details><summary>面试追问</summary><p>{task.question}</p><details><summary>参考思路</summary><p>{task.answer}</p></details></details>
     <h2>自评记录</h2>
     <small>本页不执行你的代码。自评单独保存，不计入客观题准确率。</small>
-    {['核对返回值和边界样例','检查读写范围与重叠约束','能说明时间和空间复杂度'].map((v,i)=><label key={v}>
+    {['核对返回值和边界样例',isString?'检查容量与终止条件':'检查读写范围与重叠约束','能说明时间和空间复杂度'].map((v,i)=><label key={v}>
       <input type="checkbox" checked={!!(work.checks & (1<<i))} onChange={()=>change({checks:work.checks^(1<<i),rating:''})}/>{v}</label>)}
     {!work.code.trim()&&!work.offline && <small>输入代码或确认线下手写后即可自评。</small>}
     <div className="repairTabs">{ratings.map(v=><button key={v} disabled={!work.code.trim()&&!work.offline}

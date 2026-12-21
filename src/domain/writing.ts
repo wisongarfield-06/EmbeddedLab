@@ -30,3 +30,23 @@ export function moveSteps(dst:number,src:number,n:number){
   }
   return steps
 }
+
+export const stringStart=tasks.findIndex(t=>t.id==='write.str.field@1')
+export const fields=[
+  {label:'中途终止',bytes:['A','B','\\0','D'],cap:4},
+  {label:'末格终止',bytes:['A','B','C','\\0'],cap:4},
+  {label:'未终止',bytes:['A','B','C','D'],cap:4},
+  {label:'空串',bytes:['\\0','B','C','D'],cap:4},
+  {label:'零容量',bytes:['A','B','C','D'],cap:0}
+]
+export function fieldScan(field:typeof fields[number]){
+  const {bytes,cap}=field
+  const frames=[{read:-1,length:0,message:cap?'从下标 0 开始，先检查容量。':'容量为 0，不读取，返回 0。'}]
+  for(let i=0;i<cap;i++){
+    const end=bytes[i]==='\\0'
+    frames.push({read:i,length:end?i:i+1,message:end?`下标 ${i} 是终止符，返回 ${i}。`:
+      i+1===cap?`已读满 ${cap} 字节，未找到终止符，返回 ${cap}。`:`下标 ${i} 是正文，继续扫描。`})
+    if(end)break
+  }
+  return frames
+}

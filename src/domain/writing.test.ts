@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest'
-import {moveSteps,writingTasks,emptyWork,validateWork} from './writing'
+import {fields,fieldScan,stringStart,moveSteps,writingTasks,emptyWork,validateWork} from './writing'
 import {validate,plan,snapshot,fingerprint} from './backup'
 import {parseRoute} from '../navigation'
 import {writingPath} from './writing'
@@ -21,7 +21,7 @@ it('rejects malformed or duplicate writing records',()=>{
   expect(()=>validateWork([work,work])).toThrow()
 })
 it('maps every task to a stable route with hints and sample cases',()=>{
-  expect(writingTasks).toHaveLength(10)
+  expect(writingTasks).toHaveLength(20)
   writingTasks.forEach((t,i)=>{
     expect(parseRoute('#/'+writingPath(i))).toBe(writingPath(i))
     expect(t.hints).toHaveLength(2)
@@ -37,4 +37,20 @@ it('moves only within the destination for all valid five-byte intervals',()=>{
     expect(steps[0].cells.join('')).toBe('ABCDE')
     expect(steps).toHaveLength(n+1)
   }
+})
+it('preserves the original memory tasks and separates string keys',()=>{
+  expect(stringStart).toBe(10)
+  expect(new Set(writingTasks.map(t=>t.id)).size).toBe(20)
+  expect(writingTasks.slice(10).every(t=>t.id.startsWith('write.str.'))).toBe(true)
+  const other={...emptyWork(writingTasks[10].id),code:'abc'}
+  const incoming={...old,writing:[work,other]}
+  expect(plan(file,validate(incoming)).writing).toEqual([other])
+})
+it('never reads beyond capacity or beyond the first zero',()=>{
+  fields.forEach((field,i)=>{
+    const steps=fieldScan(field)
+    expect(steps.at(-1)?.length).toBe([2,3,4,0,0][i])
+    expect(steps.length-1).toBe([3,4,4,1,0][i])
+    for(const s of steps.slice(1))expect(s.read).toBeLessThan(field.cap)
+  })
 })

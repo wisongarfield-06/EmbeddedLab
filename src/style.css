@@ -791,3 +791,8 @@ nav .icon{height:17px;margin:0}
 .writingSummary{padding:15px;border-radius:18px;background:#eef3ff;margin:14px 0;color:#233d74}
 .writingSummary .logLink{min-height:44px;white-space:normal}
 .writingSummary p{font-size:14px}
+.scanDemo .row{margin-top:10px}
+.scanDemo .memoryCells .outside{opacity:.65;background:#eceef4}
+.scanDemo .memoryCells .counted{background:#dcf8f1;color:#075c50;border-color:#78d7bf}
+.scanDemo .memoryCells small{color:inherit}
+.scanDemo [role=status]{min-height:48px;font-size:15px}
