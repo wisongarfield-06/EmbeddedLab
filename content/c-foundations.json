@@ -15793,5 +15793,485 @@
         "verifiedAt": "2026-12-19"
       }
     ]
+  },
+  {
+    "id": "c.resfix.early",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.early"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "提前返回时谁来释放"
+    ],
+    "prompt": "已包含 <stdlib.h>。stop 非零时返回 -2，正常返回采样值。 哪项修复符合要求？",
+    "expression": "int run(int stop) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  if (stop) return -2;\n  *p = 7;\n  int v = *p;\n  free(p);\n  return v;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 3 行分配失败时再释放 p",
+        "reason": "失败没有取得资源，无法修复成功分配后的退出路径。"
+      },
+      {
+        "id": "B",
+        "value": "第 4 行提前退出前先释放 p",
+        "reason": "只清理提前退出分支，保留正常路径。"
+      },
+      {
+        "id": "C",
+        "value": "第 4 行前无条件释放 p",
+        "reason": "正常路径还要写入该块。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "分配成功且 stop 非零，直接返回会遗失 p 对应的块。本函数拥有这块内存，返回整数不会转移所有权。在提前返回前释放，正常路径仍在读取后释放。",
+    "followUp": "能否把清理合到一处？",
+    "followUpAnswer": "可以。先记录状态码，让两条路径都经过同一个清理点，再返回状态。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.second",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.second"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "第二块申请失败"
+    ],
+    "prompt": "已包含 <stdlib.h>。第二次分配失败需返回 -2，不留下已申请的块。 哪项修复符合要求？",
+    "expression": "int run(void) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  int *q = malloc(sizeof *q);\n  if (!q) return -2;\n  *p = 3; *q = 4;\n  int v = *p + *q;\n  free(q); free(p);\n  return v;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 5 行漏清理第一块，应先释放 p",
+        "reason": "只有 p 成功，失败分支应归还它。"
+      },
+      {
+        "id": "B",
+        "value": "第 5 行只需 free(q)",
+        "reason": "q 为空，释放它无法清理 p。"
+      },
+      {
+        "id": "C",
+        "value": "第 4 行前先释放 p",
+        "reason": "两次分配成功时仍要使用 p。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "第二次申请失败时，第一块仍在占用。q 为空不代表 p 也为空。失败时释放 p，正常时分别释放两块。",
+    "followUp": "如何测试很少出现的第二次失败？",
+    "followUpAnswer": "对测试分配器设置调用计数，让第二次调用返回空指针，再检查第一块是否恰好释放一次。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.reset",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.reset"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "清空指针前先归还内存"
+    ],
+    "prompt": "已包含 <stdlib.h>。stop 非零表示丢弃当前样本并返回 0。 哪项修复符合要求？",
+    "expression": "int run(int stop) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  *p = 7;\n  if (stop) p = NULL;\n  int v = p ? *p : 0;\n  free(p);\n  return v;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 7 行改为 if (p) free(p)",
+        "reason": "唯一指针已经丢失。"
+      },
+      {
+        "id": "B",
+        "value": "第 5 行只改成 free(p)",
+        "reason": "后续还会判断失效指针并可能重复释放。"
+      },
+      {
+        "id": "C",
+        "value": "第 5 行先释放再置空",
+        "reason": "保留丢弃语义，后面的 free(NULL) 安全。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "丢弃时先把唯一指针覆盖为空，原块无法再归还。赋空只改变指针变量，不会结束分配块的生命周期。先释放原块再置空，公共清理处接受空指针。",
+    "followUp": "为什么不能用置空代替释放？",
+    "followUpAnswer": "释放归还分配块，置空只修改一个变量。若还有别名，也要避免继续通过别名访问。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.partial",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.partial"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "异常清理只完成一半"
+    ],
+    "prompt": "已包含 <stdlib.h>。两次申请成功后，stop 非零需归还两块并返回 -3。 哪项修复符合要求？",
+    "expression": "int run(int stop) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  int *q = malloc(sizeof *q);\n  if (!q) { free(p); return -2; }\n  if (stop) { free(q); return -3; }\n  free(q); free(p);\n  return 0;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 6 行把 free(q) 换成 free(p)",
+        "reason": "会遗漏 q。"
+      },
+      {
+        "id": "B",
+        "value": "第 6 行还应释放 p 再返回",
+        "reason": "两块都已成功取得，退出前各归还一次。"
+      },
+      {
+        "id": "C",
+        "value": "第 7 行增加 free(p)",
+        "reason": "中途退出不会经过第 7 行，正常路径还会重复释放。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "两块都申请成功，中途退出时只释放了 q。提前返回会跳过正常清理，p 仍归当前函数持有。退出前分别归还 q 和 p。",
+    "followUp": "怎样检查多个出口？",
+    "followUpAnswer": "列出每个出口已成功取得的资源，再逐一核对释放或移交记录。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.double",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.double"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "分支与公共出口重复释放"
+    ],
+    "prompt": "已包含 <stdlib.h>。stop 非零返回 -2，正常返回 0。 哪项修复符合要求？",
+    "expression": "int run(int stop) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  int rc = 0;\n  if (stop) { free(p); rc = -2; }\n  free(p);\n  return rc;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 6 行增加 if (p) 判断即可",
+        "reason": "释放后不能依靠旧指针的值判断是否有效。"
+      },
+      {
+        "id": "B",
+        "value": "第 6 行删除公共释放",
+        "reason": "正常路径会泄漏。"
+      },
+      {
+        "id": "C",
+        "value": "第 6 行仅在未提前释放时执行",
+        "reason": "用没有变化的 stop 区分两条互斥路径。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "stop 非零时第 5 行已释放，第 6 行又试图释放同一块。第二次释放同一块不合法。让两个释放条件互斥，也可删除分支里的释放，仅保留公共清理。",
+    "followUp": "更便于维护的写法是什么？",
+    "followUpAnswer": "分支只记录错误码，公共出口统一释放，减少后续改动带来的重复清理。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.inside",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.inside"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "内部指针不能交给 free"
+    ],
+    "prompt": "已包含 <stdlib.h>。要返回第二个字节并释放原分配块。 哪项修复符合要求？",
+    "expression": "int run(void) {\n  unsigned char *p = malloc(2);\n  if (!p) return -1;\n  unsigned char *q = p + 1;\n  *q = 7;\n  int v = *q;\n  free(q);\n  return v;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 7 行释放的不是块首地址，改用 free(p)",
+        "reason": "p 是分配函数返回的指针。"
+      },
+      {
+        "id": "B",
+        "value": "第 7 行先 free(q) 再 free(p)",
+        "reason": "第一次释放就不合法。"
+      },
+      {
+        "id": "C",
+        "value": "第 5 行改写首字节即可",
+        "reason": "没有修复释放参数，也没有初始化第二个字节。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "q 指向分配块内部，不能将它传给 free。可访问某个字节不等于能把该位置作为整块的释放参数。保留分配返回值 p，使用结束后释放 p。",
+    "followUp": "移动游标时应该保留什么？",
+    "followUpAnswer": "另外保留原始分配指针，游标只用于范围内访问。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.local",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.local"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "借用局部对象时的清理"
+    ],
+    "prompt": "已包含 <stdlib.h>。返回所选值，stop 非零时改读局部变量。 哪项修复符合要求？",
+    "expression": "int run(int stop) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  int local = 2;\n  *p = 7;\n  int *view = stop ? &local : p;\n  int v = *view;\n  free(view);\n  return v;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 8 行改为仅在 stop 非零时释放 view",
+        "reason": "此时 view 指向局部对象。"
+      },
+      {
+        "id": "B",
+        "value": "第 8 行无论读取哪项都应释放 p",
+        "reason": "p 是唯一的动态块，view 只借用。"
+      },
+      {
+        "id": "C",
+        "value": "第 8 行直接删除",
+        "reason": "两条路径都会漏掉动态块。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "stop 非零时 view 指向局部对象，不能传给 free。选择读取来源不会改变动态块的归属。归还 p，让局部变量按作用域结束生命周期。",
+    "followUp": "是否可以通过指针非空判断它来自堆？",
+    "followUpAnswer": "不能。局部对象的地址也非空，需要通过接口约定和分配来源判断。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.read",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.read"
+    ],
+    "difficulty": "入门",
+    "prerequisites": [
+      "释放前保存返回值"
+    ],
+    "prompt": "已包含 <stdlib.h>。返回动态块里的采样值并清理。 哪项修复符合要求？",
+    "expression": "int run(void) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  *p = 7;\n  free(p);\n  return *p;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 6 行读取已释放的对象，应在释放前复制值并返回副本",
+        "reason": "局部整数副本不依赖动态块的生命周期。"
+      },
+      {
+        "id": "B",
+        "value": "第 5 行只把 p 置空",
+        "reason": "会泄漏且下一行解引用空指针。"
+      },
+      {
+        "id": "C",
+        "value": "第 6 行改为读取 p[0]",
+        "reason": "与解引用同一已释放对象等价。"
+      }
+    ],
+    "correctIds": [
+      "A"
+    ],
+    "explanation": "第 5 行已释放，返回表达式仍读取原对象。释放后对象生命周期已经结束。释放前复制为局部整数 v，清理后返回 v。",
+    "followUp": "为什么偶尔还能看到 7？",
+    "followUpAnswer": "旧字节看似未变也无法证明访问有效。应检查读取时对象是否仍存活。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.alias",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.alias"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "别名不会延长生命周期"
+    ],
+    "prompt": "已包含 <stdlib.h>。必须通过 q 读取并返回样本，同时归还动态块。 哪项修复符合要求？",
+    "expression": "int run(void) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  int *q = p;\n  *p = 7;\n  free(p);\n  int v = *q;\n  return v;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 6 行释放后把 p 置空即可",
+        "reason": "q 仍指向生命周期已结束的对象。"
+      },
+      {
+        "id": "B",
+        "value": "第 6 行改为 free(q)",
+        "reason": "释放的是同一块，下一行仍是无效访问。"
+      },
+      {
+        "id": "C",
+        "value": "第 7 行读取过晚，把释放移到读取之后",
+        "reason": "借用结束后再释放原块。"
+      }
+    ],
+    "correctIds": [
+      "C"
+    ],
+    "explanation": "第 6 行通过 p 释放，随后通过 q 访问同一块。两个指针并未创建两份对象。先用 q 取值，再释放 p，之后只使用副本。",
+    "followUp": "复制指针和复制对象有什么差别？",
+    "followUpAnswer": "指针副本共享目标对象，单独复制出的整数值不依赖原对象的存活。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "c.resfix.write",
+    "version": 1,
+    "type": "single",
+    "group": "资源释放纠错",
+    "topicIds": [
+      "c.resfix.write"
+    ],
+    "difficulty": "进阶",
+    "prerequisites": [
+      "清零必须发生在释放前"
+    ],
+    "prompt": "已包含 <stdlib.h>。要求先在存活期写入 0 再归还内存，不要求安全擦除。 哪项修复符合要求？",
+    "expression": "int run(void) {\n  int *p = malloc(sizeof *p);\n  if (!p) return -1;\n  *p = 7;\n  free(p);\n  *p = 0;\n  return 0;\n}",
+    "options": [
+      {
+        "id": "A",
+        "value": "第 6 行增加 if (p) 即可",
+        "reason": "释放后再检查旧指针不能恢复对象。"
+      },
+      {
+        "id": "B",
+        "value": "第 6 行写入过晚，应先清零再释放",
+        "reason": "把对象访问限制在存活期内。"
+      },
+      {
+        "id": "C",
+        "value": "第 5 行删除释放",
+        "reason": "保留了写入却造成泄漏。"
+      }
+    ],
+    "correctIds": [
+      "B"
+    ],
+    "explanation": "第 5 行释放后又写入原对象。对象失效后既不能读也不能写。先写入 0，再归还动态块。",
+    "followUp": "普通赋零能保证物理内存一定被擦除吗？",
+    "followUpAnswer": "不能据此保证。没有可观察效果的写入可能被优化，本题只讨论 C 对象生命周期。",
+    "reviewStatus": "verified",
+    "sources": [
+      {
+        "title": "WG14 · Programming languages — C",
+        "version": "C11 委员会草案 N1570",
+        "sections": "§7.22.3、§7.22.3.3、§7.22.3.4、§6.2.4 ¶2",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=366",
+        "verifiedAt": "2026-12-19"
+      }
+    ]
   }
 ]

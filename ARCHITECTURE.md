@@ -146,3 +146,7 @@ src/domain/memoryTrace.ts 按固定题号生成行号、读写下标和数组快
 ## 2026-12-19 · EL-029 第 1 批（已验收）
 
 边界题沿用单选判分和学习记录。content/boundary-cases.json 按题号保存首次违规访问行、修复行、替换内容、触发条件和四组预期结果。BoundaryLab 只切换展示状态。scripts/check_boundary_gcc.py 将题库中的指定行替换后再编译，开启未定义行为与数组边界检查。
+
+## 2026-12-20 · EL-029 第 2 批（已验收）
+
+content/resource-cases.json 保存主修复行、可选的第二处修改和预设事件。P、Q 代表分配成功，X、Y 代表对应申请失败，p、q 代表归还。ResourceLab 切换路径不写入作答记录。scripts/check_resource_gcc.py 按次模拟分配失败，逐块检查清理及返回值。

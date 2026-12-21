@@ -1,3 +1,4 @@
+import { ResourceLab } from './ResourceLab'
 import { BoundaryLab } from './BoundaryLab'
 import { MemoryTrace } from './MemoryTrace'
 import { CallTrace } from './CallTrace'
@@ -22,13 +23,13 @@ import { Walk } from './CLesson'
 import { cLessons } from '../domain/cLessons'
 import { PrincipleLink } from './BitLesson'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, boundaryTopic, memoryTopic, callTopic, flowTopic, buildTopic, endianTopic, layoutTopic, sharedTopic, registerTopic, qualifierTopic, lifeTopic, allocationTopic, boundsTopic, callbackTopic, doubleTopic, paramTopic, filterBank, type Question } from '../domain/practice'
+import { questions, cBank, integerTopic, expressionTopic, scopeTopic, linkTopic, macroTopic, resourceTopic, boundaryTopic, memoryTopic, callTopic, flowTopic, buildTopic, endianTopic, layoutTopic, sharedTopic, registerTopic, qualifierTopic, lifeTopic, allocationTopic, boundsTopic, callbackTopic, doubleTopic, paramTopic, filterBank, type Question } from '../domain/practice'
 import { practiceStore } from '../practiceStore'
 import { go, bitPath, dmaPath, deadlockPath, semaphorePath, mutexPath, schedulePath, irqPath, ringPath, stackPath, pointerPath, practicePath, type Route } from '../navigation'
 import { Star } from './Review'
 import { Directory } from './Lessons'
 
-const shortcuts = [[boundaryTopic,'纠错'],[memoryTopic,'访存'],[callTopic,'调用'],[flowTopic,'读码'],[buildTopic,'构建'],[endianTopic,'字节序'],[layoutTopic,'对齐'],[sharedTopic,'共享'],[registerTopic,'掩码'],[qualifierTopic,'限定符'],[lifeTopic,'生存期'],[allocationTopic,'分配'],[boundsTopic,'边界'],[callbackTopic,'回调'],[doubleTopic,'二级'],[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
+const shortcuts = [[resourceTopic,'释放'],[boundaryTopic,'纠错'],[memoryTopic,'访存'],[callTopic,'调用'],[flowTopic,'读码'],[buildTopic,'构建'],[endianTopic,'字节序'],[layoutTopic,'对齐'],[sharedTopic,'共享'],[registerTopic,'掩码'],[qualifierTopic,'限定符'],[lifeTopic,'生存期'],[allocationTopic,'分配'],[boundsTopic,'边界'],[callbackTopic,'回调'],[doubleTopic,'二级'],[paramTopic,'形参'],[integerTopic,'整型'],[expressionTopic,'表达式'],[scopeTopic,'作用域'],[linkTopic,'链接'],[macroTopic,'宏']] as const
 function Explanation({q,selected,correct}:{q:Question,selected:string,correct:boolean}) {
   const guide=shortcuts.some(([group])=>group===q.group) && cLessons.find(l=>l.id===q.id)
   return <div className="analysis">
@@ -50,6 +51,7 @@ function Explanation({q,selected,correct}:{q:Question,selected:string,correct:bo
     {q.id==='c.scope.calls' && <Lifetime/>}
     {q.id==='c.link.share' && <Linkage/>}
     {q.id==='c.macro.square' && <MacroWalk/>}
+    {q.group===resourceTopic && <ResourceLab key={q.id} id={q.id} code={q.expression}/>}
     {q.group===boundaryTopic && <BoundaryLab key={q.id} id={q.id} code={q.expression}/>}
     {q.group===memoryTopic && <MemoryTrace key={q.id} id={q.id} code={q.expression}/>}
     {q.group===callTopic && <CallTrace key={q.id} id={q.id} code={q.expression}/>}
@@ -163,7 +165,7 @@ function Card({q,next,last}:{q:Question,next:Question,last:boolean}) {
   return <>
     <div className="row"><label>{kinds[q.type]} · 第 {round.number} 次</label><small>{q.difficulty} · {q.group}</small><Star q={q}/></div>
     <h1>{q.prompt}</h1>
-    <code>{q.group===boundaryTopic ? q.expression.split('\n').map((line,i)=>`${i+1}  ${line}`).join('\n') : q.expression.split(/(\||<<|1u)/).map((part,i)=>part==='1u'?<i key={i}>{part}</i>:
+    <code>{q.group===boundaryTopic || q.group===resourceTopic ? q.expression.split('\n').map((line,i)=>`${i+1}  ${line}`).join('\n') : q.expression.split(/(\||<<|1u)/).map((part,i)=>part==='1u'?<i key={i}>{part}</i>:
       part==='|'||part==='<<'?<b key={i}>{part}</b>:part)}</code>
     <div className="answers">
       {q.options.map(({id,value})=>{

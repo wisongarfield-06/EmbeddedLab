@@ -1,0 +1,273 @@
+{
+  "c.resfix.early": {
+    "line": 4,
+    "replacement": "  if (stop) { free(p); return -2; }",
+    "trigger": "分配成功且 stop 非零，直接返回会遗失 p 对应的块",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 7,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      },
+      {
+        "label": "中途退出",
+        "fail": 0,
+        "stop": 1,
+        "result": -2,
+        "events": "Pp"
+      }
+    ]
+  },
+  "c.resfix.second": {
+    "line": 5,
+    "replacement": "  if (!q) { free(p); return -2; }",
+    "trigger": "第二次申请失败时，第一块仍在占用",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 7,
+        "events": "PQqp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      },
+      {
+        "label": "二次失败",
+        "fail": 2,
+        "stop": 0,
+        "result": -2,
+        "events": "PYp"
+      }
+    ]
+  },
+  "c.resfix.reset": {
+    "line": 5,
+    "replacement": "  if (stop) { free(p); p = NULL; }",
+    "trigger": "丢弃时先把唯一指针覆盖为空，原块无法再归还",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 7,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      },
+      {
+        "label": "中途退出",
+        "fail": 0,
+        "stop": 1,
+        "result": 0,
+        "events": "Pp"
+      }
+    ]
+  },
+  "c.resfix.partial": {
+    "line": 6,
+    "replacement": "  if (stop) { free(q); free(p); return -3; }",
+    "trigger": "两块都申请成功，中途退出时只释放了 q",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 0,
+        "events": "PQqp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      },
+      {
+        "label": "二次失败",
+        "fail": 2,
+        "stop": 0,
+        "result": -2,
+        "events": "PYp"
+      },
+      {
+        "label": "中途退出",
+        "fail": 0,
+        "stop": 1,
+        "result": -3,
+        "events": "PQqp"
+      }
+    ]
+  },
+  "c.resfix.double": {
+    "line": 6,
+    "replacement": "  if (!stop) free(p);",
+    "trigger": "stop 非零时第 5 行已释放，第 6 行又试图释放同一块",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 0,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      },
+      {
+        "label": "中途退出",
+        "fail": 0,
+        "stop": 1,
+        "result": -2,
+        "events": "Pp"
+      }
+    ]
+  },
+  "c.resfix.inside": {
+    "line": 7,
+    "replacement": "  free(p);",
+    "trigger": "q 指向分配块内部，不能将它传给 free",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 7,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      }
+    ]
+  },
+  "c.resfix.local": {
+    "line": 8,
+    "replacement": "  free(p);",
+    "trigger": "stop 非零时 view 指向局部对象，不能传给 free",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 7,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      },
+      {
+        "label": "中途退出",
+        "fail": 0,
+        "stop": 1,
+        "result": 2,
+        "events": "Pp"
+      }
+    ]
+  },
+  "c.resfix.read": {
+    "line": 6,
+    "replacement": "  return v;",
+    "trigger": "第 5 行已释放，返回表达式仍读取原对象",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 7,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      }
+    ],
+    "extra": {
+      "line": 5,
+      "replacement": "  int v = *p; free(p);"
+    }
+  },
+  "c.resfix.alias": {
+    "line": 7,
+    "replacement": "  int v = *q; free(p);",
+    "trigger": "第 6 行通过 p 释放，随后通过 q 访问同一块",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 7,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      }
+    ],
+    "extra": {
+      "line": 6,
+      "replacement": "  /* 保留到读取结束 */"
+    }
+  },
+  "c.resfix.write": {
+    "line": 6,
+    "replacement": "  free(p);",
+    "trigger": "第 5 行释放后又写入原对象",
+    "tests": [
+      {
+        "label": "正常",
+        "fail": 0,
+        "stop": 0,
+        "result": 0,
+        "events": "Pp"
+      },
+      {
+        "label": "首次失败",
+        "fail": 1,
+        "stop": 0,
+        "result": -1,
+        "events": "X"
+      }
+    ],
+    "extra": {
+      "line": 5,
+      "replacement": "  *p = 0;"
+    }
+  }
+}
