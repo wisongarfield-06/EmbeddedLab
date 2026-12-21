@@ -1,6 +1,6 @@
 import {useRef,useState} from 'react'
 import {useMarks} from '../marks'
-import {maxBytes,plan,validate,type Backup} from '../domain/backup'
+import {fingerprint,maxBytes,plan,validate,type Backup} from '../domain/backup'
 import {readBackup} from '../backupStore'
 import {go} from '../navigation'
 
@@ -39,7 +39,7 @@ export function BackupPage(){
       if(source.size>maxBytes) throw Error('文件超过 10 MB，请选择较小的备份。')
       const file=validate(JSON.parse(await source.text()))
       const local=await readBackup(marks)
-      show({file,expected:JSON.stringify(local.entries),changes:plan(local,file)})
+      show({file,expected:fingerprint(local),changes:plan(local,file)})
     })
   }
   const changes=preview?.changes
@@ -47,7 +47,7 @@ export function BackupPage(){
   return <div className="grid backup">
     <section>
       <div className="row"><h1>备份与恢复</h1><button className="logLink" onClick={()=>go('stats')}>返回统计</button></div>
-      <p>将本机的作答、草稿、收藏和掌握标记保存到文件。错题与统计会根据记录自动恢复。</p>
+      <p>将本机的作答、手写代码与自评、草稿、收藏和掌握标记保存到文件。错题与统计会根据记录自动恢复。</p>
       <div className="transfer">
         <button disabled={disabled} onClick={download}><b aria-hidden="true">↓</b>导出备份</button>
         <button disabled={disabled} onClick={()=>input.current?.click()}><b aria-hidden="true">↑</b>导入备份</button>
@@ -61,8 +61,9 @@ export function BackupPage(){
         <dl>{[['新增作答',changes.additions.length],['重复作答',changes.duplicates],['新增草稿',changes.drafts],
           ['恢复标记',markCount],['跳过冲突题',changes.conflicts.length]].map(([label,count])=>
           <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
+        {!!preview.file.writing?.length && <p>新增手写记录 {changes.writing.length} 条，保留本机已有版本。</p>}
         {changes.conflicts.length>0 && <p>以下题目存在不同作答或草稿，将整题跳过。<br/>{changes.conflicts.join('、')}</p>}
-        {changes.rounds.size||markCount?<><p>仅补充记录，确认后自动刷新。请先关闭其他练习页。</p>
+        {changes.rounds.size||markCount||changes.writing.length?<><p>仅补充记录，确认后自动刷新。请先关闭其他练习页。</p>
           <button className="go" disabled={disabled} onClick={()=>run(async()=>{
             await readBackup(marks,preview.file,preview.expected)
             location.replace('#/stats')

@@ -1,8 +1,11 @@
-import {plan,snapshot,type Backup} from './domain/backup'
+import {flushWriting} from './writingStore'
+import {validateWork} from './domain/writing'
+import {fingerprint,plan,snapshot,type Backup} from './domain/backup'
 import type {Marks} from './domain/review'
 import {studyDatabase,pendingKey} from './practiceStore'
 
 export async function readBackup(marks:Marks,incoming?:Backup,expected?:string){
+  await flushWriting()
   const db=await studyDatabase()
   return new Promise<Backup>((resolve,reject)=>{
     const tx=db.transaction(['attempts','rounds'],incoming?'readwrite':'readonly')
@@ -14,10 +17,13 @@ export async function readBackup(marks:Marks,incoming?:Backup,expected?:string){
       try {
         if(keys.result.includes(pendingKey)) throw Error('有待完成的标记恢复，请刷新页面。')
         local=snapshot(history.result,new Map(keys.result.map((key,i)=>[String(key),values.result[i]])),marks)
+        const writing=validateWork(values.result.filter((_,i)=>String(keys.result[i]).startsWith('write.')))
+        if(writing.length)local.writing=writing
         if(!incoming) return
-        if(JSON.stringify(local.entries)!==expected) throw Error('本机记录已变化，请重新选择文件。')
+        if(fingerprint(local)!==expected) throw Error('本机记录已变化，请重新选择文件。')
         const changes=plan(local,incoming)
         for(const a of changes.additions) attempts.add(a)
+        for(const w of changes.writing)rounds.add(w,w.key)
         changes.rounds.forEach((round,key)=>rounds.put(round,key))
         if(Object.keys(changes.marks).length) rounds.add(changes.marks,pendingKey)
       } catch(e){problem=e;tx.abort()}

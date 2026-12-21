@@ -768,3 +768,26 @@ nav .icon{height:17px;margin:0}
 .exprPair>div{background:#fff0e7;color:#943a17;border-radius:12px;padding:7px}
 .exprPair>div+div{background:#dcf8f1;color:#075c50}
 .exprLab .exprPair strong{font-size:21px;color:inherit;display:block}
+
+.writing{min-width:0;overflow-wrap:anywhere;line-height:1.6}
+.writing h1,.writing h2{font-size:21px;margin:16px 0 8px}
+.writing p,.writing li{margin:8px 0;font-size:15px}
+.writing ul{padding-left:20px}
+.writing select,.writing textarea{width:100%;border-radius:14px;border:1px solid #cedaf4;padding:12px;color:#162859;background:#f6f9ff;font:inherit;min-height:46px}
+.writing select{font-size:16px;margin-top:10px}
+.writing pre,.writing textarea{font:500 15px/1.65 var(--mono);tab-size:4}
+.writing pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d8f9ff;background:#142850;border-radius:15px;padding:16px;margin:12px 0}
+.writing textarea{font-size:16px;resize:vertical;margin:8px 0}
+.writing textarea:focus{outline:2px solid #4177ed}
+.writing label,.writing summary,.writing .row button,.writing a{min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
+.writing summary:before{content:'＋';color:#2454d5}
+.writing details[open]>summary:before{content:'－'}
+.writing .row button,.writing a{color:#2454d5;background:none}
+.writing input{height:20px;width:20px;accent-color:#2454d5}
+.writing small{color:#506080;display:block}
+.writing .sample,.writing .hintText,.moveDemo{background:#ecf3ff;color:#244395;padding:12px;border-radius:14px;margin:12px 0}
+.writing .repairTabs button{font-size:14px}
+.writing .go{width:100%;min-height:46px}
+.writingSummary{padding:15px;border-radius:18px;background:#eef3ff;margin:14px 0;color:#233d74}
+.writingSummary .logLink{min-height:44px;white-space:normal}
+.writingSummary p{font-size:14px}

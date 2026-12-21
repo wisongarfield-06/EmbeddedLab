@@ -1,0 +1,232 @@
+[
+  {
+    "id": "write.move@1",
+    "title": "重叠区域移动",
+    "signature": "int move_region(unsigned char *a, size_t cap, size_t dst, size_t src, size_t n)",
+    "goal": "在同一数组内移动 n 字节，效果等同于先缓存再写回。区间越界返回 0 且不改数组，成功返回 1。合法空区间可以从末尾后一格开始。",
+    "example": "ABCDE · 从下标 0 移 4 格到 1 → AABCD",
+    "hints": [
+      "先判断起点是否超过容量，再用剩余容量判断长度。",
+      "目标在源后方时，从尾部开始写，防止覆盖尚未读取的数据。"
+    ],
+    "solution": "if (src > cap || dst > cap ||\n    n > cap - src || n > cap - dst) return 0;\nif (dst > src) {\n    while (n) {\n        --n;\n        a[dst+n] = a[src+n];\n    }\n} else {\n    for (size_t i=0; i<n; ++i)\n        a[dst+i] = a[src+i];\n}\nreturn 1;",
+    "cases": [
+      "ABCDE 左移 4 格数据 → BCDEE",
+      "同址或合法零长度 → 保持不变",
+      "目标 2、源 0、长度 4、容量 5 → 拒绝且不写"
+    ],
+    "question": "为什么不能直接比较任意两块内存的地址大小？",
+    "answer": "这里比较同一数组的下标，避免依赖无关对象指针的关系比较。通用库实现还要考虑平台约束。",
+    "section": "7.24.2.2",
+    "page": 381,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.copy@1",
+    "title": "非重叠复制",
+    "signature": "int copy_bytes(unsigned char *d, size_t cap, const unsigned char *s, size_t n)",
+    "goal": "源至少有 n 字节，两区不重叠。目标不足时返回 0 且不写，否则复制并返回 1。",
+    "example": "源 ABC，容量 3，复制 3 → ABC",
+    "hints": [
+      "先检查容量，不能写完一半再拒绝。",
+      "按长度复制，零字节也是数据。"
+    ],
+    "solution": "if (n > cap) return 0;\nfor (size_t i=0; i<n; ++i) d[i]=s[i];\nreturn 1;",
+    "cases": [
+      "n=0 → 成功且不写",
+      "容量 2，复制 3 → 失败且不写",
+      "含零字节 → 原样保留"
+    ],
+    "question": "有重叠时可以直接套用吗？",
+    "answer": "前向复制可能覆盖源，换用允许重叠的移动逻辑。",
+    "section": "7.24.2.1",
+    "page": 380,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.fill@1",
+    "title": "填充缓冲区",
+    "signature": "int fill_bytes(unsigned char *d, size_t cap, int value, size_t n)",
+    "goal": "把 value 转为 unsigned char 后填入前 n 格。容量不足返回 0 且不写，成功返回 1。",
+    "example": "ABCD，填 2 个 X → XXCD",
+    "hints": [
+      "写入的是单个字节值。",
+      "只修改前 n 个元素，保留尾部。"
+    ],
+    "solution": "if (n > cap) return 0;\nfor (size_t i=0; i<n; ++i)\n    d[i]=(unsigned char)value;\nreturn 1;",
+    "cases": [
+      "n=0 → 不写",
+      "n=cap → 全部填充",
+      "n>cap → 拒绝"
+    ],
+    "question": "能用填充字节 1 给所有 int 赋值 1 吗？",
+    "answer": "不能保证。逐字节重复 1 与整数 1 的对象表示通常不同。",
+    "section": "7.24.6.1",
+    "page": 389,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.compare@1",
+    "title": "按字节比较",
+    "signature": "int compare_bytes(const unsigned char *a, const unsigned char *b, size_t n)",
+    "goal": "双方至少有 n 字节。按第一个不同字节的大小返回 -1 或 1，相同返回 0。",
+    "example": "[1,255] 与 [1,2] → 1",
+    "hints": [
+      "第一个差异决定结果。",
+      "用关系比较返回符号，不依赖减法的类型。"
+    ],
+    "solution": "for (size_t i=0; i<n; ++i) {\n    if (a[i]<b[i]) return -1;\n    if (a[i]>b[i]) return 1;\n}\nreturn 0;",
+    "cases": [
+      "n=0 → 0",
+      "首项小、末项大 → -1",
+      "零字节后有差异 → 继续比较"
+    ],
+    "question": "可以直接用它判断结构体的业务字段相等吗？",
+    "answer": "填充字节可能不同，应按字段语义比较。",
+    "section": "7.24.4.1",
+    "page": 383,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.first@1",
+    "title": "查找首个字节",
+    "signature": "size_t first_byte(const unsigned char *a, size_t n, unsigned char x)",
+    "goal": "在 n 个字节中返回首次出现 x 的下标。未命中返回 n。",
+    "example": "ABACA 中查 A → 0",
+    "hints": [
+      "从头搜索，命中即返回。",
+      "用 n 表示未命中，空区间也成立。"
+    ],
+    "solution": "size_t i=0;\nwhile (i<n && a[i]!=x) ++i;\nreturn i;",
+    "cases": [
+      "空区间 → 0",
+      "只在末项命中 → n-1",
+      "全部不匹配 → n"
+    ],
+    "question": "为何把范围判断放在左侧？",
+    "answer": "短路可以确保 i 等于 n 时不读取数组。",
+    "section": "7.24.5.1",
+    "page": 385,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.last@1",
+    "title": "反向搜索",
+    "signature": "size_t last_byte(const unsigned char *a, size_t n, unsigned char x)",
+    "goal": "在 n 个字节中返回最后一次出现 x 的下标。未命中返回 n。",
+    "example": "ABACA 中查 A → 4",
+    "hints": [
+      "从尾后下标开始。",
+      "先检查是否还有元素，再减一，不要用无符号数判断是否小于零。"
+    ],
+    "solution": "size_t i=n;\nwhile (i>0) {\n    --i;\n    if (a[i]==x) return i;\n}\nreturn n;",
+    "cases": [
+      "n=0 → 不读取",
+      "只在首项命中 → 0",
+      "全部不匹配 → n"
+    ],
+    "question": "为什么不用 i >= 0 控制倒序循环？",
+    "answer": "size_t 是无符号类型，减到零后再减会发生回绕。",
+    "section": "6.5.2.1",
+    "page": 98,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.reverse@1",
+    "title": "原地反转",
+    "signature": "void reverse_bytes(unsigned char *a, size_t n)",
+    "goal": "反转前 n 个字节，不申请第二个数组。",
+    "example": "ABCDE → EDCBA",
+    "hints": [
+      "左右各取一项交换。",
+      "只处理 n/2 对，避免在空数组上求末项。"
+    ],
+    "solution": "for (size_t i=0; i<n/2; ++i) {\n    size_t j=n-1-i;\n    unsigned char t=a[i];\n    a[i]=a[j];\n    a[j]=t;\n}",
+    "cases": [
+      "n=0 或 1 → 不变",
+      "AB → BA",
+      "ABC → CBA"
+    ],
+    "question": "为什么奇数长度可以跳过正中元素？",
+    "answer": "正中位置反转后仍映射到自身。",
+    "section": "6.5.2.1",
+    "page": 98,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.compact@1",
+    "title": "原地过滤",
+    "signature": "size_t remove_byte(unsigned char *a, size_t n, unsigned char x)",
+    "goal": "原地删除所有 x，保留其他字节的相对顺序。返回新长度，尾部内容不要求清空。",
+    "example": "ABACA 删除 A → BC，返回 2",
+    "hints": [
+      "分别维护读下标和写下标。",
+      "只有保留元素时推进写下标，写下标不会超过读下标。"
+    ],
+    "solution": "size_t w=0;\nfor (size_t i=0; i<n; ++i)\n    if (a[i]!=x) a[w++]=a[i];\nreturn w;",
+    "cases": [
+      "全部删除 → 0",
+      "全部保留 → n",
+      "相邻两个 x → 都删除"
+    ],
+    "question": "为什么不会覆盖未读数据？",
+    "answer": "每轮开始时 w 不大于 i，写操作最多覆盖当前格。",
+    "section": "6.5.2.1",
+    "page": 98,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.append@1",
+    "title": "追加一段数据",
+    "signature": "int append_bytes(unsigned char *d, size_t cap, size_t used, const unsigned char *s, size_t n)",
+    "goal": "源有 n 个字节且与目标不重叠。从已用长度 used 开始追加。长度非法或空间不足返回 0 且不写，否则返回 1。",
+    "example": "AB 已用 2，容量 4，追加 CD → ABCD",
+    "hints": [
+      "先核对已用长度。",
+      "不要用可能回绕的 used+n 判断容量。"
+    ],
+    "solution": "if (used>cap || n>cap-used) return 0;\nfor (size_t i=0; i<n; ++i)\n    d[used+i]=s[i];\nreturn 1;",
+    "cases": [
+      "刚好填满 → 成功",
+      "已满追加零个 → 成功",
+      "used 大于 cap → 拒绝"
+    ],
+    "question": "为什么先判断 used 再做减法？",
+    "answer": "如果 used 更大，无符号减法可能回绕，产生虚假的可用空间。",
+    "section": "7.24.2.1",
+    "page": 380,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  },
+  {
+    "id": "write.swap@1",
+    "title": "交换两个数据块",
+    "signature": "void swap_bytes(unsigned char *a, unsigned char *b, size_t n)",
+    "goal": "交换两个不重叠的 n 字节区间。只允许一个额外字节暂存，n 为 0 时不写。",
+    "example": "AB 与 CD → CD 与 AB",
+    "hints": [
+      "一次只处理一对元素。",
+      "写入 a 之前保留旧值，不能直接用新值覆盖 b。"
+    ],
+    "solution": "for (size_t i=0; i<n; ++i) {\n    unsigned char t=a[i];\n    a[i]=b[i];\n    b[i]=t;\n}",
+    "cases": [
+      "n=0 → 两边不变",
+      "单字节 → 互换",
+      "含零字节 → 同样交换"
+    ],
+    "question": "若两个区间部分重叠怎么办？",
+    "answer": "交集可能同时要求两个不同的最终值，必须重新定义语义或禁止这类输入。",
+    "section": "6.5.2.1",
+    "page": 98,
+    "cost": "O(n) 时间，O(1) 额外空间",
+    "verifiedAt": "2026-12-21"
+  }
+]

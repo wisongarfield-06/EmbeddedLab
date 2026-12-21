@@ -1,9 +1,32 @@
+import {useEffect,useState} from 'react'
+import {writingTasks,writingPath,ratings,type Work} from '../domain/writing'
+import {loadWork} from '../writingStore'
 import {questions,type Attempt} from '../domain/practice'
 import {type Marks} from '../domain/review'
 import {statistics} from '../domain/stats'
 import {go,practicePath} from '../navigation'
 
 const percent=(rate:number|null)=>rate===null?'—':Math.round(rate*100)+'%'
+
+function WritingSummary(){
+  const [items,setItems]=useState<Work[]>([])
+  useEffect(()=>{
+    let active=true
+    Promise.all(writingTasks.map(t=>loadWork(t.id))).then(rows=>{
+      if(active)setItems(rows.map(r=>r.work))
+    })
+    return ()=>{active=false}
+  },[])
+  const rated=items.filter(w=>w.rating).length
+  const index=items.findIndex(w=>w.rating===ratings[0])
+  const next=index>=0?index:Math.max(0,items.findIndex(w=>!w.rating))
+  return <div className="writingSummary">
+    <div className="row"><b>手写自评</b><span>{rated} / {writingTasks.length}</span></div>
+    <p>{ratings.map(v=>v+' '+items.filter(w=>w.rating===v).length).join(' · ')}</p>
+    <small>按每题最新自评汇总，不计入上方客观题正确率。</small>
+    <button className="logLink" onClick={()=>go(writingPath(next))}>继续手写 · {writingTasks[next].title} ›</button>
+  </div>
+}
 
 export function Stats({records,marks,limited}:{records:Attempt[],marks:Marks,limited:boolean}){
   const {count,correct,rate,topics,covered,archived,focus,next}=statistics(records,marks)
@@ -24,6 +47,7 @@ export function Stats({records,marks,limited}:{records:Attempt[],marks:Marks,lim
             <div><dt>练过的题</dt><dd>{covered} / {questions.length}</dd></div>
           </dl>
         </div>
+        <WritingSummary/>
         {!count && <div className="startStats"><p>提交第一份答案后，这里会显示正确率和各专题表现。</p>
           <button className="go" onClick={()=>go('practice')}>开始练习 →</button></div>}
         <div className="row"><h2>专题表现</h2><small>答对次数 / 提交次数</small></div>

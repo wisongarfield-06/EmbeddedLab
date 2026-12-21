@@ -1,3 +1,5 @@
+import { Writing } from './features/Writing'
+import { writingTasks } from './domain/writing'
 import { DmaLab } from './features/DmaLab'
 import { DeadlockLab } from './features/DeadlockLab'
 import { SemaphoreLab } from './features/SemaphoreLab'
@@ -21,7 +23,7 @@ import robot from './robot.svg'
 import './style.css'
 
 const pages = [
-  ['practice','随手练',`全题库 / ${questions.length} 道练习`,'每天练一点 C','先想一想，再看解析。','M13 2L4 14H11L10 22L20 9H13Z'],
+  ['practice','随手练',`客观题 ${questions.length} · 手写 ${writingTasks.length}`,'每天练一点 C','先想一想，再看解析。','M13 2L4 14H11L10 22L20 9H13Z'],
   ['learn/1','学习路线','学习路线 / C 语言','读懂每一步','从位操作到指针与内存。','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],
   ['review','复习','学习记录 / 复习','回顾与重练','把没弄懂的题，再试一次。','M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2'],
   ['stats','统计','学习记录 / 本机','学习足迹','看看哪些知识还值得再练。','M4 20V12M12 20V4M20 20V9'],
@@ -112,7 +114,7 @@ function App() {
         : route==='backup' ? <BackupPage/>
         : active===2||active===3 ? <Review route={route}/>
         : <div className="grid">
-          {active===0 ? <Practice route={route}/> : active===1 ? <Learn route={route}/> : <BitLab key={route} origin={route.split('/')[1]}/>}
+          {route.startsWith("practice/write/") ? <Writing key={route} id={route.split("/")[2]}/> : active===0 ? <Practice route={route}/> : active===1 ? <Learn route={route}/> : <BitLab key={route} origin={route.split('/')[1]}/>}
         </div>}
     </main>
     <footer>点击顶部 ↻ 切换背景 · 作答记录仅存本机</footer>

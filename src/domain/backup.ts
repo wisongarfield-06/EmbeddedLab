@@ -1,8 +1,9 @@
+import {validateWork,type Work} from './writing'
 import {questions,questionKey,advance,type Attempt,type Round,type Question} from './practice'
 import {starKey,masteryKey,type Marks} from './review'
 
 export type Entry={key:string,history:Attempt[],draft:string|null,star:boolean,mastered:string|null}
-export type Backup={app:'EmbeddedLab',schemaVersion:1,createdAt:number,entries:Entry[]}
+export type Backup={app:'EmbeddedLab',schemaVersion:1,createdAt:number,entries:Entry[],writing?:Work[]}
 export const maxBytes=10*1024*1024
 const byKey=new Map(questions.map(q=>[questionKey(q),q]))
 function check(ok:unknown):asserts ok {
@@ -37,7 +38,8 @@ export function validate(raw:unknown):Backup{
     check(history.length||e.star||e.draft)
     return {key:e.key,history,draft:e.draft,star:e.star,mastered:e.mastered}
   })
-  return {app:'EmbeddedLab',schemaVersion:1,createdAt:data.createdAt,entries}
+  const writing=validateWork(data.writing)
+  return {app:'EmbeddedLab',schemaVersion:1,createdAt:data.createdAt,entries,...(writing.length?{writing}:{})}
 }
 
 export function snapshot(records:Attempt[],rounds:Map<string,Round>,marks:Marks):Backup{
@@ -94,5 +96,13 @@ export function plan(local:Backup,incoming:Backup){
       rounds.set(e.key,{number:e.history.length,selected:result.selectedIds.join(''),result})
     }
   }
-  return {additions,rounds,marks,duplicates,drafts,conflicts}
+  const writing:Work[]=[]
+  for(const item of incoming.writing??[]){
+    const own=local.writing?.find(w=>w.key===item.key)
+    if(!own)writing.push(item)
+    else if(JSON.stringify(own)!==JSON.stringify(item))conflicts.push(item.key)
+  }
+  return {additions,rounds,marks,duplicates,drafts,conflicts,writing}
 }
+
+export const fingerprint=(b:Backup)=>JSON.stringify([b.entries,b.writing??[]])

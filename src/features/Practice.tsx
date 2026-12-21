@@ -1,3 +1,4 @@
+import {writingTasks,writingPath} from '../domain/writing'
 import { ExpressionFix } from './ExpressionFix'
 import { ResourceLab } from './ResourceLab'
 import { BoundaryLab } from './BoundaryLab'
@@ -126,6 +127,7 @@ export function Practice({route}:{route:Route}) {
     <div className="segments scopeTabs" role="group" aria-label="练习范围">
       <button aria-pressed={!cOnly} onClick={()=>filter('','',false)}>全部 <span>{questions.length}</span></button>
       <button aria-pressed={cOnly && !shortcuts.some(([group])=>group===topic)} onClick={()=>filter('','',true)}>C 专项 <span>{cBank.length}</span></button>
+      <button onClick={()=>go(writingPath(0))}>手写 <span>{writingTasks.length}</span></button>
       {shortcuts.map(([group,name])=><button key={group} aria-pressed={topic===group}
         onClick={()=>filter(group,'',true)}>{name} <span>{filterBank(true,group).length}</span></button>)}
     </div>
